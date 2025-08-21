@@ -1,0 +1,51 @@
+import 'package:shazomgps/app/modules/dash_board_screen_module/dash_board_binding.dart';
+import 'package:shazomgps/app/modules/dash_board_screen_module/dash_board_page.dart';
+import 'package:shazomgps/app/modules/report_category_module/report_category_module_binding.dart';
+import 'package:shazomgps/app/modules/report_category_module/report_category_module_screen.dart';
+import 'package:shazomgps/app/modules/report_category_module/report_module/report_module_binding.dart';
+import 'package:shazomgps/app/modules/report_category_module/report_module/report_module_screen.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/track_vehicle_binding.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/track_vehicle_page.dart';
+import 'package:shazomgps/app/modules/vehicle_info_module/vehicle_info_bindings.dart';
+import 'package:shazomgps/app/modules/vehicle_info_module/vehicle_info_page.dart';
+
+import '../../app/modules/login_screen_module/login_screen_bindings.dart';
+import '../../app/modules/login_screen_module/login_screen_page.dart';
+import 'package:get/get.dart';
+part './app_routes.dart';
+
+abstract class AppPages {
+  static var initialRoute = Routes.loginScreen;
+  static final routes = [
+    GetPage(
+      name: Routes.loginScreen,
+      page: () => LoginScreenPage(),
+      binding: LoginScreenBinding(),
+    ),
+    GetPage(
+      name: Routes.dashBoardScreen,
+      page: () => DashBoardPage(),
+      binding: DashBoardBinding(),
+    ),
+    GetPage(
+      name: Routes.vehicleInfoScreen,
+      page: () => VehicleInfoPage(),
+      binding: VehicleInfoBinding(),
+    ),
+    GetPage(
+      name: Routes.dashBoardReportCategoryScreen,
+      page: () => ReportCategoryModuleScreen(),
+      binding: ReportCategoryModuleBinding(),
+    ),
+    GetPage(
+      name: Routes.dashBoardReportScreen,
+      page: () => ReportModuleScreen(),
+      binding: ReportModuleBinding(),
+    ),
+    GetPage(
+      name: Routes.trackVehicleScreen,
+      page: () => TrackPage(),
+      binding: TrackBinding(),
+    ),
+  ];
+}
