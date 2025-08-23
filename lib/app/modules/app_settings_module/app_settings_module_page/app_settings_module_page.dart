@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shazomgps/app/modules/general_settings_module/general_settings_module_page/general_settings_module_page.dart';
 
 import '../../../theme/app_colors.dart';
 
@@ -44,7 +45,9 @@ class AppSettingsModulePage extends StatelessWidget {
                     _settingsItem(
                       'assets/images/colorful_icon/general_settings.png',
                       "General Settings",
-                      onTap: () {},
+                      onTap: () {
+                        Get.to(GeneralSettingsModulePage());
+                      },
                     ),
                     _settingsItem(
                       'assets/images/colorful_icon/reset-password.png',
