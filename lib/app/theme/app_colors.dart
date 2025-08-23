@@ -7,7 +7,7 @@ class ApplicationColors {
   }
 
   static Color redColor67 = Color(0xffF84A67);
-  static  Color lightredColorA67 = Color(0xffF84A67);
+  static Color lightredColorA67 = Color(0xffF84A67);
   static void updateRedColor67(Color newColor) {
     redColor67 = newColor;
     lightredColorA67 = newColor;
@@ -34,7 +34,6 @@ class ApplicationColors {
   // static const redColor67 = Color(0xffF84A67);
 
   static const GreyColorC0 = Color(0xffC0D1E1);
-
 
   static const offwhiteColorE5 = Color(0xffE5E5E5);
   static const Color primaryTextColor = Color(0xff424040);
@@ -68,6 +67,7 @@ class ApplicationColors {
   static const whiteColorFF = Color(0xffFFFFFF);
 
   static const blueColorE3 = Color(0xff89ABE3);
+  static const blueLight = Color(0xffc2c2c2);
   static const blueColorE4 = Color(0xffb3ecff);
   static const orangeColorE4 = Color(0xffffb3b3);
   static const greyTextColor6F = Color(0xff6F8BA4);
@@ -111,5 +111,5 @@ class ApplicationColors {
   static const Color transparentColors = Colors.transparent;
 
   static const greenColor20per = Color(0x266ebf85);
-  static const redColor6720per =Color(0xFFF4CFCE);
+  static const redColor6720per = Color(0xFFF4CFCE);
 }

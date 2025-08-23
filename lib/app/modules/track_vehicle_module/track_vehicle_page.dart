@@ -1173,16 +1173,13 @@
 //   }
 // }
 
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:lottie/lottie.dart' as lottie;
 import 'package:shazomgps/app/modules/track_vehicle_module/track_vehicle_controller.dart';
 import 'package:shazomgps/app/theme/app_colors.dart';
-import 'package:shazomgps/app/utils/utils.dart';
 import 'package:syncfusion_flutter_gauges/gauges.dart';
-import 'package:lottie/lottie.dart' as lottie;
 
 class TrackPage extends StatelessWidget {
   final TrackController controller = TrackController();
@@ -1267,8 +1264,7 @@ class TrackPage extends StatelessWidget {
                 shape: BoxShape.circle,
                 boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6)],
               ),
-              child: Icon(Icons.layers_outlined,
-                  color: Colors.grey[700], size: 22),
+              child: Icon(Icons.layers_outlined, color: Colors.grey[700], size: 22),
             ),
           ),
         ],
@@ -1289,7 +1285,6 @@ class TrackPage extends StatelessWidget {
               topLeft: Radius.circular(20),
               topRight: Radius.circular(20),
             ),
-
           ),
           child: SingleChildScrollView(
             controller: scrollController,
@@ -1381,14 +1376,12 @@ class TrackPage extends StatelessWidget {
                         color: Colors.red[50],
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: const Icon(Icons.directions_car,
-                          color: Colors.red, size: 18),
+                      child: const Icon(Icons.directions_car, color: Colors.red, size: 18),
                     ),
                     const SizedBox(width: 4),
                     Text(
                       controller.vehicleNumber,
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w600),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -1404,8 +1397,7 @@ class TrackPage extends StatelessWidget {
                       return Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 1.5),
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                             decoration: BoxDecoration(
                               color: Colors.black12,
                               borderRadius: BorderRadius.circular(3),
@@ -1440,12 +1432,11 @@ class TrackPage extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       '${controller.distanceTraveled.toStringAsFixed(2)} km',
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w600),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
-                SizedBox(
+                const SizedBox(
                   height: 6,
                 ),
                 Row(
@@ -1456,8 +1447,8 @@ class TrackPage extends StatelessWidget {
                         borderRadius: BorderRadius.circular(5),
                         color: ApplicationColors.offwhiteColorE5,
                       ),
-                      padding: EdgeInsets.all(4),
-                      margin: EdgeInsets.only(right: 3),
+                      padding: const EdgeInsets.all(4),
+                      margin: const EdgeInsets.only(right: 3),
                       child: Image.asset(
                         "assets/images/ice.png",
                         width: 13,
@@ -1469,8 +1460,8 @@ class TrackPage extends StatelessWidget {
                         borderRadius: BorderRadius.circular(5),
                         color: ApplicationColors.offwhiteColorE5,
                       ),
-                      padding: EdgeInsets.all(5),
-                      margin: EdgeInsets.only(right: 3),
+                      padding: const EdgeInsets.all(5),
+                      margin: const EdgeInsets.only(right: 3),
                       child: Image.asset(
                         "assets/images/satelite.png",
                         width: 13,
@@ -1482,8 +1473,8 @@ class TrackPage extends StatelessWidget {
                         borderRadius: BorderRadius.circular(5),
                         color: ApplicationColors.offwhiteColorE5,
                       ),
-                      padding: EdgeInsets.all(5),
-                      margin: EdgeInsets.only(right: 3),
+                      padding: const EdgeInsets.all(5),
+                      margin: const EdgeInsets.only(right: 3),
                       // margin: EdgeInsets.only(right: 7),
                       child: Image.asset(
                         "assets/images/battery.png",
@@ -1496,8 +1487,8 @@ class TrackPage extends StatelessWidget {
                         borderRadius: BorderRadius.circular(5),
                         color: ApplicationColors.offwhiteColorE5,
                       ),
-                      padding: EdgeInsets.all(5),
-                      margin: EdgeInsets.only(right: 3),
+                      padding: const EdgeInsets.all(5),
+                      margin: const EdgeInsets.only(right: 3),
                       child: Image.asset(
                         "assets/images/key.png",
                         width: 13,
@@ -1530,8 +1521,7 @@ class TrackPage extends StatelessWidget {
   Widget _buildLocationInfo() {
     return Row(
       children: [
-        Image.asset("assets/images/current_location.png",
-            height: 10, width: 12),
+        Image.asset("assets/images/current_location.png", height: 10, width: 12),
         const SizedBox(
           width: 3,
         ),
@@ -1549,7 +1539,7 @@ class TrackPage extends StatelessWidget {
 
   Widget _buildActionButtons() {
     return Container(
-      padding: EdgeInsets.all(8.0),
+      padding: const EdgeInsets.all(8.0),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(8),
@@ -1566,10 +1556,7 @@ class TrackPage extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: controller.actionButtons
-              .map((button) => _buildActionButton(
-                  button['icon'], button['status'], button['label']))
-              .toList(),
+          children: controller.actionButtons.map((button) => _buildActionButton(button['icon'], button['status'], button['label'])).toList(),
         ),
       ),
     );
@@ -1709,11 +1696,7 @@ class TrackPage extends StatelessWidget {
               children: [
                 Icon(Icons.location_on, color: ApplicationColors.redColor67),
                 const SizedBox(height: 5),
-                const Text("0.00 km",
-                    style: TextStyle(
-                        fontSize: 14.0,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.black)),
+                const Text("0.00 km", style: TextStyle(fontSize: 14.0, fontWeight: FontWeight.w700, color: Colors.black)),
               ],
             ),
             // const SizedBox(width: 8),
@@ -1723,8 +1706,7 @@ class TrackPage extends StatelessWidget {
                 children: controller.statusIndicators
                     .map((status) => Padding(
                           padding: const EdgeInsets.only(bottom: 4.0),
-                          child: _buildFirstIndicatorContent(
-                              status['label'], status['time'], status['color']),
+                          child: _buildFirstIndicatorContent(status['label'], status['time'], status['color']),
                         ))
                     .toList(),
               ),
@@ -1775,14 +1757,14 @@ class TrackPage extends StatelessWidget {
                     val: "15 km/ltr",
                     name: "Fuel Mileage",
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   rowIcon3(
                     val: "0.00 ltr",
                     context: context,
                     name: "Fuel Consumption",
                     image: 'assets/images/gas-pump.png',
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   rowIcon3(
                     val: "0.00 INR",
                     context: context,
@@ -1825,18 +1807,18 @@ class TrackPage extends StatelessWidget {
             Expanded(
               child: Container(
                 padding: const EdgeInsets.all(16.0),
-                decoration: BoxDecoration(
-                    borderRadius:
-                    BorderRadius
-                        .circular(
-                        10),
-                    color: const Color(0xffb3ecff)),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: const Color(0xffb3ecff)),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Image.asset("assets/images/avgspeedicon.png",height: 35,
-                      width: 35,),
-                    const SizedBox(width: 6,),
+                    Image.asset(
+                      "assets/images/avgspeedicon.png",
+                      height: 35,
+                      width: 35,
+                    ),
+                    const SizedBox(
+                      width: 6,
+                    ),
                     const Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -1852,17 +1834,15 @@ class TrackPage extends StatelessWidget {
             Expanded(
               child: Container(
                 padding: const EdgeInsets.all(16.0),
-                decoration: BoxDecoration(
-                    borderRadius:
-                    BorderRadius
-                        .circular(
-                        10),
-                    color: const Color(0xffffb3b3)),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: const Color(0xffffb3b3)),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Image.asset("assets/images/maxspeedicon.png",height: 35,
-                      width: 35,),
+                    Image.asset(
+                      "assets/images/maxspeedicon.png",
+                      height: 35,
+                      width: 35,
+                    ),
                     const SizedBox(width: 6),
                     const Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -1936,16 +1916,12 @@ class TrackPage extends StatelessWidget {
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: controller.bottomNavItems
-            .map((item) => _buildBottomNavItem(
-                item['icon'], item['label'], item['color'], item['isSelected']))
-            .toList(),
+        children: controller.bottomNavItems.map((item) => _buildBottomNavItem(item['icon'], item['label'], item['color'], item['isSelected'])).toList(),
       ),
     );
   }
 
-  Widget _buildBottomNavItem(
-      IconData icon, String label, Color color, bool isSelected) {
+  Widget _buildBottomNavItem(IconData icon, String label, Color color, bool isSelected) {
     return GestureDetector(
       onTap: () => controller.onBottomNavItemPressed(label),
       child: Column(
@@ -1953,7 +1929,7 @@ class TrackPage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(icon, color: color, size: 24),
-          SizedBox(height: 2),
+          const SizedBox(height: 2),
           Text(
             label,
             style: TextStyle(
@@ -2020,9 +1996,7 @@ class TrackPage extends StatelessWidget {
                           minimum: 0,
                           maximum: 200,
                           labelOffset: 12,
-                          axisLineStyle: const AxisLineStyle(
-                              thicknessUnit: GaugeSizeUnit.factor,
-                              thickness: 0.03),
+                          axisLineStyle: const AxisLineStyle(thicknessUnit: GaugeSizeUnit.factor, thickness: 0.03),
                           majorTickStyle: const MajorTickStyle(
                             length: 3,
                             thickness: 2,
@@ -2064,11 +2038,7 @@ class TrackPage extends StatelessWidget {
                               startWidth: 0.03,
                               endWidth: 0.03,
                               gradient: const SweepGradient(
-                                colors: <Color>[
-                                  ApplicationColors.greenColor,
-                                  ApplicationColors.yellowColorD21,
-                                  ApplicationColors.redColor
-                                ],
+                                colors: <Color>[ApplicationColors.greenColor, ApplicationColors.yellowColorD21, ApplicationColors.redColor],
                                 stops: <double>[0.0, 0.5, 1],
                               ),
                             ),
