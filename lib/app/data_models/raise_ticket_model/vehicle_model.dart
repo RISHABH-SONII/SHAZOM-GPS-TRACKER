@@ -11,5 +11,5 @@ class Vehicle {
     required this.location,
   });
 
-  String get displayText => '$number $type, Loc $location';
+  String get displayText => '$number $type';
 }
