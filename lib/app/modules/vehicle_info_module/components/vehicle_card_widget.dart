@@ -37,14 +37,14 @@ class VehicleCardWidget extends StatelessWidget {
         children: [
           Padding(
             padding:
-                const EdgeInsets.only(left: 30, top: 10, bottom: 10, right: 5),
+                const EdgeInsets.only(left: 10, top: 10, bottom: 10, right: 5),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
-                  height: 60,
-                  width: 60,
+                  height: 50,
+                  width: 50,
                   decoration: BoxDecoration(
                     image: DecorationImage(
                       image: AssetImage(imagePath),
@@ -89,13 +89,13 @@ class VehicleCardWidget extends StatelessWidget {
             ),
           ),
           const SizedBox(
-            width: 20,
+            width: 10,
           ),
           Expanded(
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(right: 15, left: 10, top: 15),
+                  padding: const EdgeInsets.only( top: 15),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
