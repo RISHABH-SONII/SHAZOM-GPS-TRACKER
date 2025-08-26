@@ -3,6 +3,9 @@ import 'package:get/get.dart';
 import 'package:shazomgps/app/modules/general_settings_module/general_settings_module_page/general_settings_module_page.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../configure_alerts_module/configure_alerts_module_page/configure_alerts_module_page.dart';
+import '../../expense_module/expense_module_page/expense_module_page.dart';
+import '../app_settings_controller/app_settings_controller.dart';
 
 class AppSettingsModulePage extends StatelessWidget {
   const AppSettingsModulePage({super.key});
@@ -52,22 +55,30 @@ class AppSettingsModulePage extends StatelessWidget {
                     _settingsItem(
                       'assets/images/colorful_icon/reset-password.png',
                       "Change Password",
-                      onTap: () {},
+                      onTap: () {
+                        showSelectionDialog("Password");
+                      },
                     ),
                     _settingsItem(
                       'assets/images/colorful_icon/configure_alert.png',
                       "Configure Alerts",
-                      onTap: () {},
+                      onTap: () {
+                        Get.to(ConfigureAlertsModulePage());
+                      },
                     ),
                     _settingsItem(
                       'assets/images/colorful_icon/expense.png',
                       "Expense",
-                      onTap: () {},
+                      onTap: () {
+                        Get.to(ExpenseModulePage());
+                      },
                     ),
                     _settingsItem(
                       'assets/images/colorful_icon/driver.png',
                       "Drivers",
-                      onTap: () {},
+                      onTap: () {
+                        // Get.to(ExpenseModulePage());
+                      },
                     ),
                     _settingsItem(
                       'assets/images/colorful_icon/notification.png',
@@ -113,6 +124,159 @@ class AppSettingsModulePage extends StatelessWidget {
       title: Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Colors.black54.withOpacity(0.7))),
       trailing: Icon(Icons.arrow_right, size: 30, color: ApplicationColors.lightRed),
       onTap: onTap,
+    );
+  }
+
+  Future showSelectionDialog(String title) {
+    final controller = Get.put(AppSettingsController());
+    return Get.dialog(
+      Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: Colors.white,
+        child: Container(
+          width: Get.width * 0.8,
+          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 15),
+          child: Obx(
+            () => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Title
+                Text(
+                  'Change ${title.toLowerCase()}',
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Divider(color: Colors.grey[300], thickness: 2),
+                const SizedBox(height: 10),
+
+                // Old password
+                _buildPasswordField(controller.oldPasswordController, controller, "Old Password", controller.oldPasswordError.value),
+
+                const SizedBox(height: 10),
+
+                // New password
+                _buildPasswordField(controller.passwordController, controller, "New Password", controller.passwordError.value),
+
+                const SizedBox(height: 10),
+
+                // Confirm password
+                _buildPasswordField(controller.confirmPasswordController, controller, "Confirm Password", controller.confirmPasswordError.value),
+
+                const SizedBox(height: 20),
+
+                // Buttons
+                Row(
+                  children: [
+                    // Cancel
+                    // Expanded(
+                    //   child: SizedBox(
+                    //     height: 40,
+                    //     child: ElevatedButton(
+                    //       onPressed: () => Get.back(),
+                    //       style: ElevatedButton.styleFrom(
+                    //         backgroundColor: ApplicationColors.lightRed,
+                    //         foregroundColor: Colors.white,
+                    //         shape: RoundedRectangleBorder(
+                    //           borderRadius: BorderRadius.circular(5),
+                    //         ),
+                    //         elevation: 0,
+                    //       ),
+                    //       child: const Text(
+                    //         'CANCEL',
+                    //         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
+                    // const SizedBox(width: 12),
+                    // OK
+                    Expanded(
+                      child: SizedBox(
+                        height: 40,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            if (controller.validateFields()) {
+                              Get.back();
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: ApplicationColors.lightRed,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            elevation: 0,
+                          ),
+                          child: const Text(
+                            'Change password',
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      barrierDismissible: false,
+    );
+  }
+
+  Widget _buildPasswordField(
+    TextEditingController textController,
+    AppSettingsController controller,
+    String hint,
+    String errorText,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          alignment: Alignment.center,
+          height: 50,
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: errorText.isEmpty ? ApplicationColors.lightRed : ApplicationColors.lightRed,
+              width: 1,
+            ),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: TextField(
+            controller: textController,
+            obscureText: controller.isPasswordVisible.value,
+            style: const TextStyle(fontSize: 14, color: Colors.black, letterSpacing: 2.0),
+            decoration: InputDecoration(
+              hintText: hint,
+              hintStyle: TextStyle(fontSize: 14, color: Colors.grey[500], letterSpacing: 1.5),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  controller.isPasswordVisible.value ? Icons.visibility_off : Icons.visibility,
+                  color: Colors.grey,
+                ),
+                onPressed: controller.togglePasswordVisibility,
+              ),
+            ),
+          ),
+        ),
+        if (errorText.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4, left: 8),
+            child: Text(
+              errorText,
+              style: const TextStyle(color: Colors.red, fontSize: 11),
+            ),
+          ),
+      ],
     );
   }
 }

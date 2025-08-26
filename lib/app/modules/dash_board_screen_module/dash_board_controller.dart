@@ -4,10 +4,11 @@ import 'package:shazomgps/app/modules/report_category_module/report_category_mod
 import 'package:shazomgps/app/modules/vehicle_info_module/vehicle_info_page.dart';
 
 import '../account_screen_module/account_module_page/account_module_page.dart';
+import '../home_screen_module/home_screen_module_page/home_screen_module_page.dart';
 
 class DashBoardController extends GetxController {
   var currentIndex = 2.obs;
-  final List<Widget> screens = [Center(child: Text("Dashboard")), Center(child: Text("Location")), VehicleInfoPage(), ReportCategoryModuleScreen(), AccountModulePage()];
+  final List<Widget> screens = [HomeScreenModulePage(), Center(child: Text("Location")), VehicleInfoPage(), ReportCategoryModuleScreen(), AccountModulePage()];
 
   @override
   void onInit() {

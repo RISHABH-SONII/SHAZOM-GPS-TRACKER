@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:get/get.dart';
 
 import '../../../theme/app_colors.dart';
@@ -25,6 +26,9 @@ class GeneralSettingsController extends GetxController {
   var historyRouteColor = 'Default Color'.obs;
   var appColor = 'Default Color'.obs;
   var setPassword = 'set Password'.obs;
+
+  Color pickerColor = Color(0xff443a49);
+  Color currentColor = Color(0xff443a49);
 
   // Options for each dropdown
   final vehicleIconSizeOptions = ['Small', 'Medium', 'Large'];
@@ -97,6 +101,10 @@ class GeneralSettingsController extends GetxController {
                     .map((option) => Obx(() => Container(
                           child: InkWell(
                             onTap: () {
+                              print(">>>>>>>>>>>>${tempSelection.value}");
+                              if (tempSelection.value != "Custom Color") {
+                                colorPickerDialog(tempSelection.value);
+                              }
                               tempSelection.value = option;
                             },
                             borderRadius: BorderRadius.circular(8),
@@ -110,7 +118,7 @@ class GeneralSettingsController extends GetxController {
                                     width: 20,
                                     height: 20,
                                     decoration: BoxDecoration(
-                                      color: tempSelection.value == option ? Colors.pink : Colors.grey[300],
+                                      color: tempSelection.value == option ? ApplicationColors.lightRed : Colors.grey[300],
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                   ),
@@ -308,5 +316,73 @@ class GeneralSettingsController extends GetxController {
   void cancelDialog() {
     clearPassword();
     Get.back();
+  }
+
+  // ValueChanged<Color> callback
+  void changeColor(Color color) {
+    pickerColor = color;
+  }
+
+  void colorPickerDialog(String title) {
+    Get.dialog(
+      Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: Colors.white,
+        child: Container(
+          width: Get.width * 0.8,
+          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 15),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Title
+              Text(
+                'Choose ${title.toLowerCase()}',
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Divider(color: Colors.grey[300], thickness: 2),
+              const SizedBox(height: 15),
+
+              // Color Picker
+              SingleChildScrollView(
+                child: ColorPicker(
+                  pickerColor: pickerColor,
+                  onColorChanged: changeColor,
+                  enableAlpha: false,
+                  displayThumbColor: true,
+                ),
+              ),
+
+              const SizedBox(height: 15),
+
+              // Buttons
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    child: const Text("Cancel"),
+                    onPressed: () => Get.back(),
+                  ),
+                  const SizedBox(width: 10),
+                  ElevatedButton(
+                    child: const Text("Select"),
+                    onPressed: () {
+                      currentColor = pickerColor;
+                      Get.back(); // close dialog
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+      barrierDismissible: false,
+    );
   }
 }
