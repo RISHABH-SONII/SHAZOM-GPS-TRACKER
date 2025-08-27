@@ -644,11 +644,25 @@
 
 
 // Controller class for managing all the logic
+
+
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart';
 
-class TrackController {
+class TrackController extends GetxController {
+
+  late final Items? vehicle;
+
+  @override
+  void onInit(){
+    super.onInit();
+    final args = Get.arguments;
+    vehicle = args["vehicle"];
+  }
+
   GoogleMapController? mapController;
 
   // Vehicle data

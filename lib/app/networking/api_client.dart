@@ -1,0 +1,108 @@
+import 'package:dio/dio.dart';
+import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+import 'package:shazomgps/app/data_models/login/login_response_model.dart';
+import 'package:retrofit/retrofit.dart';
+import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart';
+
+part 'api_client.g.dart';
+
+@RestApi(baseUrl: 'https://go.shazcomgps.net/api')
+abstract class ApiClient {
+  factory ApiClient() {
+    Dio dio = Dio(BaseOptions(
+      contentType: "application/json",
+      receiveTimeout: const Duration(milliseconds: 30000),
+      connectTimeout: const Duration(milliseconds: 30000),
+    ));
+
+    dio.interceptors.add(PrettyDioLogger(
+        requestBody: true,
+        requestHeader: true,
+        responseBody: true,
+        responseHeader: true));
+    return _ApiClient(dio);
+  }
+
+  @POST("/login")
+  Future<LoginResponseModel> userLogin(
+    @Body() Map<String, dynamic> requestBody,
+  );
+
+  @GET("/get_devices")
+  Future<List<VehicleListResponse>> getDevices(
+      @Query("lang") String lang,
+      @Query("user_api_hash") String token,
+      );
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// @GET("holiday")
+// Future<HolidayResponse> holidayList();
+//
+// @POST("leave")
+// Future<LeaveResponse> applyLeave(@Body() Map<String, dynamic> request);
+//
+// @GET("leave/leave/type")
+// Future<LeaveTypeResponse> leaveType();
+//
+// @GET('leave/{userId}')
+// Future<LeaveListResponse> getLeaveList(@Path('userId') String userId);
+//
+// @GET("attendance")
+// Future<AttendanceResponse> attendanceData(
+//     @Query('userId') String? userId,
+//     @Query('date') String? date,
+//     );
+
+// @POST("users/forget_passwrd")
+// Future<ForgetResponse> forgetPassword(
+//     @Body() Map<String, dynamic> requestBody,
+//     );
+//
+// // @GET("users/{Id}")
+// // Future<UserDataResponse> userData(
+// //   @Path('Id') String? userId,
+// // );
+// @GET('users/{Id}')
+// Future<UserDataResponse> userData(
+//     @Path('Id') String? userId,
+//     @Header('Authorization') String token, // ✅ Add token here
+//     );
+//
+// @POST("users/edit_profile_picture/{Id}")
+// @MultiPart()
+// Future<UpdateProfilePicResponse> updateProfilePic(@Path('Id') String userId, @Part(name: "image") Map<String, dynamic> file);
+//
+// @POST("attendance/check-in")
+// Future<CheckInResponse> checkInApi(
+//     @Body() Map<String, dynamic> bodyData,
+//     );
+//
+// @GET("attendance")
+// Future<GetCheckInResponse> getCheckInApi(
+//     @Query("userId") String userId,
+//     @Query("date") String date,
+//     );
+// @GET("attendance/getattendanceListByDate")
+// Future<GetDataByDateResponse> getDataByDate(
+//     @Query("userId") String userId,
+//     @Query("startdate") String startdate,
+//     @Query("enddate") String enddate,
+//     );
