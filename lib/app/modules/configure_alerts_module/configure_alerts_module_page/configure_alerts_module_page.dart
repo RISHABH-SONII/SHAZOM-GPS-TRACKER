@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../add_alerts_module/add_alerts_module_page/add_alerts_module_page.dart';
 import '../configure_alerts_controller/configure_alerts_controller.dart';
 
 class ConfigureAlertsModulePage extends StatelessWidget {
@@ -12,86 +13,107 @@ class ConfigureAlertsModulePage extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xfff8f8f8),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: ApplicationColors.lightRed,
         titleSpacing: 6,
         leading: InkWell(
           onTap: Get.back,
-          child: const Icon(
-            Icons.arrow_back_ios,
-            size: 24,
-          ),
+          child: const Icon(Icons.arrow_back_ios, size: 24, color: Colors.white),
         ),
         title: const Text(
           "Configure Alerts",
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: Colors.white),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+      floatingActionButton: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(50),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.3), // shadow color
+              blurRadius: 8, // soften shadow
+              spreadRadius: 2, // extend shadow
+              offset: const Offset(0, 4), // move shadow down-right
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(50),
+          child: FloatingActionButton(
+            onPressed: () {
+              Get.to(AddAlertsModulePage());
+            },
+            backgroundColor: ApplicationColors.lightRed,
+            elevation: 0, // we handle shadow via BoxDecoration
+            child: const Icon(Icons.add, color: Colors.white),
+          ),
+        ),
+      ),
+      body: const SingleChildScrollView(
+        padding: EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _searchItem(
-                  'assets/images/colorful_icon/search_icon.png',
-                  "General Settings",
-                  onTap: () {
-                    showSelectionDialog();
-                  },
-                ),
-                controller.configureAlertsList.isNotEmpty
-                    ? SizedBox(
-                        height: MediaQuery.of(context).size.height - kToolbarHeight - 40,
-                        child: ListView.builder(
-                          shrinkWrap: true,
-                          itemCount: controller.configureAlertsList.length,
-                          itemBuilder: (context, index) {
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 7),
-                              child: InkWell(
-                                onTap: () {},
-                                child: Row(
-                                  children: [
-                                    Image.asset(
-                                      'assets/images/car_icon.png',
-                                      height: 20,
-                                      width: 20,
-                                    ),
-                                    const SizedBox(
-                                      width: 15,
-                                    ),
-                                    Text(
-                                      controller.configureAlertsList[index],
-                                      style: const TextStyle(fontSize: 14),
-                                    )
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      )
-                    : Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            SizedBox(
-                              height: MediaQuery.of(context).size.height * 0.35,
-                            ),
-                            const Center(
-                                child: Text(
-                              "Configure Alert Detail is not available",
-                              style: TextStyle(color: ApplicationColors.lightRed, fontSize: 16),
-                            )),
-                          ],
-                        ),
-                      )
-              ],
-            ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
+            // Column(
+            //   crossAxisAlignment: CrossAxisAlignment.start,
+            //   children: [
+            //     _searchItem(
+            //       'assets/images/colorful_icon/search_icon.png',
+            //       "General Settings",
+            //       onTap: () {
+            //         showSelectionDialog();
+            //       },
+            //     ),
+            //     controller.configureAlertsList.isNotEmpty
+            //         ? SizedBox(
+            //             height: MediaQuery.of(context).size.height - kToolbarHeight - 40,
+            //             child: ListView.builder(
+            //               shrinkWrap: true,
+            //               itemCount: controller.configureAlertsList.length,
+            //               itemBuilder: (context, index) {
+            //                 return Padding(
+            //                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 7),
+            //                   child: InkWell(
+            //                     onTap: () {},
+            //                     child: Row(
+            //                       children: [
+            //                         Image.asset(
+            //                           'assets/images/car_icon.png',
+            //                           height: 20,
+            //                           width: 20,
+            //                         ),
+            //                         const SizedBox(
+            //                           width: 15,
+            //                         ),
+            //                         Text(
+            //                           controller.configureAlertsList[index],
+            //                           style: const TextStyle(fontSize: 14),
+            //                         )
+            //                       ],
+            //                     ),
+            //                   ),
+            //                 );
+            //               },
+            //             ),
+            //           )
+            //         : Center(
+            //             child: Column(
+            //               mainAxisAlignment: MainAxisAlignment.center,
+            //               crossAxisAlignment: CrossAxisAlignment.center,
+            //               children: [
+            //                 SizedBox(
+            //                   height: MediaQuery.of(context).size.height * 0.35,
+            //                 ),
+            //                 const Center(
+            //                     child: Text(
+            //                   "Configure Alert Detail is not available",
+            //                   style: TextStyle(color: ApplicationColors.lightRed, fontSize: 16),
+            //                 )),
+            //               ],
+            //             ),
+            //           )
+            //   ],
+            // ),
           ],
         ),
       ),

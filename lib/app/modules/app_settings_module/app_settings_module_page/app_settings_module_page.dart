@@ -3,8 +3,10 @@ import 'package:get/get.dart';
 import 'package:shazomgps/app/modules/general_settings_module/general_settings_module_page/general_settings_module_page.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../Geofences_module/Geofences_module_page/Geofences_module_page.dart';
 import '../../configure_alerts_module/configure_alerts_module_page/configure_alerts_module_page.dart';
 import '../../expense_module/expense_module_page/expense_module_page.dart';
+import '../../setup_module/setup_module__page/setup_module_page.dart';
 import '../app_settings_controller/app_settings_controller.dart';
 
 class AppSettingsModulePage extends StatelessWidget {
@@ -74,6 +76,13 @@ class AppSettingsModulePage extends StatelessWidget {
                       },
                     ),
                     _settingsItem(
+                      'assets/images/colorful_icon/setup.png',
+                      "Setup",
+                      onTap: () {
+                        Get.to(SetupModulePage());
+                      },
+                    ),
+                    _settingsItem(
                       'assets/images/colorful_icon/driver.png',
                       "Drivers",
                       onTap: () {
@@ -93,7 +102,9 @@ class AppSettingsModulePage extends StatelessWidget {
                     _settingsItem(
                       'assets/images/colorful_icon/geofence.png',
                       "Geofences",
-                      onTap: () {},
+                      onTap: () {
+                        Get.to(GeofencesModulePage());
+                      },
                     ),
                     _settingsItem(
                       'assets/images/colorful_icon/share_app.png',
