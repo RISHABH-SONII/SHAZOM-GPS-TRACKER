@@ -1,5 +1,13 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
+import '../../../networking/api_client.dart';
+import '../../../networking/dio_interceptor.dart';
+import '../../../utils/SharedPrefHelper.dart';
+import '../../../utils/snackBar.dart';
 
 class AddAlertsModuleController extends GetxController {
   // Text controllers
@@ -19,6 +27,16 @@ class AddAlertsModuleController extends GetxController {
   var nameError = RxString('');
   var deviceError = RxString('');
   var emailError = RxString('');
+
+  final isLoading = false.obs;
+  final errorMessage = RxString('');
+  final ApiClient _apiClient = ApiClient();
+
+  @override
+  void onInit() {
+    loadVehicleData();
+    super.onInit();
+  }
 
   // Select/Deselect devices
   void selectAllDevices() {
@@ -79,6 +97,45 @@ class AddAlertsModuleController extends GetxController {
     }
 
     return isValid;
+  }
+
+  Future<void> loadVehicleData() async {
+    try {
+      _setLoadingState(true);
+
+      final token = await _getValidToken();
+      print("Login token vehicle info ::: $token");
+
+      final response = await _apiClient.getDevices("en", token);
+    } on DioException catch (e) {
+      DioInterceptor.handleApiError(e);
+      errorMessage.value = DioInterceptor.getCustomErrorMessage(e);
+    } on TimeoutException {
+      SnackBarHelper.showSnackbar(title: 'Timeout', message: 'Request took too long');
+    } catch (e) {
+      _handleError(e);
+    } finally {
+      _setLoadingState(false);
+    }
+  }
+
+  void _setLoadingState(bool loading) {
+    isLoading.value = loading;
+    if (loading) errorMessage.value = '';
+  }
+
+  // Helper methods
+  Future<String> _getValidToken() async {
+    final token = SharedPrefHelper.getToken();
+    if (token == null || token.isEmpty) {
+      throw 'Session expired. Please login again.';
+    }
+    return token;
+  }
+
+  void _handleError(dynamic error) {
+    errorMessage.value = error.toString();
+    SnackBarHelper.showSnackbar(title: 'Error', message: error.toString());
   }
 
   void saveAlert() {

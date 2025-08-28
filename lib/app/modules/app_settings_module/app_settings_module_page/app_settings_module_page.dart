@@ -6,7 +6,9 @@ import '../../../theme/app_colors.dart';
 import '../../Geofences_module/Geofences_module_page/Geofences_module_page.dart';
 import '../../configure_alerts_module/configure_alerts_module_page/configure_alerts_module_page.dart';
 import '../../expense_module/expense_module_page/expense_module_page.dart';
+import '../../membership_account_module/membership_account_module_page/membership_account_module_page.dart';
 import '../../setup_module/setup_module__page/setup_module_page.dart';
+import '../../support_tickets_module/support_tickets_module_page/widgets/support_help_dialog.dart';
 import '../app_settings_controller/app_settings_controller.dart';
 
 class AppSettingsModulePage extends StatelessWidget {
@@ -87,6 +89,44 @@ class AppSettingsModulePage extends StatelessWidget {
                       "Drivers",
                       onTap: () {
                         // Get.to(ExpenseModulePage());
+                      },
+                    ),
+                    _settingsItem(
+                      'assets/images/colorful_icon/command.png',
+                      "Send Command",
+                      onTap: () {
+                        Get.to(MembershipAccountModulePage());
+                      },
+                    ),
+                    _settingsItem(
+                      'assets/images/colorful_icon/driver.png',
+                      "Account",
+                      onTap: () {
+                        Get.to(MembershipAccountModulePage());
+                      },
+                    ),
+                    _settingsItem(
+                      'assets/images/colorful_icon/predictive.png',
+                      "Maintenance Summary",
+                      onTap: () {
+                        Get.to(MembershipAccountModulePage());
+                      },
+                    ),
+                    _settingsItem(
+                      'assets/images/telephone-call.png',
+                      "Support number",
+                      onTap: () {
+                        Get.dialog(
+                          SupportDialog(),
+                          barrierDismissible: true,
+                        );
+                      },
+                    ),
+                    _settingsItem(
+                      'assets/images/colorful_icon/mail.png',
+                      "Support Email",
+                      onTap: () {
+                        Get.to(MembershipAccountModulePage());
                       },
                     ),
                     _settingsItem(
