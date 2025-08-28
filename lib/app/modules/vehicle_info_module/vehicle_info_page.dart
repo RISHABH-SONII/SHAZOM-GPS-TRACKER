@@ -143,6 +143,7 @@ class VehicleInfoPage extends StatelessWidget {
                           final vehicle = vehicles[index];
                           return GestureDetector(
                             onTap: () {
+                              print("vehicle object runtime type ::: ${vehicle.runtimeType}");
                               Get.toNamed(Routes.trackVehicleScreen, arguments: {
                                 "vehicle": vehicle,
                                 "groupName": groupName,
