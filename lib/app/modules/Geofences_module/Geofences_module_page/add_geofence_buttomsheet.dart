@@ -15,18 +15,14 @@ void showGeofenceBottomSheet(BuildContext context) {
       height: MediaQuery.of(context).size.height,
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(20),
-          topRight: Radius.circular(20),
-        ),
       ),
       child: Stack(
         children: [
           // Google Map
           Obx(() => gmaps.GoogleMap(
                 onMapCreated: controller.onMapCreated,
-                initialCameraPosition: const gmaps.CameraPosition(
-                  target: GeofencesModuleController.initialPosition,
+                initialCameraPosition: gmaps.CameraPosition(
+                  target: controller.initialPosition,
                   zoom: 12,
                 ),
                 onTap: controller.onMapTapped,
@@ -39,7 +35,7 @@ void showGeofenceBottomSheet(BuildContext context) {
 
           // Top Controls
           Positioned(
-            top: 50,
+            top: 30,
             left: 16,
             right: 16,
             child: Row(

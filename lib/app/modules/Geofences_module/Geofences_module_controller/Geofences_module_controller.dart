@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
 
+import '../../../utils/get_current_location.dart';
+
 class GeofencesModuleController extends GetxController {
   var selectedPolygonColor = const Color(0xFFFF9800).obs; // Orange color
   var geofenceList = <Geofence>[].obs;
@@ -17,8 +19,7 @@ class GeofencesModuleController extends GetxController {
   final RxBool isPolygonMode = true.obs;
   final RxString selectedArea = "BBOX 2".obs;
 
-  // Initial camera position (India center)
-  static const gmaps.LatLng initialPosition = gmaps.LatLng(20.5937, 78.9629);
+  gmaps.LatLng initialPosition = gmaps.LatLng(20.5937, 78.9629);
   final nameController = TextEditingController();
   // Color picker values
   var redValue = 255.0.obs;
@@ -27,8 +28,14 @@ class GeofencesModuleController extends GetxController {
 
   @override
   void onInit() {
+    getCurrentLocation();
     super.onInit();
     updateColorFromRGB();
+  }
+
+  getCurrentLocation() async {
+    gmaps.LatLng? location = await LocationService.getCurrentLocation();
+    initialPosition = location!;
   }
 
   bool validate() {

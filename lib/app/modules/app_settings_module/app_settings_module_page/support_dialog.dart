@@ -4,11 +4,11 @@ import 'package:get/get.dart';
 import '../../../theme/app_colors.dart';
 import '../app_settings_controller/app_settings_controller.dart';
 
-class SupportDialog extends StatelessWidget {
-  final String phoneNumber = '8788502944';
-  final String email = 'multitrackts@gmail.com';
-  final AppSettingsController controller = AppSettingsController();
+class SupportDialogWidget extends StatelessWidget {
+  final type;
 
+  SupportDialogWidget({required this.type, super.key});
+  final AppSettingsController controller = AppSettingsController();
   @override
   Widget build(BuildContext context) {
     return Dialog(
@@ -34,7 +34,7 @@ class SupportDialog extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Support & Helps',
+                  'Support',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
@@ -44,7 +44,7 @@ class SupportDialog extends StatelessWidget {
               ],
             ),
 
-            const SizedBox(height: 8),
+            const SizedBox(height: 5),
 
             // Underline
             Container(
@@ -58,84 +58,86 @@ class SupportDialog extends StatelessWidget {
             const SizedBox(height: 24),
 
             // Phone Support Row
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 5),
-              decoration: BoxDecoration(
-                color: Colors.grey[50],
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Phone(${controller.phoneNumber})',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Colors.black54,
-                        fontWeight: FontWeight.w500,
-                      ),
+            type == 'call'
+                ? Container(
+                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 5),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[50],
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                  ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Phone(${controller.phoneNumber})',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Colors.black54,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
 
-                  // Call Button
-                  GestureDetector(
+                        // Call Button
+                        GestureDetector(
+                          onTap: () {
+                            controller.makePhoneCall();
+                            Get.back(); // Close dialog after action
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(5),
+                            child: Icon(
+                              Icons.phone,
+                              color: ApplicationColors.lightRed,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                :
+
+                // Email Support Row
+                GestureDetector(
                     onTap: () {
-                      controller.makePhoneCall();
+                      controller.sendEmail();
                       Get.back(); // Close dialog after action
                     },
                     child: Container(
-                      padding: const EdgeInsets.all(5),
-                      child: Icon(
-                        Icons.phone,
-                        color: ApplicationColors.lightRed,
-                        size: 20,
+                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 0),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[50],
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: Text(
+                              'Email(${controller.email})',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.black54,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+
+                          // Email Button
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            child: const Icon(
+                              Icons.email,
+                              color: ApplicationColors.lightRed,
+                              size: 23,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                ],
-              ),
-            ),
-
-            // Email Support Row
-            GestureDetector(
-              onTap: () {
-                controller.sendEmail();
-                Get.back(); // Close dialog after action
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 0),
-                decoration: BoxDecoration(
-                  color: Colors.grey[50],
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Text(
-                        'Email(${controller.email})',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: Colors.black54,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-
-                    // Email Button
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      child: const Icon(
-                        Icons.email,
-                        color: ApplicationColors.lightRed,
-                        size: 23,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
 
             // Close Button
             // SizedBox(
