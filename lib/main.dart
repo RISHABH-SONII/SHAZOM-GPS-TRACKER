@@ -15,9 +15,20 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+
+    final initialRoute = (SharedPrefHelper.isLoggedIn() ?? false)
+        ? Routes.dashBoardScreen
+        : Routes.loginScreen;
+
+    if(initialRoute == Routes.dashBoardScreen){
+      print("User Logged In Already");
+    }else{
+      print("User Needs To Login Again");
+    }
+
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
-      initialRoute: AppPages.initialRoute,
+      initialRoute: initialRoute,
       getPages: AppPages.routes,
     );
   }

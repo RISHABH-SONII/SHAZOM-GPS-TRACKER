@@ -8,6 +8,22 @@ class SharedPrefHelper {
     _prefs = await SharedPreferences.getInstance();
   }
 
+  static Future<void> saveUsername(String username) async {
+    await _prefs?.setString('username', username);
+  }
+
+  static String? getUsername() {
+    return _prefs?.getString('username');
+  }
+
+  static Future<void> savePassword(String username) async {
+    await _prefs?.setString('username', username);
+  }
+
+  static String? getPassword() {
+    return _prefs?.getString('username');
+  }
+
   // Save login token
   static Future<void> saveToken(String token) async {
     await _prefs?.setString('user_api_hash', token);

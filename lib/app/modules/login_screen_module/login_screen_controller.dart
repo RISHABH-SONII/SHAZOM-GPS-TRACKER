@@ -117,9 +117,12 @@ class LoginScreenController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    // Optional: Remove in production
-    usernameController.text = 'kamlesh@inurum.com';
-    passwordController.text = 'Kam@2050!';
+    usernameController.text = SharedPrefHelper.getUsername() ?? '';
+    passwordController.text = SharedPrefHelper.getPassword() ?? '';
+
+    // // Optional: Remove in production
+    // usernameController.text = 'kamlesh@inurum.com';
+    // passwordController.text = 'Kam@2050!';
   }
 
   @override
@@ -208,6 +211,9 @@ class LoginScreenController extends GetxController {
     print("Login Token ::: ${response.userApiHash}");
     await SharedPrefHelper.saveToken(response.userApiHash!);
     await SharedPrefHelper.saveLoginStatus(true);
+    await SharedPrefHelper.saveUsername(usernameController.text.trim());
+    await SharedPrefHelper.savePassword(passwordController.text.trim());
+
   }
 
   // Future<void> _processLoginResponse(Map<String, dynamic> response) async {
