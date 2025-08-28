@@ -646,22 +646,80 @@
 // Controller class for managing all the logic
 
 
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart';
+import 'package:shazomgps/app/networking/api_client.dart';
+import 'package:shazomgps/app/networking/dio_interceptor.dart';
+import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
+import 'package:shazomgps/app/utils/snackBar.dart';
 
 class TrackController extends GetxController {
 
   late final Items? vehicle;
+  final isLoading = false.obs;
+  final errorMessage = RxString('');
+  final ApiClient _apiClient = ApiClient();
+
 
   @override
   void onInit(){
     super.onInit();
     final args = Get.arguments;
     vehicle = args["vehicle"];
+    print("Vehicle data fetched in track screen ::: ${vehicle?.toJson()}");
+    if(vehicle?.id != null){
+      getLatestUpdate(vehicle!.id ?? 0);
+    }
   }
+
+  // Helper methods
+  Future<String> _getValidToken() async {
+    final token = SharedPrefHelper.getToken();
+    if (token == null || token.isEmpty) {
+      throw 'Session expired. Please login again.';
+    }
+    return token;
+  }
+
+  Future<void> getLatestUpdate(int vehicleId) async {
+    try{
+      _setLoadingState(true);
+      final token = await _getValidToken();
+      print("Login token vehicle info ::: $token");
+
+      final response = await _apiClient.getLatestDevices("en", token,vehicleId);
+      print("Latest data fetched in track screen ::: ${response.toJson()}");
+
+    }on DioException catch (e) {
+      DioInterceptor.handleApiError(e);
+      errorMessage.value = DioInterceptor.getCustomErrorMessage(e);
+    } on TimeoutException {
+      SnackBarHelper.showSnackbar(
+          title: 'Timeout', message: 'Request took too long');
+    } catch (e) {
+      _handleError(e);
+    } finally {
+      _setLoadingState(false);
+    }
+  }
+
+  void _handleError(dynamic error) {
+    errorMessage.value = error.toString();
+    SnackBarHelper.showSnackbar(title: 'Error', message: error.toString());
+  }
+
+  void _setLoadingState(bool loading) {
+    isLoading.value = loading;
+    if (loading) errorMessage.value = '';
+  }
+
 
   GoogleMapController? mapController;
 

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+import 'package:shazomgps/app/data_models/latestDevice/get_device_latest_model.dart';
 import 'package:shazomgps/app/data_models/login/login_response_model.dart';
 import 'package:retrofit/retrofit.dart';
 import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart';
@@ -32,6 +33,13 @@ abstract class ApiClient {
   Future<List<VehicleListResponse>> getDevices(
       @Query("lang") String lang,
       @Query("user_api_hash") String token,
+      );
+
+  @GET("/get_devices_latest")
+  Future<GetDeviceLatest> getLatestDevices(
+      @Query("lang") String lang,
+      @Query("user_api_hash") String token,
+      @Query("filters[id]") int deviceId,
       );
 }
 
