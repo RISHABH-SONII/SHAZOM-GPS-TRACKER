@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shazomgps/app/data_models/latestDevice/get_device_latest_model.dart';
 
 class SharedPrefHelper {
   static SharedPreferences? _prefs;
@@ -47,5 +50,21 @@ class SharedPrefHelper {
   // Clear all saved data (for logout)
   static Future<void> clearData() async {
     await _prefs?.clear();
+  }
+
+  // Save latest vehicle response
+  static Future<void> saveLatestResponse(Items data) async {
+    if (_prefs == null) await init();
+    String jsonString = jsonEncode(data.toJson());
+    await _prefs?.setString("latest_vehicle_data", jsonString);
+  }
+
+  // Get latest vehicle response
+  static Items? getLatestResponse() {
+    if (_prefs == null) return null;
+    final jsonString = _prefs?.getString("latest_vehicle_data");
+    if (jsonString == null || jsonString.isEmpty) return null;
+    final jsonMap = jsonDecode(jsonString);
+    return Items.fromJson(jsonMap);
   }
 }
