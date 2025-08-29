@@ -9,7 +9,9 @@ import '../../../theme/app_colors.dart';
 import '../../Geofences_module/Geofences_module_page/Geofences_module_page.dart';
 import '../../configure_alerts_module/configure_alerts_module_page/configure_alerts_module_page.dart';
 import '../../expense_module/expense_module_page/expense_module_page.dart';
+import '../../maintenance_summary_module/maintenance_summary_page/maintenance_summary_page.dart';
 import '../../membership_account_module/membership_account_module_page/membership_account_module_page.dart';
+import '../../send_command_module/send_command_page/send_command_page.dart';
 import '../../setup_module/setup_module__page/setup_module_page.dart';
 import '../../tools_module/tools_module_page/tools_module_page.dart';
 import '../app_settings_controller/app_settings_controller.dart';
@@ -104,7 +106,9 @@ class AppSettingsModulePage extends StatelessWidget {
                     _settingsItem(
                       'assets/images/colorful_icon/command.png',
                       "Send Command",
-                      onTap: () {},
+                      onTap: () {
+                        Get.to(SendCommandScreen());
+                      },
                     ),
                     _settingsItem(
                       'assets/images/colorful_icon/profile.png',
@@ -116,7 +120,9 @@ class AppSettingsModulePage extends StatelessWidget {
                     _settingsItem(
                       'assets/images/colorful_icon/predictive.png',
                       "Maintenance Summary",
-                      onTap: () {},
+                      onTap: () {
+                        Get.to(const MaintenanceSummaryPage());
+                      },
                     ),
                     _settingsItem(
                       'assets/images/telephone-call.png',

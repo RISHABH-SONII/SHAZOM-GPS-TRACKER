@@ -6,6 +6,8 @@ import '../../../theme/app_colors.dart';
 import '../../Geofences_module/Geofences_module_page/Geofences_module_page.dart';
 import '../../configure_alerts_module/configure_alerts_module_page/configure_alerts_module_page.dart';
 import '../../rulers_module/rulers_module_page/rulers_module_page.dart';
+import '../../send_command_module/send_command_page/send_command_page.dart';
+import '../../show_point_module/show_point_page/show_point_page.dart';
 
 class ToolsModulePage extends StatelessWidget {
   const ToolsModulePage({super.key});
@@ -66,7 +68,9 @@ class ToolsModulePage extends StatelessWidget {
             _buildDropdown(
               "Commands",
               " GPRS commands",
-              () {},
+              () {
+                Get.to(SendCommandScreen());
+              },
             ),
             const SizedBox(
               height: 50,
@@ -159,7 +163,9 @@ class ToolsModulePage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 InkWell(
-                  onTap: () {},
+                  onTap: () {
+                    Get.to(ShowPointPage());
+                  },
                   child: Container(
                       height: 47,
                       margin: const EdgeInsets.symmetric(vertical: 6),

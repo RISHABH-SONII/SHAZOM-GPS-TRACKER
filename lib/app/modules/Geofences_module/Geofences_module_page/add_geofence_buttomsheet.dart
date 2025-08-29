@@ -30,7 +30,7 @@ void showGeofenceBottomSheet(BuildContext context) {
                 markers: controller.markers.toSet(),
                 mapType: gmaps.MapType.normal,
                 myLocationButtonEnabled: false,
-                zoomControlsEnabled: false,
+                zoomControlsEnabled: true,
               )),
 
           // Top Controls

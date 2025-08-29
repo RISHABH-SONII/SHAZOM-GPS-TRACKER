@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../theme/app_colors.dart';
 import '../Geofences_module_controller/Geofences_module_controller.dart';
@@ -481,55 +480,6 @@ class GeofencesModulePage extends StatelessWidget {
             const SizedBox(height: 5),
           ],
         ),
-      ),
-    );
-  }
-
-  void _showAddGeofenceDialog(BuildContext context) {
-    final TextEditingController nameController = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Add Geofence'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameController,
-              decoration: const InputDecoration(
-                labelText: 'Geofence Name',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Tap on the map to create polygon points',
-              style: TextStyle(color: Colors.grey),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (nameController.text.trim().isNotEmpty) {
-                // Mock coordinates for demo
-                List<LatLng> mockCoordinates = [
-                  const LatLng(23.2599, 77.4126),
-                  const LatLng(23.2699, 77.4226),
-                  const LatLng(23.2799, 77.4126),
-                  const LatLng(23.2699, 77.4026),
-                ];
-                controller.addGeofence(nameController.text.trim(), mockCoordinates);
-              }
-            },
-            child: const Text('Add'),
-          ),
-        ],
       ),
     );
   }

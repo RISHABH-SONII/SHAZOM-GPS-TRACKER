@@ -97,8 +97,29 @@ class GeofencesModuleController extends GetxController {
   }
 
   void addGeofence(String name, List<gmaps.LatLng> coordinates) {
+    if (polygonPoints.isEmpty) {
+      Get.snackbar(
+        'Error',
+        'No polygon points selected',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      return;
+    } else if (nameController.text.isEmpty) {
+      Get.snackbar(
+        'Error',
+        'No name selected',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      return;
+    }
     final geofence = Geofence(id: DateTime.now().millisecondsSinceEpoch.toString(), name: name, coordinates: coordinates, color: selectedPolygonColor.value, date: DateTime.now());
     geofenceList.add(geofence);
+    polygonPoints.value.clear();
+    nameController.text = '';
     Get.snackbar(
       'Success',
       'Geofence "$name" added successfully',
@@ -107,7 +128,6 @@ class GeofencesModuleController extends GetxController {
       colorText: Colors.white,
     );
     Get.back();
-    update();
   }
 
   void removeGeofence(String id) {
