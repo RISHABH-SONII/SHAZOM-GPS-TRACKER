@@ -120,6 +120,45 @@ class _ApiClient implements ApiClient {
     return _value;
   }
 
+  @override
+  Future<dynamic> getHistory(
+    bool snapToRoad,
+    String lang,
+    String token,
+    int deviceId,
+    String fromDate,
+    String fromTime,
+    String toDate,
+    String toTime,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'snap_to_road': snapToRoad,
+      r'lang': lang,
+      r'user_api_hash': token,
+      r'device_id': deviceId,
+      r'from_date': fromDate,
+      r'from_time': fromTime,
+      r'to_date': toDate,
+      r'to_time': toTime,
+    };
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<dynamic>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/get_history',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch(_options);
+    final _value = _result.data;
+    return _value;
+  }
+
   RequestOptions _setStreamType<T>(RequestOptions requestOptions) {
     if (T != dynamic &&
         !(requestOptions.responseType == ResponseType.bytes ||

@@ -70,7 +70,6 @@
 //   }
 // }
 
-
 // import 'dart:async';
 // import 'dart:convert';
 // import 'package:flutter/material.dart';
@@ -642,12 +641,9 @@
 //
 //
 
-
 // Controller class for managing all the logic
 
-
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -660,21 +656,21 @@ import 'package:shazomgps/app/networking/dio_interceptor.dart';
 import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
 import 'package:shazomgps/app/utils/snackBar.dart';
 
-class TrackController extends GetxController {
+import '../../routes/app_pages.dart';
 
+class TrackController extends GetxController {
   late final Items? vehicle;
   final isLoading = false.obs;
   final errorMessage = RxString('');
   final ApiClient _apiClient = ApiClient();
 
-
   @override
-  void onInit(){
+  void onInit() {
     super.onInit();
     final args = Get.arguments;
     vehicle = args["vehicle"];
     print("Vehicle data fetched in track screen ::: ${vehicle?.toJson()}");
-    if(vehicle?.id != null){
+    if (vehicle?.id != null) {
       getLatestUpdate(vehicle!.id ?? 0);
     }
   }
@@ -689,20 +685,18 @@ class TrackController extends GetxController {
   }
 
   Future<void> getLatestUpdate(int vehicleId) async {
-    try{
+    try {
       _setLoadingState(true);
       final token = await _getValidToken();
       print("Login token vehicle info ::: $token");
 
-      final response = await _apiClient.getLatestDevices("en", token,vehicleId);
+      final response = await _apiClient.getLatestDevices("en", token, vehicleId);
       print("Latest data fetched in track screen ::: ${response.toJson()}");
-
-    }on DioException catch (e) {
+    } on DioException catch (e) {
       DioInterceptor.handleApiError(e);
       errorMessage.value = DioInterceptor.getCustomErrorMessage(e);
     } on TimeoutException {
-      SnackBarHelper.showSnackbar(
-          title: 'Timeout', message: 'Request took too long');
+      SnackBarHelper.showSnackbar(title: 'Timeout', message: 'Request took too long');
     } catch (e) {
       _handleError(e);
     } finally {
@@ -720,7 +714,6 @@ class TrackController extends GetxController {
     if (loading) errorMessage.value = '';
   }
 
-
   GoogleMapController? mapController;
 
   // Vehicle data
@@ -732,7 +725,8 @@ class TrackController extends GetxController {
   final List<double> ratings = [4, 3, 7, 5, 2];
 
   // Location data
-  final String currentAddress = 'National Highway 544, Coimbatore 638405, Pallampatti, India, Tamil Nadu';
+  final String currentAddress =
+      'National Highway 544, Coimbatore 638405, Pallampatti, India, Tamil Nadu';
   final String deviceTime = 'Jul 08,2025, 04:32:17 PM';
   final String serverTime = 'Jul 08,2025, 04:32:17 PM';
 
@@ -752,27 +746,27 @@ class TrackController extends GetxController {
 
   // Markers
   Set<Marker> get markers => {
-    Marker(
-      markerId: MarkerId('vehicle'),
-      position: LatLng(11.1085, 77.3411),
-      infoWindow: InfoWindow(title: vehicleNumber),
-      icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
-    ),
-  };
+        Marker(
+          markerId: MarkerId('vehicle'),
+          position: LatLng(11.1085, 77.3411),
+          infoWindow: InfoWindow(title: vehicleNumber),
+          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+        ),
+      };
 
   // Route polylines
   Set<Polyline> get polylines => {
-    Polyline(
-      polylineId: PolylineId('route'),
-      points: [
-        LatLng(11.1085, 77.3411),
-        LatLng(11.1095, 77.3421),
-        LatLng(11.1105, 77.3431),
-      ],
-      color: Colors.blue,
-      width: 4,
-    ),
-  };
+        Polyline(
+          polylineId: PolylineId('route'),
+          points: [
+            LatLng(11.1085, 77.3411),
+            LatLng(11.1095, 77.3421),
+            LatLng(11.1105, 77.3431),
+          ],
+          color: Colors.blue,
+          width: 4,
+        ),
+      };
 
   // Location labels
   final List<Map<String, dynamic>> locationLabels = [
@@ -792,22 +786,37 @@ class TrackController extends GetxController {
 
   // Action buttons configuration
   final List<Map<String, dynamic>> actionButtons = [
-    {'icon': Icons.battery_4_bar_sharp,'status': '33%' ,'label': 'Dev Battery'},
-    {'icon': FontAwesomeIcons.carBattery,'status': '0 V', 'label': 'Car Battery'},
-    {'icon': FontAwesomeIcons.satellite,'status': '12', 'label': 'Satellite'},
-    {'icon': FontAwesomeIcons.gasPump,'status': 'N/A', 'label': 'Fuel'},
-    {'icon': FontAwesomeIcons.arrowsToCircle,'status': '0.0', 'label': 'Accuracy'},
-    {'icon': FontAwesomeIcons.temperatureHalf,'status': 'N/A', 'label': 'Temp'},
-    {'icon': FontAwesomeIcons.route,'status': 'true', 'label': 'Movement'},
-    {'icon': FontAwesomeIcons.route,'status': 'N/A', 'label': 'Movement'},
+    {'icon': Icons.battery_4_bar_sharp, 'status': '33%', 'label': 'Dev Battery'},
+    {'icon': FontAwesomeIcons.carBattery, 'status': '0 V', 'label': 'Car Battery'},
+    {'icon': FontAwesomeIcons.satellite, 'status': '12', 'label': 'Satellite'},
+    {'icon': FontAwesomeIcons.gasPump, 'status': 'N/A', 'label': 'Fuel'},
+    {'icon': FontAwesomeIcons.arrowsToCircle, 'status': '0.0', 'label': 'Accuracy'},
+    {'icon': FontAwesomeIcons.temperatureHalf, 'status': 'N/A', 'label': 'Temp'},
+    {'icon': FontAwesomeIcons.route, 'status': 'true', 'label': 'Movement'},
+    {'icon': FontAwesomeIcons.route, 'status': 'N/A', 'label': 'Movement'},
   ];
 
   // Bottom navigation items
   final List<Map<String, dynamic>> bottomNavItems = [
     {'icon': Icons.location_on, 'label': 'Live', 'color': Colors.red, 'isSelected': true},
-    {'icon': Icons.play_arrow, 'label': 'History', 'color': Colors.grey, 'isSelected': false},
-    {'icon': Icons.notifications, 'label': 'Alerts', 'color': Colors.grey, 'isSelected': false},
-    {'icon': FontAwesomeIcons.barChart, 'label': 'Reports', 'color': Colors.grey, 'isSelected': false},
+    {
+      'icon': Icons.play_arrow,
+      'label': 'History',
+      'color': Colors.grey,
+      'isSelected': false
+    },
+    {
+      'icon': Icons.notifications,
+      'label': 'Alerts',
+      'color': Colors.grey,
+      'isSelected': false
+    },
+    {
+      'icon': FontAwesomeIcons.barChart,
+      'label': 'Reports',
+      'color': Colors.grey,
+      'isSelected': false
+    },
   ];
 
   // Status indicators with colors
@@ -818,49 +827,21 @@ class TrackController extends GetxController {
     {'label': 'Inactive', 'time': '00:00:00 Hrs', 'color': Colors.blue},
   ];
 
-  final List<Map<String,dynamic>> optionContainer = [
-    {
-      'label': "Update\nIcon",'image':"assets/images/car1.png"
-    },
-    {
-      'label': "Fuel Cost\n Per Liter",'image':"assets/images/enginecost.png"
-    },
-    {
-      'label': "Update\nOdometer",'image':"assets/images/odometer.png"
-    },
-    {
-      'label': "Mileage\n Per Liter",'image':"assets/images/mileage.png"
-    },
-    {
-      'label': "Call\nDriver",'image':"assets/images/telephone-call.png"
-    },
-    {
-      'label': "Update\nEngine",'image':"assets/images/update_engi.png"
-    },
-    {
-      'label': "Share\nLocation",'image':"assets/images/placeholder.png"
-    },
-    {
-      'label': "Add\nGeofence",'image':"assets/images/map.png"
-    },
-    {
-      'label': "Add\nGroup",'image':"assets/images/team.png"
-    },
-    {
-      'label': "Add\nReminder",'image':"assets/images/reminder.png"
-    },
-    {
-      'label': "overspeed\nLimit",'image':"assets/images/overspeed.png"
-    },
-    {
-      'label': "Engine\ncost",'image':"assets/images/carengine.png"
-    },
-    {
-      'label': "Street\nView",'image':"assets/images/streetview_icon.png"
-    },
-    {
-      'label': "Upload\nDocs",'image':"assets/images/document.png"
-    },
+  final List<Map<String, dynamic>> optionContainer = [
+    {'label': "Update\nIcon", 'image': "assets/images/car1.png"},
+    {'label': "Fuel Cost\n Per Liter", 'image': "assets/images/enginecost.png"},
+    {'label': "Update\nOdometer", 'image': "assets/images/odometer.png"},
+    {'label': "Mileage\n Per Liter", 'image': "assets/images/mileage.png"},
+    {'label': "Call\nDriver", 'image': "assets/images/telephone-call.png"},
+    {'label': "Update\nEngine", 'image': "assets/images/update_engi.png"},
+    {'label': "Share\nLocation", 'image': "assets/images/placeholder.png"},
+    {'label': "Add\nGeofence", 'image': "assets/images/map.png"},
+    {'label': "Add\nGroup", 'image': "assets/images/team.png"},
+    {'label': "Add\nReminder", 'image': "assets/images/reminder.png"},
+    {'label': "overspeed\nLimit", 'image': "assets/images/overspeed.png"},
+    {'label': "Engine\ncost", 'image': "assets/images/carengine.png"},
+    {'label': "Street\nView", 'image': "assets/images/streetview_icon.png"},
+    {'label': "Upload\nDocs", 'image': "assets/images/document.png"},
   ];
 
   // Methods for handling user interactions
@@ -900,10 +881,15 @@ class TrackController extends GetxController {
   }
 
   void onBottomNavItemPressed(String label) {
+    if (label == 'History') {
+      Get.toNamed(Routes.routePlayScreen, arguments: {
+        "id": vehicle?.id,
+        'name': vehicle?.name,
+      });
+    }
     // Handle bottom navigation
     print('$label navigation pressed');
   }
-
 
   void onSpeedometerPressed() {
     // Handle speedometer tap
