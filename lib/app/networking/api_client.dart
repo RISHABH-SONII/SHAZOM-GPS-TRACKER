@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+import 'package:retrofit/retrofit.dart';
 import 'package:shazomgps/app/data_models/latestDevice/get_device_latest_model.dart';
 import 'package:shazomgps/app/data_models/login/login_response_model.dart';
-import 'package:retrofit/retrofit.dart';
 import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart';
 
 part 'api_client.g.dart';
@@ -31,35 +31,29 @@ abstract class ApiClient {
 
   @GET("/get_devices")
   Future<List<VehicleListResponse>> getDevices(
-      @Query("lang") String lang,
-      @Query("user_api_hash") String token,
-      );
+    @Query("lang") String lang,
+    @Query("user_api_hash") String token,
+  );
 
   @GET("/get_devices_latest")
   Future<GetDeviceLatest> getLatestDevices(
-      @Query("lang") String lang,
-      @Query("user_api_hash") String token,
-      @Query("filters[id]") int deviceId,
-      );
+    @Query("lang") String lang,
+    @Query("user_api_hash") String token,
+    @Query("filters[id]") int deviceId,
+  );
+
+  @GET("/get_history")
+  Future<dynamic> getHistory(
+    @Query("snap_to_road") bool snapToRoad,
+    @Query("lang") String lang,
+    @Query("user_api_hash") String token,
+    @Query("device_id") int deviceId,
+    @Query("from_date") String fromDate,
+    @Query("from_time") String fromTime,
+    @Query("to_date") String toDate,
+    @Query("to_time") String toTime,
+  );
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // @GET("holiday")
 // Future<HolidayResponse> holidayList();

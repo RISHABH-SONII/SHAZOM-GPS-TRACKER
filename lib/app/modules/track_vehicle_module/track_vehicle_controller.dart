@@ -1,18 +1,19 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:shazomgps/app/data_models/latestDevice/get_device_latest_model.dart'
+    as latestUpdate;
+import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart'
+    as vehicleResponse;
 import 'package:shazomgps/app/networking/api_client.dart';
 import 'package:shazomgps/app/networking/dio_interceptor.dart';
 import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
 import 'package:shazomgps/app/utils/snackBar.dart';
-import 'package:geocoding/geocoding.dart';
-import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart'
-as vehicleResponse;
-import 'package:shazomgps/app/data_models/latestDevice/get_device_latest_model.dart'
-as latestUpdate;
 
 class TrackController extends GetxController {
   Timer? _timer;
@@ -60,8 +61,7 @@ class TrackController extends GetxController {
     super.onInit();
     final args = Get.arguments;
     vehicleResponseModel = args["vehicle"];
-    print(
-        "Vehicle data fetched in track screen ::: ${vehicleResponseModel?.toJson()}");
+    print("Vehicle data fetched in track screen ::: ${vehicleResponseModel?.toJson()}");
 
     if (vehicleResponseModel?.id != null) {
       int deviceId = vehicleResponseModel!.id!;
@@ -94,15 +94,14 @@ class TrackController extends GetxController {
       final token = await _getValidToken();
       print("Login token vehicle info ::: $token");
 
-      final response =
-          await _apiClient.getLatestDevices("en", token, vehicleId);
+      final response = await _apiClient.getLatestDevices("en", token, vehicleId);
 
       if (response.items != null && response.items!.isNotEmpty) {
         await _updateVehicleData(response);
       } else {
         print("No items in API response. Loading from SharedPreferences...");
-        final savedData = await SharedPrefHelper.getLatestResponse()
-            as latestUpdate.GetDeviceLatest?;
+        final savedData =
+            await SharedPrefHelper.getLatestResponse() as latestUpdate.GetDeviceLatest?;
         if (savedData != null) {
           await _updateVehicleData(savedData);
         }
@@ -142,10 +141,8 @@ class TrackController extends GetxController {
       (sensor) => sensor['type'] == 'odometer',
       orElse: () => null,
     );
-    odoMeterValue.value = (odometerSensor != null
-            ? (odometerSensor['val'] as num?)?.toInt()
-            : 0) ??
-        0;
+    odoMeterValue.value =
+        (odometerSensor != null ? (odometerSensor['val'] as num?)?.toInt() : 0) ?? 0;
 
     currentSpeed.value = latestData.speed?.toDouble() ?? 0.0;
     distanceTraveled.value = latestData.totalDistance ?? 0.0;
@@ -159,12 +156,10 @@ class TrackController extends GetxController {
       orElse: () => null,
     );
     mileage.value =
-        (mileageSensor != null ? (mileageSensor['val'] as num?)?.toInt() : 0) ??
-            0;
+        (mileageSensor != null ? (mileageSensor['val'] as num?)?.toInt() : 0) ?? 0;
 
     if (latestData.lat != null && latestData.lng != null) {
-      currentAddress.value =
-          await getAddressFromLatLng(latestData.lat!, latestData.lng!);
+      currentAddress.value = await getAddressFromLatLng(latestData.lat!, latestData.lng!);
     }
 
     vehicleStatus.assignAll({
@@ -188,8 +183,8 @@ class TrackController extends GetxController {
         polylineId: const PolylineId('route'),
         points: [
           LatLng(latestData.lat ?? 11.1085, latestData.lng ?? 77.3411),
-          LatLng((latestData.lat ?? 11.1085) + 0.001,
-              (latestData.lng ?? 77.3411) + 0.001),
+          LatLng(
+              (latestData.lat ?? 11.1085) + 0.001, (latestData.lng ?? 77.3411) + 0.001),
         ],
         color: Colors.blue,
         width: 4,
