@@ -16,16 +16,27 @@ class TrackPage extends StatelessWidget {
       body: Stack(
         children: [
           // Google Map
-          GoogleMap(
-            onMapCreated: controller.onMapCreated,
-            initialCameraPosition: TrackController.initialPosition,
-            markers: controller.markers,
-            polylines: controller.polylines,
-            myLocationEnabled: true,
-            myLocationButtonEnabled: false,
-            zoomControlsEnabled: false,
-            mapToolbarEnabled: false,
-          ),
+          Obx(() {
+            return GoogleMap(
+              buildingsEnabled: true,
+              indoorViewEnabled: true,
+              trafficEnabled: true,
+              compassEnabled: true,
+              mapToolbarEnabled: true,
+              mapType: controller.mapType.value,
+              initialCameraPosition: controller.cameraPosition.value,
+              markers: controller.markers.toSet(),
+              myLocationEnabled: true,
+              myLocationButtonEnabled: false,
+              zoomControlsEnabled: false,
+              onMapCreated: controller.onMapCreated,
+              polylines: controller.polylines,
+              onCameraMove: (position) =>
+                  controller.zoomLevel.value = position.zoom,
+              onCameraMoveStarted: controller.stopFollowing,
+              onTap: (_) => controller.stopFollowing(),
+            );
+          }),
 
           // Custom App Bar
           _buildAppBar(context),
@@ -61,31 +72,44 @@ class TrackPage extends StatelessWidget {
 
   Widget _buildMapControls() {
     return Positioned(
-      bottom: 320,
+      bottom: 350,
       right: 20,
       child: Column(
         children: [
-          Container(
-            width: 45,
-            height: 45,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6)],
+          GestureDetector(
+            onTap: () => controller.recenterOnCurrent(),
+            child: Container(
+              width: 45,
+              height: 45,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6)],
+              ),
+              child:
+                  const Icon(Icons.my_location, color: Colors.blue, size: 22),
             ),
-            child: const Icon(Icons.my_location, color: Colors.blue, size: 22),
           ),
           const SizedBox(height: 12),
-          Container(
-            width: 45,
-            height: 45,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6)],
+          GestureDetector(
+            onTap: () => controller.toggleMapType(),
+            child: Container(
+              width: 45,
+              height: 45,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6)],
+              ),
+              child: Obx(
+                () => Icon(
+                    controller.mapType.value == MapType.normal
+                        ? Icons.layers_outlined
+                        : Icons.map,
+                    color: Colors.grey[700],
+                    size: 22),
+              ),
             ),
-            child:
-                Icon(Icons.layers_outlined, color: Colors.grey[700], size: 22),
           ),
           const SizedBox(height: 12),
           Container(
@@ -110,95 +134,77 @@ class TrackPage extends StatelessWidget {
   }
 
   Widget _buildBottomSheet(BuildContext context) {
-    return DraggableScrollableSheet(
-      initialChildSize: 0.4,
-      minChildSize: 0.32,
-      maxChildSize: 0.7,
-      builder: (context, scrollController) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(20),
-              topRight: Radius.circular(20),
-            ),
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: Container(
+        decoration: const BoxDecoration(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(20),
+            topRight: Radius.circular(20),
           ),
-          child: SingleChildScrollView(
-            controller: scrollController,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 80),
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(20),
-                    topRight: Radius.circular(20),
+        ),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 80),
+            child: Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black12,
+                    blurRadius: 10,
+                    spreadRadius: 2,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black12,
-                      blurRadius: 10,
-                      spreadRadius: 2,
+                ],
+              ),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Column(
+                      children: [
+                        // Space for speedometer (half overlapping)
+                        const SizedBox(height: 10),
+                        // Vehicle info card
+                        _buildVehicleInfoCard(),
+                        const SizedBox(height: 20),
+                        // Location info
+                        Obx(
+                          () => _buildLocationInfo(
+                              controller.currentAddress.value),
+                        ),
+                        const SizedBox(height: 4.5),
+                        const Divider(),
+                        const SizedBox(height: 8),
+                        // Time display
+                        Obx(
+                          () => _buildTimeDisplay(controller.deviceTime.value,
+                              controller.serverTime.value),
+                        ),
+                        const SizedBox(height: 6),
+                      ],
                     ),
-                  ],
-                ),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Column(
-                        children: [
-                          // Space for speedometer (half overlapping)
-                          const SizedBox(height: 10),
-                          // Vehicle info card
-                          _buildVehicleInfoCard(),
-                          const SizedBox(height: 20),
-                          // Location info
-                          Obx(
-                            () => _buildLocationInfo(
-                                controller.currentAddress.value),
-                          ),
-                          const SizedBox(height: 4.5),
-                          const Divider(),
-                          const SizedBox(height: 8),
-                          // Action buttons
-                          _buildActionButtons(),
-                          const SizedBox(height: 6),
-                          const Divider(),
-                          const SizedBox(height: 10),
-                          // Time display
-                          Obx(
-                            () => _buildTimeDisplay(controller.deviceTime.value,
-                                controller.serverTime.value),
-                          ),
-                          const SizedBox(height: 6),
-                          const Divider(),
-                          const SizedBox(height: 10),
-                          _buildStatusIndicators(context),
-                          const SizedBox(height: 6),
-                          const Divider(),
-                          const SizedBox(height: 10),
-                          _buildOptionContainer(),
-                          const SizedBox(height: 30),
-                        ],
-                      ),
-                    ),
-                    Positioned(
-                      top: -58,
-                      // Position it at the top of bottom sheet minus half height
-                      left: MediaQuery.of(context).size.width / 2 - 50,
-                      // Center horizontally
-                      child: Obx(() => _buildSpeedometer(
-                          context, controller.currentSpeed.value)),
-                    ),
-                  ],
-                ),
+                  ),
+                  Positioned(
+                    top: -58,
+                    // Position it at the top of bottom sheet minus half height
+                    left: MediaQuery.of(context).size.width / 2 - 45,
+                    // Center horizontally
+                    child: Obx(() => _buildSpeedometer(
+                        context, controller.currentSpeed.value)),
+                  ),
+                ],
               ),
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -253,10 +259,12 @@ class TrackPage extends StatelessWidget {
                       width: 22,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      '${controller.distanceTraveled.toStringAsFixed(2)} km',
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w600),
+                    Obx(
+                      () => Text(
+                        '${controller.distanceTraveled.toStringAsFixed(2)} km',
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ],
                 ),
@@ -557,8 +565,8 @@ class TrackPage extends StatelessWidget {
               children: [
                 Icon(Icons.location_on, color: ApplicationColors.redColor67),
                 const SizedBox(height: 5),
-                const Text("0.00 km",
-                    style: TextStyle(
+                Text("${controller.distanceTraveled.toStringAsFixed(2)} km",
+                    style: const TextStyle(
                         fontSize: 14.0,
                         fontWeight: FontWeight.w700,
                         color: Colors.black)),
@@ -1064,176 +1072,95 @@ class TrackPage extends StatelessWidget {
   }
 }
 
-// // Custom Painter for Speedometer
-// class SpeedometerPainter extends CustomPainter {
-//   final double speed;
-//   final double maxSpeed = 120.0;
-//
-//   SpeedometerPainter(this.speed);
-//
-//   @override
-//   void paint(Canvas canvas, Size size) {
-//     final center = Offset(size.width / 2, size.height / 2);
-//     final radius = size.width / 2 - 10;
-//
-//     // Draw speed arc background
-//     final backgroundPaint = Paint()
-//       ..color = Colors.grey.shade200
-//       ..strokeWidth = 8
-//       ..style = PaintingStyle.stroke
-//       ..strokeCap = StrokeCap.round;
-//
-//     canvas.drawArc(
-//       Rect.fromCircle(center: center, radius: radius),
-//       -pi * 0.75, // Start angle (top-left)
-//       pi * 1.5, // Sweep angle (270 degrees)
-//       false,
-//       backgroundPaint,
-//     );
-//
-//     // Draw speed arc (active)
-//     final speedPaint = Paint()
-//       ..shader = LinearGradient(
-//         colors: [
-//           Colors.green,
-//           Colors.yellow,
-//           Colors.red,
-//         ],
-//       ).createShader(Rect.fromCircle(center: center, radius: radius))
-//       ..strokeWidth = 8
-//       ..style = PaintingStyle.stroke
-//       ..strokeCap = StrokeCap.round;
-//
-//     final speedAngle = (speed / maxSpeed) * pi * 1.5;
-//     canvas.drawArc(
-//       Rect.fromCircle(center: center, radius: radius),
-//       -pi * 0.75, // Start angle
-//       speedAngle, // Current speed angle
-//       false,
-//       speedPaint,
-//     );
-//
-//     // Draw speed indicator marks
-//     final markPaint = Paint()
-//       ..color = Colors.grey.shade400
-//       ..strokeWidth = 2;
-//
-//     for (int i = 0; i <= 12; i++) {
-//       final angle = -pi * 0.75 + (i / 12) * pi * 1.5;
-//       final startRadius = radius - 15;
-//       final endRadius = radius - (i % 3 == 0 ? 25 : 20);
-//
-//       final startPoint = Offset(
-//         center.dx + startRadius * cos(angle),
-//         center.dy + startRadius * sin(angle),
+// Widget _buildBottomSheet(BuildContext context) {
+//   return DraggableScrollableSheet(
+//     initialChildSize: 0.4,
+//     minChildSize: 0.32,
+//     maxChildSize: 0.7,
+//     builder: (context, scrollController) {
+//       return Container(
+//         decoration: const BoxDecoration(
+//           color: Colors.transparent,
+//           borderRadius: BorderRadius.only(
+//             topLeft: Radius.circular(20),
+//             topRight: Radius.circular(20),
+//           ),
+//         ),
+//         child: SingleChildScrollView(
+//           controller: scrollController,
+//           child: Padding(
+//             padding: const EdgeInsets.only(top: 80),
+//             child: Container(
+//               decoration: const BoxDecoration(
+//                 color: Colors.white,
+//                 borderRadius: BorderRadius.only(
+//                   topLeft: Radius.circular(20),
+//                   topRight: Radius.circular(20),
+//                 ),
+//                 boxShadow: [
+//                   BoxShadow(
+//                     color: Colors.black12,
+//                     blurRadius: 10,
+//                     spreadRadius: 2,
+//                   ),
+//                 ],
+//               ),
+//               child: Stack(
+//                 clipBehavior: Clip.none,
+//                 children: [
+//                   Padding(
+//                     padding: const EdgeInsets.symmetric(horizontal: 10),
+//                     child: Column(
+//                       children: [
+//                         // Space for speedometer (half overlapping)
+//                         const SizedBox(height: 10),
+//                         // Vehicle info card
+//                         _buildVehicleInfoCard(),
+//                         const SizedBox(height: 20),
+//                         // Location info
+//                         Obx(
+//                           () => _buildLocationInfo(
+//                               controller.currentAddress.value),
+//                         ),
+//                         const SizedBox(height: 4.5),
+//                         const Divider(),
+//                         const SizedBox(height: 8),
+//                         // Action buttons
+//                         // _buildActionButtons(),
+//                         // const SizedBox(height: 6),
+//                         // const Divider(),
+//                         // const SizedBox(height: 10),
+//                         // Time display
+//                         Obx(
+//                           () => _buildTimeDisplay(controller.deviceTime.value,
+//                               controller.serverTime.value),
+//                         ),
+//                         const SizedBox(height: 6),
+//                         // const Divider(),
+//                         // const SizedBox(height: 10),
+//                         // _buildStatusIndicators(context),
+//                         // const SizedBox(height: 6),
+//                         // const Divider(),
+//                         // const SizedBox(height: 10),
+//                         // _buildOptionContainer(),
+//                         // const SizedBox(height: 30),
+//                       ],
+//                     ),
+//                   ),
+//                   Positioned(
+//                     top: -58,
+//                     // Position it at the top of bottom sheet minus half height
+//                     left: MediaQuery.of(context).size.width / 2 - 50,
+//                     // Center horizontally
+//                     child: Obx(() => _buildSpeedometer(
+//                         context, controller.currentSpeed.value)),
+//                   ),
+//                 ],
+//               ),
+//             ),
+//           ),
+//         ),
 //       );
-//       final endPoint = Offset(
-//         center.dx + endRadius * cos(angle),
-//         center.dy + endRadius * sin(angle),
-//       );
-//
-//       canvas.drawLine(startPoint, endPoint, markPaint);
-//     }
-//   }
-//
-//   @override
-//   bool shouldRepaint(SpeedometerPainter oldDelegate) => oldDelegate.speed != speed;
-// }
-
-// class SpeedometerPainter extends CustomPainter {
-//   final double speed;
-//   final double maxSpeed;
-//
-//   SpeedometerPainter(this.speed, {this.maxSpeed = 150});
-//
-//   @override
-//   void paint(Canvas canvas, Size size) {
-//     final center = Offset(size.width / 2, size.height / 2);
-//     final radius = size.width / 2 - 16;
-//
-//     // Sweep from about 200° to -20° (~200° arc)
-//     final startAngle = 5 * pi / 4; // 225°
-//     final sweepAngle = 5 * pi / 3; // 300°, adjust for appearance
-//
-//     // Background arc
-//     final bgPaint = Paint()
-//       ..color = Colors.grey.shade300
-//       ..strokeWidth = 10
-//       ..style = PaintingStyle.stroke
-//       ..strokeCap = StrokeCap.round;
-//
-//     canvas.drawArc(
-//       Rect.fromCircle(center: center, radius: radius),
-//       startAngle,
-//       sweepAngle,
-//       false,
-//       bgPaint,
-//     );
-//
-//     // Gradient arc fill
-//     final gradient = SweepGradient(
-//       startAngle: startAngle,
-//       endAngle: startAngle + sweepAngle,
-//       colors: [Colors.green, Colors.yellow, Colors.red],
-//     );
-//
-//     final speedPaint = Paint()
-//       ..shader = gradient.createShader(Rect.fromCircle(center: center, radius: radius))
-//       ..strokeWidth = 10
-//       ..style = PaintingStyle.stroke
-//       ..strokeCap = StrokeCap.round;
-//
-//     final speedSweep = (speed.clamp(0, maxSpeed) / maxSpeed) * sweepAngle;
-//
-//     canvas.drawArc(
-//       Rect.fromCircle(center: center, radius: radius),
-//       startAngle,
-//       speedSweep,
-//       false,
-//       speedPaint,
-//     );
-//
-//     // Labels (0, 50, 100, 150)
-//     final textPainter = TextPainter(textDirection: TextDirection.ltr);
-//     for (var i = 0; i <= maxSpeed; i += 50) {
-//       final angle = startAngle + (i / maxSpeed) * sweepAngle;
-//       final offset = Offset(
-//         center.dx + (radius + 20) * cos(angle),
-//         center.dy + (radius + 20) * sin(angle),
-//       );
-//
-//       textPainter.text = TextSpan(
-//         text: i.toString(),
-//         style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black),
-//       );
-//       textPainter.layout();
-//       textPainter.paint(canvas, offset - Offset(textPainter.width / 2, textPainter.height / 2));
-//     }
-//
-//     // Center speed text
-//     final speedText = TextPainter(
-//       text: TextSpan(
-//         text: speed.toInt().toString(),
-//         style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.black),
-//       ),
-//       textDirection: TextDirection.ltr,
-//     );
-//     speedText.layout();
-//     speedText.paint(canvas, Offset(center.dx - speedText.width / 2, center.dy - 14));
-//
-//     // kmph text
-//     final unitText = TextPainter(
-//       text: TextSpan(
-//         text: "kmph",
-//         style: TextStyle(fontSize: 14, color: Colors.black54),
-//       ),
-//       textDirection: TextDirection.ltr,
-//     );
-//     unitText.layout();
-//     unitText.paint(canvas, Offset(center.dx - unitText.width / 2, center.dy + 14));
-//   }
-//
-//   @override
-//   bool shouldRepaint(covariant SpeedometerPainter oldDelegate) =>
-//       oldDelegate.speed != speed;
+//     },
+//   );
 // }

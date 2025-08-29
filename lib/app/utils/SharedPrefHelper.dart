@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:shazomgps/app/data_models/latestDevice/get_device_latest_model.dart';
+import 'package:shazomgps/app/data_models/latestDevice/get_device_latest_model.dart' as latestUpdate;
 
 class SharedPrefHelper {
   static SharedPreferences? _prefs;
@@ -52,19 +52,63 @@ class SharedPrefHelper {
     await _prefs?.clear();
   }
 
-  // Save latest vehicle response
-  static Future<void> saveLatestResponse(Items data) async {
-    if (_prefs == null) await init();
-    String jsonString = jsonEncode(data.toJson());
-    await _prefs?.setString("latest_vehicle_data", jsonString);
+  static const _kDeviceCachePrefix = 'latest_item_device_'; // + <deviceId>
+
+  static Future<void> saveLatestItemForDevice(
+      int deviceId,
+      latestUpdate.Items item,
+      ) async {
+    final prefs = await SharedPreferences.getInstance();
+    // Put a small envelope so we can store timestamp if needed
+    final payload = jsonEncode({
+      'saved_at': DateTime.now().toIso8601String(),
+      'item': item.toJson(), // ensure your model has toJson()
+    });
+    await prefs.setString('$_kDeviceCachePrefix$deviceId', payload);
   }
 
-  // Get latest vehicle response
-  static Items? getLatestResponse() {
-    if (_prefs == null) return null;
-    final jsonString = _prefs?.getString("latest_vehicle_data");
-    if (jsonString == null || jsonString.isEmpty) return null;
-    final jsonMap = jsonDecode(jsonString);
-    return Items.fromJson(jsonMap);
+  static Future<latestUpdate.Items?> getLatestItemForDevice(int deviceId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('$_kDeviceCachePrefix$deviceId');
+    if (raw == null) return null;
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final itemJson = decoded['item'] as Map<String, dynamic>;
+      return latestUpdate.Items.fromJson(itemJson); // ensure fromJson exists
+    } catch (_) {
+      return null;
+    }
   }
+
+  // Optional: TTL check (e.g., ignore cache older than N hours)
+  static Future<bool> isCacheStale(int deviceId, {Duration maxAge = const Duration(days: 7)}) async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('$_kDeviceCachePrefix$deviceId');
+    if (raw == null) return true;
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final savedAt = DateTime.tryParse(decoded['saved_at'] ?? '');
+      if (savedAt == null) return true;
+      return DateTime.now().difference(savedAt) > maxAge;
+    } catch (_) {
+      return true;
+    }
+  }
+
+
+// // Save latest vehicle response
+  // static Future<void> saveLatestResponse(GetDeviceLatest data) async {
+  //   if (_prefs == null) await init();
+  //   String jsonString = jsonEncode(data.toJson());
+  //   await _prefs?.setString("latest_vehicle_data", jsonString);
+  // }
+  //
+  // // Get latest vehicle response
+  // static GetDeviceLatest? getLatestResponse() {
+  //   if (_prefs == null) return null;
+  //   final jsonString = _prefs?.getString("latest_vehicle_data");
+  //   if (jsonString == null || jsonString.isEmpty) return null;
+  //   final jsonMap = jsonDecode(jsonString);
+  //   return GetDeviceLatest.fromJson(jsonMap);
+  // }
 }
