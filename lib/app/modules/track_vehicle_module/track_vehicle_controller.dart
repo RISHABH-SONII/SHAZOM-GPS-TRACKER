@@ -3,11 +3,14 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/fromAssetImage.dart'; // bitmapFromAsset(...)
 import 'package:shazomgps/app/networking/api_client.dart';
 import 'package:shazomgps/app/networking/dio_interceptor.dart';
+import 'package:shazomgps/app/routes/app_pages.dart';
 import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
 import 'package:shazomgps/app/utils/snackBar.dart';
 import 'package:geocoding/geocoding.dart';
@@ -68,9 +71,38 @@ class TrackController extends GetxController {
 
   // ---------- misc UI (if you wire them) ----------
   final actionButtons = <Map<String, dynamic>>[].obs;
-  final bottomNavItems = <Map<String, dynamic>>[].obs;
+
+  // final bottomNavItems = <Map<String, dynamic>>[].obs;
   final statusIndicators = <Map<String, dynamic>>[].obs;
   final optionContainer = <Map<String, dynamic>>[].obs;
+
+  // Bottom navigation items
+  final List<Map<String, dynamic>> bottomNavItems = [
+    {
+      'icon': Icons.location_on,
+      'label': 'Live',
+      'color': Colors.red,
+      'isSelected': true
+    },
+    {
+      'icon': Icons.play_arrow,
+      'label': 'History',
+      'color': Colors.grey,
+      'isSelected': false
+    },
+    {
+      'icon': Icons.notifications,
+      'label': 'Alerts',
+      'color': Colors.grey,
+      'isSelected': false
+    },
+    {
+      'icon': FontAwesomeIcons.barChart,
+      'label': 'Reports',
+      'color': Colors.grey,
+      'isSelected': false
+    },
+  ];
 
   // --------------- init ---------------
   @override
@@ -104,6 +136,17 @@ class TrackController extends GetxController {
       throw 'Session expired. Please login again.';
     }
     return token;
+  }
+
+  void onBottomNavItemPressed(String label) {
+    if (label == "History") {
+      Get.toNamed(Routes.routePlayScreen, arguments: {
+        'id': vehicleResponseModel?.id,
+        'name': vehicleResponseModel?.name,
+      });
+    }
+    // Handle bottom navigation
+    print('$label navigation pressed');
   }
 
   Future<void> _loadCachedData(int vehicleId, String groupName) async {
@@ -516,8 +559,6 @@ class TrackController extends GetxController {
 //   }
 // }
 }
-
-
 
 // import 'dart:async';
 // import 'dart:convert';

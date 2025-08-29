@@ -796,7 +796,7 @@ class TrackPage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: controller.bottomNavItems
             .map((item) => _buildBottomNavItem(
-                item['icon'], item['label'], item['color'], item['isSelected']))
+            item['icon'], item['label'], item['color'], item['isSelected']))
             .toList(),
       ),
     );
@@ -804,23 +804,68 @@ class TrackPage extends StatelessWidget {
 
   Widget _buildBottomNavItem(
       IconData icon, String label, Color color, bool isSelected) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(icon, color: color, size: 24),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 10,
-            color: color,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+    return GestureDetector(
+      onTap: () => controller.onBottomNavItemPressed(label),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: color, size: 24),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              color: color,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
+  // Widget _buildBottomNavigationBar() {
+  //   return Container(
+  //     height: 70,
+  //     decoration: const BoxDecoration(
+  //       color: Colors.white,
+  //       boxShadow: [
+  //         BoxShadow(
+  //           color: Colors.black12,
+  //           blurRadius: 4,
+  //           offset: Offset(0, -2),
+  //         ),
+  //       ],
+  //     ),
+  //     child: Row(
+  //       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+  //       children: controller.bottomNavItems
+  //           .map((item) => _buildBottomNavItem(
+  //               item['icon'], item['label'], item['color'], item['isSelected']))
+  //           .toList(),
+  //     ),
+  //   );
+  // }
+  //
+  // Widget _buildBottomNavItem(
+  //     IconData icon, String label, Color color, bool isSelected) {
+  //   return Column(
+  //     mainAxisSize: MainAxisSize.min,
+  //     mainAxisAlignment: MainAxisAlignment.center,
+  //     children: [
+  //       Icon(icon, color: color, size: 24),
+  //       const SizedBox(height: 2),
+  //       Text(
+  //         label,
+  //         style: TextStyle(
+  //           fontSize: 10,
+  //           color: color,
+  //           fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+  //         ),
+  //       ),
+  //     ],
+  //   );
+  // }
 
   Widget _buildSpeedometer(BuildContext context, double currentSpeed) {
     return Container(
