@@ -54,7 +54,7 @@ class AccountModulePage extends StatelessWidget {
                       left: 10,
                       child: CircleAvatar(
                         radius: 35,
-                        backgroundImage: AssetImage("assets/images/colorful_icon/driver.png"),
+                        backgroundImage: AssetImage("assets/images/colorful_icon/profile.png"),
                       ),
                     ),
                   ],

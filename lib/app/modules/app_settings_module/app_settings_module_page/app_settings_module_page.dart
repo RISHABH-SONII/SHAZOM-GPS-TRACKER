@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shazomgps/app/modules/app_settings_module/app_settings_module_page/support_dialog.dart';
+import 'package:shazomgps/app/modules/driver_setup_module/driver_setup_module_page/driver_setup_module_page.dart';
 import 'package:shazomgps/app/modules/general_settings_module/general_settings_module_page/general_settings_module_page.dart';
+import 'package:shazomgps/app/modules/groups_setup_module/groups_setup_module_page/groups_setup_module_page.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../Geofences_module/Geofences_module_page/Geofences_module_page.dart';
@@ -8,7 +11,7 @@ import '../../configure_alerts_module/configure_alerts_module_page/configure_ale
 import '../../expense_module/expense_module_page/expense_module_page.dart';
 import '../../membership_account_module/membership_account_module_page/membership_account_module_page.dart';
 import '../../setup_module/setup_module__page/setup_module_page.dart';
-import '../../support_tickets_module/support_tickets_module_page/widgets/support_help_dialog.dart';
+import '../../tools_module/tools_module_page/tools_module_page.dart';
 import '../app_settings_controller/app_settings_controller.dart';
 
 class AppSettingsModulePage extends StatelessWidget {
@@ -78,6 +81,13 @@ class AppSettingsModulePage extends StatelessWidget {
                       },
                     ),
                     _settingsItem(
+                      'assets/images/colorful_icon/settings_tools.png',
+                      "Tools",
+                      onTap: () {
+                        Get.to(ToolsModulePage());
+                      },
+                    ),
+                    _settingsItem(
                       'assets/images/colorful_icon/setup.png',
                       "Setup",
                       onTap: () {
@@ -88,18 +98,16 @@ class AppSettingsModulePage extends StatelessWidget {
                       'assets/images/colorful_icon/driver.png',
                       "Drivers",
                       onTap: () {
-                        // Get.to(ExpenseModulePage());
+                        Get.to(const DriverSetupModulePage());
                       },
                     ),
                     _settingsItem(
                       'assets/images/colorful_icon/command.png',
                       "Send Command",
-                      onTap: () {
-                        Get.to(MembershipAccountModulePage());
-                      },
+                      onTap: () {},
                     ),
                     _settingsItem(
-                      'assets/images/colorful_icon/driver.png',
+                      'assets/images/colorful_icon/profile.png',
                       "Account",
                       onTap: () {
                         Get.to(MembershipAccountModulePage());
@@ -108,16 +116,16 @@ class AppSettingsModulePage extends StatelessWidget {
                     _settingsItem(
                       'assets/images/colorful_icon/predictive.png',
                       "Maintenance Summary",
-                      onTap: () {
-                        Get.to(MembershipAccountModulePage());
-                      },
+                      onTap: () {},
                     ),
                     _settingsItem(
                       'assets/images/telephone-call.png',
                       "Support number",
                       onTap: () {
                         Get.dialog(
-                          SupportDialog(),
+                          SupportDialogWidget(
+                            type: "call",
+                          ),
                           barrierDismissible: true,
                         );
                       },
@@ -126,7 +134,12 @@ class AppSettingsModulePage extends StatelessWidget {
                       'assets/images/colorful_icon/mail.png',
                       "Support Email",
                       onTap: () {
-                        Get.to(MembershipAccountModulePage());
+                        Get.dialog(
+                          SupportDialogWidget(
+                            type: "email",
+                          ),
+                          barrierDismissible: true,
+                        );
                       },
                     ),
                     _settingsItem(
@@ -137,7 +150,9 @@ class AppSettingsModulePage extends StatelessWidget {
                     _settingsItem(
                       'assets/images/colorful_icon/group.png',
                       "Groups",
-                      onTap: () {},
+                      onTap: () {
+                        Get.to(const GroupsSetupModulePage());
+                      },
                     ),
                     _settingsItem(
                       'assets/images/colorful_icon/geofence.png',
