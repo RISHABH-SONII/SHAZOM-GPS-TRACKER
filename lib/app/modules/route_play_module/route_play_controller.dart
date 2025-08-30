@@ -212,9 +212,9 @@ class RoutePlayController extends GetxController {
       );
 
       vehicleMarkerIcon = await _loadAndResizeMarker(
-        'assets/images/navigator.png',
-        52, // Target width
-        52, // Target height
+        'assets/images/vehicle/navigatorIcons/navigator_red.png',
+        42, // Target width
+        42, // Target height
       );
     } catch (e) {
       print("Error loading custom PNG markers: $e");
