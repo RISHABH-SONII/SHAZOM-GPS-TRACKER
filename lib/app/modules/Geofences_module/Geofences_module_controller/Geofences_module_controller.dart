@@ -2,15 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
 
+import '../../../utils/SharedPrefHelper.dart';
 import '../../../utils/get_current_location.dart';
+import '../../../utils/snackBar.dart';
 
 class GeofencesModuleController extends GetxController {
   var selectedPolygonColor = const Color(0xFFFF9800).obs; // Orange color
   var geofenceList = <Geofence>[].obs;
-
+  final errorMessage = ''.obs;
   var isLoading = false.obs;
   var mapCenter = const gmaps.LatLng(23.2599, 77.4126).obs; // Bhopal coordinates
   var nameError = RxString('');
+
+  String type = "polygon";
   // Google Maps controller
   gmaps.GoogleMapController? mapController;
   final RxList<gmaps.LatLng> polygonPoints = <gmaps.LatLng>[].obs;
@@ -72,6 +76,17 @@ class GeofencesModuleController extends GetxController {
       blueValue.value.toInt(),
       1.0,
     );
+    print("color >>>>>>>>>>>>>>>>>");
+    print(colorToHex(selectedPolygonColor.value));
+  }
+
+  String colorToHex(Color color, {bool includeAlpha = false, bool leadingHashSign = true}) {
+    String alpha = includeAlpha ? color.alpha.toRadixString(16).padLeft(2, '0') : '';
+    String red = color.red.toRadixString(16).padLeft(2, '0');
+    String green = color.green.toRadixString(16).padLeft(2, '0');
+    String blue = color.blue.toRadixString(16).padLeft(2, '0');
+
+    return '${leadingHashSign ? '#' : ''}${(alpha + red + green + blue).toUpperCase()}';
   }
 
   void updateColorFromHex(String hex) {
@@ -81,7 +96,8 @@ class GeofencesModuleController extends GetxController {
         int colorValue = int.parse(cleanHex, radix: 16);
         Color color = Color(0xFF000000 + colorValue);
         selectedPolygonColor.value = color;
-
+        print("color >>>>>>>>>>>>>>>>>");
+        print(colorToHex(color));
         // Update RGB sliders
         redValue.value = color.red.toDouble();
         greenValue.value = color.green.toDouble();
@@ -116,8 +132,35 @@ class GeofencesModuleController extends GetxController {
       );
       return;
     }
-    final geofence = Geofence(id: DateTime.now().millisecondsSinceEpoch.toString(), name: name, coordinates: coordinates, color: selectedPolygonColor.value, date: DateTime.now());
-    geofenceList.add(geofence);
+    print(">>>>>>>Save data");
+    print(nameController.text);
+    print(colorToHex(selectedPolygonColor.value));
+    print(coordinates);
+    // final geofence = Geofence(id: DateTime.now().millisecondsSinceEpoch.toString(), name: name, coordinates: coordinates, color: selectedPolygonColor.value, date: DateTime.now());
+    // geofenceList.add(geofence);
+    var latlng = [];
+    coordinates.forEach(
+      (element) => latlng.add({"lat": element.latitude, "lng": element.longitude}),
+    );
+    final requestBody = {
+      {
+        "name": nameController.text.trim(),
+        "active": true,
+        "device_id": 0,
+        "group_id": 0,
+        "type": type,
+        "polygon": latlng,
+        "radius": 0,
+        "center": {"lat": 0, "lng": 0},
+        "polygon_color": colorToHex(selectedPolygonColor.value),
+        "speed_limit": 0
+      }
+    };
+
+    print(">>>>>>>>>>>>>>>>>>>>>>>>");
+    print(requestBody);
+    // final response = await _apiClient.sendGPRSCommand("en", token, requestBody);
+
     polygonPoints.value.clear();
     nameController.text = '';
     Get.snackbar(
@@ -250,6 +293,19 @@ class GeofencesModuleController extends GetxController {
     if (validate()) {
       Get.snackbar("Success", "Alert saved successfully!", snackPosition: SnackPosition.BOTTOM);
     }
+  }
+
+  Future<String> _getValidToken() async {
+    final token = await SharedPrefHelper.getToken();
+    if (token == null || token.isEmpty) {
+      throw 'Session expired. Please login again.';
+    }
+    return token;
+  }
+
+  void _handleError(dynamic error) {
+    errorMessage.value = error.toString();
+    SnackBarHelper.showSnackbar(title: 'Error', message: error.toString());
   }
 }
 

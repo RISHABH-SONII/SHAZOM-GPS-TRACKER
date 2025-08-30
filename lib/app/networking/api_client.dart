@@ -5,6 +5,8 @@ import 'package:shazomgps/app/data_models/latestDevice/get_device_latest_model.d
 import 'package:shazomgps/app/data_models/login/login_response_model.dart';
 import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart';
 
+import '../data_models/send_command_data_model/send_command_data_model.dart';
+
 part 'api_client.g.dart';
 
 @RestApi(baseUrl: 'https://go.shazcomgps.net/api')
@@ -16,11 +18,7 @@ abstract class ApiClient {
       connectTimeout: const Duration(milliseconds: 30000),
     ));
 
-    dio.interceptors.add(PrettyDioLogger(
-        requestBody: true,
-        requestHeader: true,
-        responseBody: true,
-        responseHeader: true));
+    dio.interceptors.add(PrettyDioLogger(requestBody: true, requestHeader: true, responseBody: true, responseHeader: true));
     return _ApiClient(dio);
   }
 
@@ -52,6 +50,25 @@ abstract class ApiClient {
     @Query("from_time") String fromTime,
     @Query("to_date") String toDate,
     @Query("to_time") String toTime,
+  );
+
+  @GET("/send_command_data")
+  Future<SendCommandDataModel> sendCommandData(
+    @Query("lang") String lang,
+    @Query("user_api_hash") String token,
+  );
+
+  @GET("/send_gprs_command")
+  Future sendGPRSCommand(
+    @Query("lang") String lang,
+    @Query("user_api_hash") String token,
+    @Body() Map<String, dynamic> requestBody,
+  );
+  @GET("/send_sms_command")
+  Future sendSMSCommand(
+    @Query("lang") String lang,
+    @Query("user_api_hash") String token,
+    @Body() Map<String, dynamic> requestBody,
   );
 }
 
