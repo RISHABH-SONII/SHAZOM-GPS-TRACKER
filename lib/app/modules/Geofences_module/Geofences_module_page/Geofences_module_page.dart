@@ -29,14 +29,18 @@ class GeofencesModulePage extends StatelessWidget {
           return Container(
             width: double.infinity,
             color: const Color(0xfff8f8f8),
-            child: const Center(
-              child: Text(
-                'No Geofence data found',
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 16,
-                ),
-              ),
+            child: Center(
+              child: controller.isLoading.value
+                  ? const Text(
+                      'No Geofence data found',
+                      style: TextStyle(
+                        color: Colors.grey,
+                        fontSize: 16,
+                      ),
+                    )
+                  : const CircularProgressIndicator(
+                      color: ApplicationColors.lightRed,
+                    ),
             ),
           );
         } else {
@@ -60,31 +64,34 @@ class GeofencesModulePage extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final geofence = controller.geofenceList[index];
                   return Card(
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: ApplicationColors.greyC4C4)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: const BorderSide(color: ApplicationColors.greyC4C4)),
                     margin: const EdgeInsets.only(bottom: 8),
                     borderOnForeground: true,
                     child: ListTile(
                       onTap: () {
                         controller.togglePolygonMode(true);
-                        showGeofenceBottomSheet(context);
+                        controller.geofenceDetails(geofence);
+                        showGeofenceBottomSheet(
+                          context,
+                        );
                       },
                       title: Text(
-                        geofence.name,
-                        style: TextStyle(fontSize: 15, color: ApplicationColors.lightRed),
+                        geofence.name ?? '',
+                        style: const TextStyle(fontSize: 15, color: ApplicationColors.lightRed),
                       ),
                       subtitle: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.access_time,
                             size: 13,
                           ),
-                          SizedBox(
+                          const SizedBox(
                             width: 5,
                           ),
                           Text(
-                            '${geofence.date ?? ''}',
-                            style: TextStyle(
+                            '${geofence.createdAt ?? ''}',
+                            style: const TextStyle(
                               fontSize: 12,
                             ),
                           ),
@@ -104,7 +111,7 @@ class GeofencesModulePage extends StatelessWidget {
                           ),
                           IconButton(
                             icon: const Icon(Icons.delete, size: 23, color: ApplicationColors.lightRed),
-                            onPressed: () => controller.removeGeofence(geofence.id),
+                            onPressed: () => controller.removeGeofence("${geofence.id}"),
                           ),
                         ],
                       ),
@@ -132,7 +139,10 @@ class GeofencesModulePage extends StatelessWidget {
           borderRadius: BorderRadius.circular(50),
           child: FloatingActionButton(
             onPressed: () {
-              _showGeofenceBottomSheet(context);
+              controller.clearPolygon();
+              _showGeofenceBottomSheet(
+                context,
+              );
             },
             backgroundColor: ApplicationColors.lightRed, // lightRed equivalent
             elevation: 0, // we handle shadow via BoxDecoration
@@ -146,7 +156,6 @@ class GeofencesModulePage extends StatelessWidget {
   void _showGeofenceBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
         height: MediaQuery.of(context).size.height * 0.35,
@@ -157,173 +166,176 @@ class GeofencesModulePage extends StatelessWidget {
             topRight: Radius.circular(20),
           ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Handle bar
-            Container(
-              margin: const EdgeInsets.symmetric(vertical: 12),
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(2),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Handle bar
+              Container(
+                margin: const EdgeInsets.symmetric(vertical: 12),
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
 
-            // Close and Menu icons
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(50),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+              // Close and Menu icons
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(50),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: IconButton(
+                        icon: const Icon(Icons.close, size: 28),
+                        onPressed: () => Get.back(),
+                      ),
                     ),
-                    child: IconButton(
-                      icon: const Icon(Icons.close, size: 28),
-                      onPressed: () => Get.back(),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(50),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: IconButton(
+                        icon: const Icon(Icons.save_outlined, size: 28),
+                        onPressed: () {
+                          controller.addGeofence(controller.nameController.text, controller.polygonPoints);
+                        },
+                      ),
                     ),
-                  ),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(50),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.save_outlined, size: 28),
-                      onPressed: () {
-                        controller.addGeofence(controller.nameController.text, controller.polygonPoints);
-                      },
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
 
-            // Name field
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
+              // Name field
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Obx(() => Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: TextField(
+                            controller: controller.nameController,
+                            decoration: InputDecoration(
+                              labelText: "Name (Required)",
+                              errorText: controller.nameError.value,
+                            ),
+                          ),
+                        )),
+                  ],
+                ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Obx(() => Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: TextField(
-                          controller: controller.nameController,
-                          decoration: InputDecoration(
-                            labelText: "Name (Required)",
-                            errorText: controller.nameError.value,
+
+              const SizedBox(height: 5),
+
+              // Select Polygon Color
+              Obx(() => Container(
+                    width: 350,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: controller.selectedPolygonColor.value,
+                      shape: BoxShape.rectangle,
+                    ),
+                  )),
+              InkWell(
+                onTap: () => _showColorPicker(context),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                    ),
+                    height: 50,
+                    alignment: Alignment.centerLeft,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(5),
+                      color: ApplicationColors.lightRed.withOpacity(0.05),
+                    ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Select Polygon Color',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w400,
                           ),
                         ),
-                      )),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 5),
-
-            // Select Polygon Color
-            Obx(() => Container(
-                  width: 350,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: controller.selectedPolygonColor.value,
-                    shape: BoxShape.rectangle,
-                  ),
-                )),
-            InkWell(
-              onTap: () => _showColorPicker(context),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                  ),
-                  height: 50,
-                  alignment: Alignment.centerLeft,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(5),
-                    color: ApplicationColors.lightRed.withOpacity(0.05),
-                  ),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Select Polygon Color',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w400,
+                        Icon(
+                          Icons.arrow_forward_ios,
+                          size: 16,
+                          color: Colors.grey,
                         ),
-                      ),
-                      Icon(
-                        Icons.arrow_forward_ios,
-                        size: 16,
-                        color: Colors.grey,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
 
-            // Add Geofence
-            InkWell(
-              onTap: () {
-                controller.togglePolygonMode(false);
-                showGeofenceBottomSheet(context);
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                  ),
-                  height: 50,
-                  alignment: Alignment.centerLeft,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(5),
-                    color: ApplicationColors.lightRed.withOpacity(0.05),
-                  ),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Add Geofence',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w400,
+              // Add Geofence
+              InkWell(
+                onTap: () {
+                  controller.togglePolygonMode(false);
+
+                  showGeofenceBottomSheet(context);
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                    ),
+                    height: 50,
+                    alignment: Alignment.centerLeft,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(5),
+                      color: ApplicationColors.lightRed.withOpacity(0.05),
+                    ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Add Geofence',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w400,
+                          ),
                         ),
-                      ),
-                      Icon(
-                        Icons.arrow_forward_ios,
-                        size: 16,
-                        color: Colors.grey,
-                      ),
-                    ],
+                        Icon(
+                          Icons.arrow_forward_ios,
+                          size: 16,
+                          color: Colors.grey,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -331,7 +343,6 @@ class GeofencesModulePage extends StatelessWidget {
 
   void _showColorPicker(BuildContext context) {
     final GeofencesModuleController controller = Get.find<GeofencesModuleController>();
-    final TextEditingController hexController = TextEditingController();
 
     Widget _buildColorSlider(String label, double value, Color color, Function(double) onChanged, BuildContext context) {
       return Row(
@@ -426,7 +437,7 @@ class GeofencesModulePage extends StatelessWidget {
                   ),
                   Expanded(
                     child: TextField(
-                      controller: hexController,
+                      controller: controller.hexController,
                       decoration: InputDecoration(
                         border: UnderlineInputBorder(
                           borderSide: BorderSide(color: Colors.grey[400]!),

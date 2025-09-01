@@ -5,6 +5,7 @@ import 'package:shazomgps/app/data_models/latestDevice/get_device_latest_model.d
 import 'package:shazomgps/app/data_models/login/login_response_model.dart';
 import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart';
 
+import '../data_models/get_geofence_list_model/get_geofence_list_model.dart';
 import '../data_models/send_command_data_model/send_command_data_model.dart';
 
 part 'api_client.g.dart';
@@ -58,17 +59,30 @@ abstract class ApiClient {
     @Query("user_api_hash") String token,
   );
 
-  @GET("/send_gprs_command")
+  @POST("/send_gprs_command")
   Future sendGPRSCommand(
     @Query("lang") String lang,
     @Query("user_api_hash") String token,
     @Body() Map<String, dynamic> requestBody,
   );
-  @GET("/send_sms_command")
+
+  @POST("/send_sms_command")
   Future sendSMSCommand(
     @Query("lang") String lang,
     @Query("user_api_hash") String token,
     @Body() Map<String, dynamic> requestBody,
+  );
+  @POST("/add_geofence")
+  Future addGeofence(
+    @Query("lang") String lang,
+    @Query("user_api_hash") String token,
+    @Body() Map<String, dynamic> requestBody,
+  );
+
+  @GET("/get_geofences")
+  Future<GetGeofenceListModel> getGeoFencesList(
+    @Query("lang") String lang,
+    @Query("user_api_hash") String token,
   );
 }
 
