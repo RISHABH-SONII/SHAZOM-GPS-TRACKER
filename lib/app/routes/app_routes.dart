@@ -9,5 +9,9 @@ abstract class Routes {
   static const dashBoardReportScreen =
       '/dash_board_report_screen'; // vehicle_info_module page
   static const trackVehicleScreen = '/track_vehicle_screen'; // vehicle_info_module page
-  static const routePlayScreen = '/route_play_screen'; // vehicle_info_module page
+  static const playBackScreen = '/play_back_screen';
+  static const historyPageScreen = '/history_page_screen';
+  static const summaryPageScreen = '/summary_page_screen';
+  static const servicePageScreen = '/service_page_screen';
+  static const alertsPageScreen = '/alerts_page_screen';
 }

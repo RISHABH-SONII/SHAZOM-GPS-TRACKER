@@ -6,7 +6,7 @@ final Map<String, BitmapDescriptor> _iconCache = {};
 
 Future<BitmapDescriptor> bitmapFromAsset(
     String assetPath, {
-      int targetWidth = 80, // pick 48–96 depending on your design
+      int targetWidth = 48, // pick 48–96 depending on your design
     }) async {
   if (_iconCache.containsKey(assetPath)) return _iconCache[assetPath]!;
 

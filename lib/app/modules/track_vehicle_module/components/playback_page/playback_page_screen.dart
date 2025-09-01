@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:shazomgps/app/modules/route_play_module/route_play_controller.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/components/playback_page/playback_page_controller.dart';
 
-class RoutePlayScreen extends StatelessWidget {
-  RoutePlayScreen({super.key});
-  final controller = Get.put(RoutePlayController());
+class PlaybackPageScreen extends StatelessWidget {
+  PlaybackPageScreen({super.key});
+  final controller = Get.put(PlaybackPageController());
 
   @override
   Widget build(BuildContext context) {

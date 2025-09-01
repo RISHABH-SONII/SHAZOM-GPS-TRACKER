@@ -5,8 +5,16 @@ import 'package:shazomgps/app/modules/report_category_module/report_category_mod
 import 'package:shazomgps/app/modules/report_category_module/report_category_module_screen.dart';
 import 'package:shazomgps/app/modules/report_category_module/report_module/report_module_binding.dart';
 import 'package:shazomgps/app/modules/report_category_module/report_module/report_module_screen.dart';
-import 'package:shazomgps/app/modules/route_play_module/route_play_binding.dart';
-import 'package:shazomgps/app/modules/route_play_module/route_play_screen.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/components/alerts_page/alerts_page_binding.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/components/alerts_page/alerts_page_screen.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/components/history_page/history_page_binding.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/components/history_page/history_page_screen.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/components/playback_page/playback_page_binding.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/components/playback_page/playback_page_screen.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/components/services_page/service_page_binding.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/components/services_page/service_page_screen.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/components/summary_page/summary_page_binding.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/components/summary_page/summary_page_screen.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/track_vehicle_binding.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/track_vehicle_page.dart';
 import 'package:shazomgps/app/modules/vehicle_info_module/vehicle_info_bindings.dart';
@@ -51,9 +59,29 @@ abstract class AppPages {
       binding: TrackBinding(),
     ),
     GetPage(
-      name: Routes.routePlayScreen,
-      page: () => RoutePlayScreen(),
-      binding: RoutePlayBinding(),
+      name: Routes.playBackScreen,
+      page: () => PlaybackPageScreen(),
+      binding: PlaybackPageBinding(),
+    ),
+    GetPage(
+      name: Routes.historyPageScreen,
+      page: () => HistoryPageScreen(),
+      binding: HistoryPageBinding(),
+    ),
+    GetPage(
+      name: Routes.summaryPageScreen,
+      page: () => const SummaryPageScreen(),
+      binding: SummaryPageBinding(),
+    ),
+    GetPage(
+      name: Routes.servicePageScreen,
+      page: () => const ServicePageScreen(),
+      binding: ServicePageBinding(),
+    ),
+    GetPage(
+      name: Routes.alertsPageScreen,
+      page: () => const AlertsPageScreen(),
+      binding: AlertsPageBinding(),
     ),
   ];
 }

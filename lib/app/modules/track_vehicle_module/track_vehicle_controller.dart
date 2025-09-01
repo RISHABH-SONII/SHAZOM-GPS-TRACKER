@@ -13,7 +13,6 @@ import 'package:shazomgps/app/networking/dio_interceptor.dart';
 import 'package:shazomgps/app/routes/app_pages.dart';
 import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
 import 'package:shazomgps/app/utils/snackBar.dart';
-import 'package:geocoding/geocoding.dart';
 import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart'
     as vehicleResponse;
 import 'package:shazomgps/app/data_models/latestDevice/get_device_latest_model.dart'
@@ -29,9 +28,8 @@ class TrackController extends GetxController {
   GoogleMapController? mapController;
 
   final Rx<MapType> mapType = MapType.normal.obs;
+
   final RxDouble zoomLevel = 17.0.obs;
-  final Rx<CameraPosition> cameraPosition =
-      const CameraPosition(target: LatLng(0, 0), zoom: 17).obs;
 
   // follow mode
   final isFollowing = true.obs;
@@ -45,7 +43,7 @@ class TrackController extends GetxController {
 
   // ---------- UI state ----------
   late final vehicleResponse.Items? vehicleResponseModel;
-  late final String groupName;
+  String? groupName;
   latestUpdate.Items? latestUpdateModel;
   final isLoading = false.obs;
   final errorMessage = ''.obs;
@@ -79,46 +77,109 @@ class TrackController extends GetxController {
   // Bottom navigation items
   final List<Map<String, dynamic>> bottomNavItems = [
     {
-      'icon': Icons.location_on,
-      'label': 'Live',
-      'color': Colors.red,
+      'icon': "assets/images/history_icon.png",
+      'label': 'History',
+      'color': Colors.white,
       'isSelected': true
     },
     {
-      'icon': Icons.play_arrow,
-      'label': 'History',
-      'color': Colors.grey,
+      'icon': "assets/images/summary_icon.png",
+      'label': 'Summary',
+      'color': Colors.white,
       'isSelected': false
     },
     {
-      'icon': Icons.notifications,
+      'icon': "assets/images/play-button.png",
+      'label': 'Playback',
+      'color': Colors.white,
+      'isSelected': true
+    },
+    {
+      'icon': "assets/images/notification.png",
       'label': 'Alerts',
-      'color': Colors.grey,
+      'color': Colors.white,
       'isSelected': false
     },
     {
-      'icon': FontAwesomeIcons.barChart,
-      'label': 'Reports',
-      'color': Colors.grey,
+      'icon': "assets/images/services_icon.png",
+      'label': 'Services',
+      'color': Colors.white,
       'isSelected': false
     },
   ];
 
+  // late final Rx<CameraPosition> cameraPosition;
+  final Rx<CameraPosition> cameraPosition = const CameraPosition(
+    target: LatLng(20.5937, 78.9629), // India centroid as a harmless default
+    zoom: 4,
+  ).obs;
   // --------------- init ---------------
   @override
   void onInit() {
     super.onInit();
     final args = Get.arguments;
+    loadData(args);
+  }
+
+  Future<void> loadData(Map<String, dynamic>? args) async {
     vehicleResponseModel = args?["vehicle"] as vehicleResponse.Items?;
     groupName = args?["groupName"];
-    if (vehicleResponseModel?.id != null && groupName == "Running") {
-      final id = vehicleResponseModel!.id!;
-      _fetchLoop(id, groupName);
-      _timer = Timer.periodic(
-          const Duration(seconds: 2), (_) => _fetchLoop(id, groupName));
-    } else if (vehicleResponseModel?.id != null && groupName != "Running") {
-      final id = vehicleResponseModel!.id!;
-      _loadCachedData(id, groupName);
+    if (vehicleResponseModel != null) {
+      final double? lat = vehicleResponseModel!.lat;
+      final double? lng = vehicleResponseModel!.lng;
+
+      if (lat != null && lng != null && lat.isFinite && lng.isFinite) {
+        cameraPosition.value = CameraPosition(
+          target: LatLng(lat, lng),
+          zoom: 17,
+        );
+      } else {
+        cameraPosition.value =  const CameraPosition(
+          target: LatLng(20.5937, 78.9629),
+          zoom: 4,
+        );
+      }
+
+      if (groupName == "Running") {
+        final id = vehicleResponseModel!.id!;
+        _fetchLoop(id, groupName!);
+        _timer = Timer.periodic(
+            const Duration(seconds: 2), (_) => _fetchLoop(id, groupName!));
+      } else if (groupName == "All vehicles") {
+        final id = vehicleResponseModel!.id!;
+        final iconColor = vehicleResponseModel!.iconColor;
+        final filteredGroupNameByIconColor =
+            _getCategoryByColorName(iconColor!);
+        if (filteredGroupNameByIconColor == "Running") {
+          _fetchLoop(id, filteredGroupNameByIconColor);
+          _timer = Timer.periodic(
+            const Duration(seconds: 2),
+            (_) => _fetchLoop(id, filteredGroupNameByIconColor),
+          );
+        } else {
+          _loadCachedData(id, filteredGroupNameByIconColor);
+        }
+      } else if (groupName != "Running") {
+        final id = vehicleResponseModel!.id!;
+        _loadCachedData(id, groupName!);
+      }
+    }
+  }
+
+  String _getCategoryByColorName(String colorName) {
+    switch (colorName.toLowerCase()) {
+      case 'green':
+        return "Running";
+      case 'yellow':
+        return "Idle";
+      case 'red':
+        return "Offline";
+      case 'blue':
+        return "Engine On";
+      case 'black':
+        return "Blocked";
+      default:
+        return "Blocked";
     }
   }
 
@@ -140,7 +201,31 @@ class TrackController extends GetxController {
 
   void onBottomNavItemPressed(String label) {
     if (label == "History") {
-      Get.toNamed(Routes.routePlayScreen, arguments: {
+      Get.toNamed(Routes.historyPageScreen, arguments: {
+        'id': vehicleResponseModel?.id,
+        'name': vehicleResponseModel?.name,
+      });
+    }
+    if (label == "Summary") {
+      Get.toNamed(Routes.summaryPageScreen, arguments: {
+        'id': vehicleResponseModel?.id,
+        'name': vehicleResponseModel?.name,
+      });
+    }
+    if (label == "Playback") {
+      Get.toNamed(Routes.playBackScreen, arguments: {
+        'id': vehicleResponseModel?.id,
+        'name': vehicleResponseModel?.name,
+      });
+    }
+    if (label == "Alerts") {
+      Get.toNamed(Routes.alertsPageScreen, arguments: {
+        'id': vehicleResponseModel?.id,
+        'name': vehicleResponseModel?.name,
+      });
+    }
+    if (label == "Services") {
+      Get.toNamed(Routes.servicePageScreen, arguments: {
         'id': vehicleResponseModel?.id,
         'name': vehicleResponseModel?.name,
       });
@@ -286,7 +371,7 @@ class TrackController extends GetxController {
         updateFromLastRecord ? getColor(groupName) : d.iconColor,
         engineOn: d.engineStatus == true);
     final arrowIcon = await bitmapFromAsset(assetPath,
-        targetWidth: 74); // your helper (cached internally)
+        targetWidth: 48); // your helper (cached internally)
 
     markers.add(
       Marker(
@@ -333,7 +418,7 @@ class TrackController extends GetxController {
     };
 
     // camera follow (throttled)
-    if (mapController != null && isFollowing.value) {
+    if (mapController != null) {
       await _smartAnimateTo(newLocation, rotationDeg);
     }
   }
@@ -355,7 +440,104 @@ class TrackController extends GetxController {
     }
   }
 
+  // ------------Map Settings-----------
+// ===== Map options tray state =====
+  final RxBool showMapOptions = false.obs;
+
+// visual selection
+  final RxString activeOverlay = ''.obs; // '', 'Tail', 'POI', 'GeoFence'
+
+// optional overlay toggles
+  final RxBool showTail = true.obs;
+  final RxBool showPOI = false.obs;
+  final RxBool showGeofence = false.obs;
+
+// cards: first row are map types, second row are overlays
+  final List<Map<String, dynamic>> mapOptionCards = [
+    {
+      'label': 'Normal',
+      'kind': 'type',
+      'value': MapType.normal,
+      'thumb': 'assets/images/normalMapType.png'
+    },
+    {
+      'label': 'Hybrid',
+      'kind': 'type',
+      'value': MapType.hybrid,
+      'thumb': 'assets/images/hybridMapType.png'
+    },
+    {
+      'label': 'Satellite',
+      'kind': 'type',
+      'value': MapType.satellite,
+      'thumb': 'assets/images/satelliteMapType.png'
+    },
+    {
+      'label': 'Terrain',
+      'kind': 'type',
+      'value': MapType.terrain,
+      'thumb': 'assets/images/terrainMapType.png'
+    },
+  ];
+
+  void openCloseMapOptions() => showMapOptions.toggle();
+
+  void onMapOptionTap(Map<String, dynamic> card) {
+    final kind = card['kind'] as String;
+    if (kind == 'type') {
+      final MapType t = card['value'] as MapType;
+      mapType.value = t;
+      showMapOptions.value = false;
+      return;
+    } else {
+      final String v = card['value'] as String;
+      // single-select overlay (like screenshot). Toggle if tapped again.
+      if (activeOverlay.value == v) {
+        activeOverlay.value = '';
+      } else {
+        activeOverlay.value = v;
+      }
+      // wire individual toggles
+      showTail.value = activeOverlay.value == 'Tail';
+      showPOI.value = activeOverlay.value == 'POI';
+      showGeofence.value = activeOverlay.value == 'GeoFence';
+      _applyOverlayVisibility();
+    }
+  }
+
+// Show/hide polylines / markers / fences depending on toggles.
+// Adjust to your real overlay sources.
+  void _applyOverlayVisibility() {
+    // Tail polyline
+    if (!showTail.value) {
+      polylines.removeWhere((p) => p.polylineId.value.startsWith('route_'));
+    } else if (latestUpdateModel != null) {
+      // rebuild current tail (uses your existing logic)
+      _updateVehicleData(latestUpdateModel!, true, getColor(groupName!));
+    }
+
+    // POIs (example: keep markerId prefix 'poi_')
+    if (!showPOI.value) {
+      markers.removeWhere((m) => m.markerId.value.startsWith('poi_'));
+    } else {
+      // TODO: add/build POI markers here if you have a list
+    }
+
+    // Geofences (example: keep polylineId prefix 'fence_' or use Circles)
+    if (!showGeofence.value) {
+      polylines.removeWhere((p) => p.polylineId.value.startsWith('fence_'));
+      // TODO: also clear Circles if you draw fences as circles
+    } else {
+      // TODO: draw geofences here
+    }
+
+    // notify
+    markers.refresh();
+    polylines.refresh();
+  }
+
   // --------------- helpers ---------------
+
   Future<void> _smartAnimateTo(LatLng target, double bearing) async {
     // throttle: skip if tiny move and tiny rotation
     final now = DateTime.now();
@@ -405,10 +587,10 @@ class TrackController extends GetxController {
 
   double _deg2rad(double d) => d * math.pi / 180.0;
 
-  void toggleMapType() {
-    mapType.value =
-        mapType.value == MapType.normal ? MapType.satellite : MapType.normal;
-  }
+  // void toggleMapType() {
+  //   mapType.value =
+  //       mapType.value == MapType.normal ? MapType.satellite : MapType.normal;
+  // }
 
   List<LatLng> _extractTailPoints(latestUpdate.Items d) {
     final List<LatLng> pts = [];

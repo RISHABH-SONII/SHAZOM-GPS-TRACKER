@@ -8,13 +8,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:shazomgps/app/networking/api_client.dart';
+import 'package:shazomgps/app/networking/dio_interceptor.dart';
+import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
+import 'package:shazomgps/app/utils/snackBar.dart';
 
-import '../../networking/api_client.dart';
-import '../../networking/dio_interceptor.dart';
-import '../../utils/SharedPrefHelper.dart';
-import '../../utils/snackBar.dart';
-
-class RoutePlayController extends GetxController {
+class PlaybackPageController extends GetxController {
   // Custom marker icons
   BitmapDescriptor? startMarkerIcon;
   BitmapDescriptor? endMarkerIcon;

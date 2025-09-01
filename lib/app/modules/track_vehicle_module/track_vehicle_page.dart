@@ -34,7 +34,11 @@ class TrackPage extends StatelessWidget {
               onCameraMove: (position) =>
                   controller.zoomLevel.value = position.zoom,
               onCameraMoveStarted: controller.stopFollowing,
-              onTap: (_) => controller.stopFollowing(),
+              onTap: (_) {
+                controller.stopFollowing();
+                if (controller.showMapOptions.value)
+                  controller.showMapOptions.value = false;
+              },
             );
           }),
 
@@ -43,6 +47,11 @@ class TrackPage extends StatelessWidget {
 
           // Map control buttons
           _buildMapControls(),
+
+          // Map options tray (two rows, horizontal scroll)
+          Obx(() => controller.showMapOptions.value
+              ? _buildMapOptionsTray(context)
+              : const SizedBox.shrink()),
 
           // Bottom Sheet
           _buildBottomSheet(context),
@@ -72,27 +81,12 @@ class TrackPage extends StatelessWidget {
 
   Widget _buildMapControls() {
     return Positioned(
-      bottom: 350,
+      top: 60,
       right: 20,
       child: Column(
         children: [
           GestureDetector(
-            onTap: () => controller.recenterOnCurrent(),
-            child: Container(
-              width: 45,
-              height: 45,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6)],
-              ),
-              child:
-                  const Icon(Icons.my_location, color: Colors.blue, size: 22),
-            ),
-          ),
-          const SizedBox(height: 12),
-          GestureDetector(
-            onTap: () => controller.toggleMapType(),
+            onTap: controller.openCloseMapOptions,
             child: Container(
               width: 45,
               height: 45,
@@ -109,6 +103,21 @@ class TrackPage extends StatelessWidget {
                     color: Colors.grey[700],
                     size: 22),
               ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          GestureDetector(
+            onTap: () => controller.recenterOnCurrent(),
+            child: Container(
+              width: 45,
+              height: 45,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6)],
+              ),
+              child:
+                  const Icon(Icons.my_location, color: Colors.blue, size: 22),
             ),
           ),
           const SizedBox(height: 12),
@@ -133,6 +142,125 @@ class TrackPage extends StatelessWidget {
     );
   }
 
+  Widget _buildMapOptionsTray(BuildContext context) {
+    return Positioned(
+      top: 100, // under your app bar
+      left: 0,
+      right: 75,
+      child: IgnorePointer(
+        ignoring: false,
+        child: Center(
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: const [
+                BoxShadow(
+                    color: Colors.black26, blurRadius: 12, spreadRadius: 1)
+              ],
+            ),
+            child:
+            SizedBox(
+              height: 88, // enough for two rows of cards
+              child: GridView.builder(
+                scrollDirection: Axis.horizontal, // horizontal scroll
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 1, // two rows
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: 1.32, // square-ish
+                ),
+                itemCount: controller.mapOptionCards.length,
+                itemBuilder: (_, i) {
+                  final item = controller.mapOptionCards[i];
+                  final isType = item['kind'] == 'type';
+                  return Obx(
+                    () {
+                      final bool selected = isType
+                          ? controller.mapType.value == item['value']
+                          : controller.activeOverlay.value == item['value'];
+
+                      return _mapOptionCard(
+                        label: item['label'],
+                        thumb: item['thumb'],
+                        selected: selected,
+                        onTap: () {
+                          controller.onMapOptionTap(item);
+                          if (isType) controller.showMapOptions.value = false;
+                        },
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _mapOptionCard({
+    required String label,
+    required String thumb,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        width: 90,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? Colors.orange : const Color(0xFFE5E5E5),
+            width: selected ? 2 : 1,
+          ),
+          boxShadow: const [
+            BoxShadow(
+                color: Colors.black12, blurRadius: 6, offset: Offset(0, 2)),
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            // thumbnail
+            ClipRRect(
+              borderRadius: const BorderRadius.only(
+                  topRight: Radius.circular(10), topLeft: Radius.circular(10)),
+              child: Image.asset(
+                thumb,
+                width: 90,
+                height: 60,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  width: 90,
+                  height: 60,
+                  color: const Color(0xFFF0F0F0),
+                  alignment: Alignment.center,
+                  child: const Icon(Icons.map, size: 22),
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: selected ? Colors.orange : Colors.black87,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildBottomSheet(BuildContext context) {
     return Align(
       alignment: Alignment.bottomCenter,
@@ -148,6 +276,7 @@ class TrackPage extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(top: 80),
             child: Container(
+              padding: const EdgeInsets.only(bottom: 10),
               decoration: const BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.only(
@@ -781,9 +910,10 @@ class TrackPage extends StatelessWidget {
 
   Widget _buildBottomNavigationBar() {
     return Container(
-      height: 70,
+      height: 60,
+      padding: const EdgeInsets.only(left: 16,right: 16),
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: Colors.black,
         boxShadow: [
           BoxShadow(
             color: Colors.black12,
@@ -793,25 +923,27 @@ class TrackPage extends StatelessWidget {
         ],
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: controller.bottomNavItems
             .map((item) => _buildBottomNavItem(
-            item['icon'], item['label'], item['color'], item['isSelected']))
+                item['icon'], item['label'], item['color'], item['isSelected']))
             .toList(),
       ),
     );
   }
 
   Widget _buildBottomNavItem(
-      IconData icon, String label, Color color, bool isSelected) {
+      String image, String label, Color color, bool isSelected) {
     return GestureDetector(
       onTap: () => controller.onBottomNavItemPressed(label),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: color, size: 24),
-          const SizedBox(height: 2),
+          const SizedBox(height: 6),
+          Image.asset(image,height: 20,width: 20,color: Colors.white,),
+          // Icon(icon, color: color, size: 24),
+          const SizedBox(height: 6),
           Text(
             label,
             style: TextStyle(
@@ -824,48 +956,6 @@ class TrackPage extends StatelessWidget {
       ),
     );
   }
-  // Widget _buildBottomNavigationBar() {
-  //   return Container(
-  //     height: 70,
-  //     decoration: const BoxDecoration(
-  //       color: Colors.white,
-  //       boxShadow: [
-  //         BoxShadow(
-  //           color: Colors.black12,
-  //           blurRadius: 4,
-  //           offset: Offset(0, -2),
-  //         ),
-  //       ],
-  //     ),
-  //     child: Row(
-  //       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-  //       children: controller.bottomNavItems
-  //           .map((item) => _buildBottomNavItem(
-  //               item['icon'], item['label'], item['color'], item['isSelected']))
-  //           .toList(),
-  //     ),
-  //   );
-  // }
-  //
-  // Widget _buildBottomNavItem(
-  //     IconData icon, String label, Color color, bool isSelected) {
-  //   return Column(
-  //     mainAxisSize: MainAxisSize.min,
-  //     mainAxisAlignment: MainAxisAlignment.center,
-  //     children: [
-  //       Icon(icon, color: color, size: 24),
-  //       const SizedBox(height: 2),
-  //       Text(
-  //         label,
-  //         style: TextStyle(
-  //           fontSize: 10,
-  //           color: color,
-  //           fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-  //         ),
-  //       ),
-  //     ],
-  //   );
-  // }
 
   Widget _buildSpeedometer(BuildContext context, double currentSpeed) {
     return Container(
