@@ -1,16 +1,75 @@
+class HistoryModel {
+  final List<OuterItems> items;
+  final Device deviceData;
+
+  HistoryModel({
+    required this.items,
+    required this.deviceData,
+});
+
+  factory HistoryModel.fromJson(Map<String, dynamic> json) {
+    return HistoryModel(
+      items: (json["items"] as List? ?? [])
+          .map((e) => OuterItems.fromJson(e))
+          .toList(),
+      deviceData: Device.fromJson(json["device"] ?? {}),
+    );
+  }
+}
+
+class Device {
+  final String? distanceSum;
+  final String? topSpeed;
+  final String? moveDuration;
+  final String? stopDuration;
+  final String? engineHours;
+  final String? engineIdle;
+  final String? engineWork;
+  final dynamic? fuelConsumption;
+
+  Device({
+   required this.distanceSum,
+   required this.topSpeed,
+   required this.moveDuration,
+   required this.stopDuration,
+   required this.engineHours,
+   required this.engineIdle,
+   required this.engineWork,
+   required this.fuelConsumption,
+});
+
+  factory Device.fromJson(Map<String, dynamic> json) {
+    return Device(
+      distanceSum: json["distance_sum"] ?? '',
+      topSpeed: json["top_speed"] ?? '',
+      moveDuration: json["move_duration"] ?? "",
+      stopDuration: json["stop_duration"] ?? "",
+      engineHours: json["engine_hours"] ?? '',
+      engineIdle: json["engine_idle"] ?? '',
+      engineWork: json["engine_work"] ?? '',
+      fuelConsumption: json["fuel_consumption"] ?? '',
+    );
+  }
+}
 class OuterItems {
   final int status;
   final String? time;
   final String show;
+  final String? left;
   final double distance;
+  final int? topSpeed;
+  final dynamic driver;
   final dynamic fuelConsumption;
   final List<InnerItems> innerItems;
 
   OuterItems({
     required this.status,
-    this.time,
+    required this.time,
     required this.show,
+    required this.left,
     required this.distance,
+    required this.topSpeed,
+    required this. driver,
     required this.fuelConsumption,
     required this.innerItems,
   });
@@ -20,7 +79,10 @@ class OuterItems {
       status: json["status"] ?? 0,
       time: json["time"],
       show: json["show"] ?? "",
+      left: json["left"] ?? "",
       distance: (json["distance"] ?? 0).toDouble(),
+      topSpeed: (json["top_speed"] ?? 0),
+      driver: json["driver"],
       fuelConsumption: json["fuel_consumption"],
       innerItems: (json["items"] as List? ?? [])
           .map((e) => InnerItems.fromJson(e))

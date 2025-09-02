@@ -326,9 +326,10 @@ import 'package:shazomgps/app/utils/snackBar.dart';
 class HistoryPageController extends GetxController {
   final ApiClient _apiClient = ApiClient();
   int? deviceId;
+  String? deviceName;
 
   RxBool isLoading = false.obs;
-  RxList<OuterItems> data = <OuterItems>[].obs;
+  RxList<HistoryModel> data = <HistoryModel>[].obs;
 
   // Defaults: today, full-day window
   final Rx<DateTime> fromDate = DateTime.now().obs;
@@ -343,6 +344,7 @@ class HistoryPageController extends GetxController {
     final args = Get.arguments;
     if (args != null) {
       deviceId = args['id'];
+      deviceName = args['name'];
     }
   }
 
@@ -440,16 +442,15 @@ class HistoryPageController extends GetxController {
         toTime,
       );
 
-      if (response['items'] != null && response["items"] is List) {
-        final parsed = (response["items"] as List)
-            .map((e) => OuterItems.fromJson(e))
-            .toList();
-        data.assignAll(parsed);
+      if (response != null) {
+        final parsed = HistoryModel.fromJson(response);
+        data.assign(parsed);
         print("Fetched ${data.length} outer items");
       } else {
         data.clear();
       }
     } catch (e) {
+      print("error ::: $e");
       SnackBarHelper.showSnackbar(
           title: "Error", message: "Failed to fetch history");
       data.clear();

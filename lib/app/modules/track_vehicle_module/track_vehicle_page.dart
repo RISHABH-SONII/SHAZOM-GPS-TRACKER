@@ -11,53 +11,55 @@ class TrackPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Stack(
-        children: [
-          // Google Map
-          Obx(() {
-            return GoogleMap(
-              buildingsEnabled: true,
-              indoorViewEnabled: true,
-              trafficEnabled: true,
-              compassEnabled: true,
-              mapToolbarEnabled: true,
-              mapType: controller.mapType.value,
-              initialCameraPosition: controller.cameraPosition.value,
-              markers: controller.markers.toSet(),
-              myLocationEnabled: true,
-              myLocationButtonEnabled: false,
-              zoomControlsEnabled: false,
-              onMapCreated: controller.onMapCreated,
-              polylines: controller.polylines,
-              onCameraMove: (position) =>
-                  controller.zoomLevel.value = position.zoom,
-              onCameraMoveStarted: controller.stopFollowing,
-              onTap: (_) {
-                controller.stopFollowing();
-                if (controller.showMapOptions.value)
-                  controller.showMapOptions.value = false;
-              },
-            );
-          }),
-
-          // Custom App Bar
-          _buildAppBar(context),
-
-          // Map control buttons
-          _buildMapControls(),
-
-          // Map options tray (two rows, horizontal scroll)
-          Obx(() => controller.showMapOptions.value
-              ? _buildMapOptionsTray(context)
-              : const SizedBox.shrink()),
-
-          // Bottom Sheet
-          _buildBottomSheet(context),
-        ],
+    return SafeArea(
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: Stack(
+          children: [
+            // Google Map
+            Obx(() {
+              return GoogleMap(
+                buildingsEnabled: true,
+                indoorViewEnabled: true,
+                trafficEnabled: true,
+                compassEnabled: true,
+                mapToolbarEnabled: true,
+                mapType: controller.mapType.value,
+                initialCameraPosition: controller.cameraPosition.value,
+                markers: controller.markers.toSet(),
+                myLocationEnabled: true,
+                myLocationButtonEnabled: false,
+                zoomControlsEnabled: false,
+                onMapCreated: controller.onMapCreated,
+                polylines: controller.polylines,
+                onCameraMove: (position) =>
+                    controller.zoomLevel.value = position.zoom,
+                onCameraMoveStarted: controller.stopFollowing,
+                onTap: (_) {
+                  controller.stopFollowing();
+                  if (controller.showMapOptions.value)
+                    controller.showMapOptions.value = false;
+                },
+              );
+            }),
+      
+            // Custom App Bar
+            _buildAppBar(context),
+      
+            // Map control buttons
+            _buildMapControls(),
+      
+            // Map options tray (two rows, horizontal scroll)
+            Obx(() => controller.showMapOptions.value
+                ? _buildMapOptionsTray(context)
+                : const SizedBox.shrink()),
+      
+            // Bottom Sheet
+            _buildBottomSheet(context),
+          ],
+        ),
+        bottomNavigationBar: _buildBottomNavigationBar(),
       ),
-      bottomNavigationBar: _buildBottomNavigationBar(),
     );
   }
 

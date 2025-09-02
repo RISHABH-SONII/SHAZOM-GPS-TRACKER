@@ -7,6 +7,8 @@ import 'package:shazomgps/app/modules/report_category_module/report_module/repor
 import 'package:shazomgps/app/modules/report_category_module/report_module/report_module_screen.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/alerts_page/alerts_page_binding.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/alerts_page/alerts_page_screen.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/components/history_page/components/record_page/history_route_record_binding.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/components/history_page/components/record_page/history_route_record_screen.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/history_page/history_page_binding.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/history_page/history_page_screen.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/playback_page/playback_page_binding.dart';
@@ -67,6 +69,11 @@ abstract class AppPages {
       name: Routes.historyPageScreen,
       page: () => HistoryPageScreen(),
       binding: HistoryPageBinding(),
+    ),
+    GetPage(
+      name: Routes.historyRouteRecordScreen,
+      page: () => HistoryRouteRecordScreen(),
+      binding: HistoryRouteRecordBinding(),
     ),
     GetPage(
       name: Routes.summaryPageScreen,
