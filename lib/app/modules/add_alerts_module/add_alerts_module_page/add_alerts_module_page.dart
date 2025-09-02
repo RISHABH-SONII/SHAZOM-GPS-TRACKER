@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shazomgps/app/theme/app_colors.dart';
 
+import '../../../data_models/vehicleList/vehicle_response_model.dart' as item;
 import '../add_alerts_module_controller/add_alerts_module_controller.dart';
 
 class AddAlertsModulePage extends StatelessWidget {
@@ -117,14 +118,14 @@ class AddAlertsModulePage extends StatelessWidget {
                   ),
                   height: 100,
                   child: ListView.builder(
-                    itemCount: controller.selectedDevices.length,
+                    itemCount: controller.allDeviceList.length,
                     itemBuilder: (context, index) {
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
                         child: Row(
                           children: [
                             Text(
-                              "${controller.selectedDevices[index]}",
+                              "${controller.allDeviceList[index].name}",
                             )
                           ],
                         ),
@@ -144,8 +145,8 @@ class AddAlertsModulePage extends StatelessWidget {
                       color: ApplicationColors.lightRed.withOpacity(0.03),
                       borderRadius: BorderRadius.circular(8), // 🔥 radius = 5
                     ),
-                    child: DropdownButtonFormField<String>(
-                      value: controller.selectedDevices.isEmpty ? null : controller.selectedDevices.first, // show first selected
+                    child: DropdownButtonFormField<item.Items>(
+                      value: controller.selectedDevice.value, // show first selected
                       decoration: const InputDecoration(
                         hintText: "Select Device",
                         border: InputBorder.none,
@@ -156,17 +157,14 @@ class AddAlertsModulePage extends StatelessWidget {
                         isDense: true,
                         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       ),
-                      items: controller.devices.map((d) {
-                        return DropdownMenuItem<String>(
+                      items: controller.allDeviceList.map((d) {
+                        return DropdownMenuItem<item.Items>(
                           value: d,
-                          child: Text(d),
+                          child: Text("${d.name}"),
                         );
                       }).toList(),
                       onChanged: (val) {
-                        controller.selectedDevices.clear();
-                        if (val != null) {
-                          controller.selectedDevices.add(val);
-                        }
+                        controller.selectedDevice.value = val;
                       },
                     ),
                   ),

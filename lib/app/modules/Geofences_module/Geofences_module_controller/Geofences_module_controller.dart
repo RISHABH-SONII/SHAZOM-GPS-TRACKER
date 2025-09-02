@@ -412,20 +412,3 @@ class GeofencesModuleController extends GetxController {
     SnackBarHelper.showSnackbar(title: 'Error', message: error.toString());
   }
 }
-
-// // Model for geofence
-// class Geofence {
-//   final String id;
-//   final String name;
-//   final List<gmaps.LatLng> coordinates;
-//   final Color color;
-//   final date;
-//
-//   Geofence({
-//     required this.id,
-//     required this.name,
-//     required this.coordinates,
-//     required this.color,
-//     this.date,
-//   });
-// }

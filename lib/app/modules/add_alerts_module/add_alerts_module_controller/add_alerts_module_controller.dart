@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../data_models/vehicleList/vehicle_response_model.dart';
 import '../../../networking/api_client.dart';
 import '../../../networking/dio_interceptor.dart';
 import '../../../utils/SharedPrefHelper.dart';
@@ -16,7 +17,7 @@ class AddAlertsModuleController extends GetxController {
 
   // Devices (dummy data for example)
   final devices = ["Device A", "Device B", "Device C"];
-  var selectedDevices = <String>[].obs;
+  var selectedDevices = <Items>[].obs;
 
   // Notification checkboxes
   var soundNotification = true.obs;
@@ -32,9 +33,13 @@ class AddAlertsModuleController extends GetxController {
   final errorMessage = RxString('');
   final ApiClient _apiClient = ApiClient();
 
+  var isLoadingMap = false.obs;
+  var selectedDevice = Rxn<Items>();
+  List<Items> allDeviceList = <Items>[].obs;
+
   @override
   void onInit() {
-    loadVehicleData();
+    getAllDevices();
     super.onInit();
   }
 
@@ -42,7 +47,7 @@ class AddAlertsModuleController extends GetxController {
   void selectAllDevices() {
     selectedDevices.value = [];
 
-    for (var element in devices) {
+    for (var element in allDeviceList) {
       selectedDevices.value.add(element);
     }
   }
@@ -51,7 +56,7 @@ class AddAlertsModuleController extends GetxController {
     selectedDevices.clear();
   }
 
-  void toggleDevice(String device) {
+  void toggleDevice(Items device) {
     if (selectedDevices.contains(device)) {
       selectedDevices.remove(device);
     } else {
@@ -99,23 +104,36 @@ class AddAlertsModuleController extends GetxController {
     return isValid;
   }
 
-  Future<void> loadVehicleData() async {
+  Future<void> getAllDevices() async {
+    isLoadingMap.value = false;
     try {
-      _setLoadingState(true);
-
       final token = await _getValidToken();
       print("Login token vehicle info ::: $token");
 
       final response = await _apiClient.getDevices("en", token);
+      allDeviceList = <Items>[].obs;
+      response.forEach(
+        (element) {
+          if (element.items != null) {
+            allDeviceList.addAll(element.items!);
+          }
+        },
+      );
+
+      selectedDevice.value = allDeviceList.first;
+      isLoadingMap.value = true;
     } on DioException catch (e) {
       DioInterceptor.handleApiError(e);
       errorMessage.value = DioInterceptor.getCustomErrorMessage(e);
+      isLoadingMap.value = true;
     } on TimeoutException {
       SnackBarHelper.showSnackbar(title: 'Timeout', message: 'Request took too long');
+      isLoadingMap.value = true;
     } catch (e) {
       _handleError(e);
+      isLoadingMap.value = true;
     } finally {
-      _setLoadingState(false);
+      isLoadingMap.value = true;
     }
   }
 

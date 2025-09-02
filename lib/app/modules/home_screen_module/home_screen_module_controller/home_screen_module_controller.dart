@@ -2,7 +2,40 @@ import 'package:get/get.dart';
 
 class HomeScreenModuleController extends GetxController {
   final RxList<String> fleetOptions = <String>['N378R5099', 'N378R5100', 'N378R5101', 'N378R5102'].obs;
+  final RxList<String> statesIndian = <String>[
+    // States
+    'Andhra Pradesh',
+    'Arunachal Pradesh',
+    'Assam',
+    'Bihar',
+    'Chhattisgarh',
+    'Goa',
+    'Gujarat',
+    'Haryana',
+    'Himachal Pradesh',
+    'Jharkhand',
+    'Karnataka',
+    'Kerala',
+    'Madhya Pradesh',
+    'Maharashtra',
+    'Manipur',
+    'Meghalaya',
+    'Mizoram',
+    'Nagaland',
+    'Odisha',
+    'Punjab',
+    'Rajasthan',
+    'Sikkim',
+    'Tamil Nadu',
+    'Telangana',
+    'Tripura',
+    'Uttar Pradesh',
+    'Uttarakhand',
+    'West Bengal',
+  ].obs;
+
   var selectedFleet = 'N378R5099'.obs;
+  var selectedState = 'Andhra Pradesh'.obs;
   // Fleet Status Data - Observable Map
   final RxMap<String, FleetStatusData> fleetData = <String, FleetStatusData>{
     'N378R5099': FleetStatusData(
@@ -144,6 +177,13 @@ class HomeScreenModuleController extends GetxController {
     }
   }
 
+  void changeStates(String val) {
+    if (statesIndian.contains(val)) {
+      selectedState.value = val;
+      update(); // Force update for GetX
+    }
+  }
+
   // Computed property for total objects
   int get totalObjects {
     final data = currentFleetData;
@@ -211,137 +251,3 @@ class TravelDistanceData {
 
   TravelDistanceData({required this.day, required this.distance});
 }
-
-// import 'package:get/get.dart';
-//
-// class HomeScreenModuleController extends GetxController {
-//   var selectedFleet = 'N378R5099'.obs;
-//   var fleetOptions = ['N378R5099', 'N378R5100', 'N378R5101', 'N378R5102'].obs;
-//
-//   // Fleet Status Data
-//   var fleetData = <String, FleetStatusData>{
-//     'N378R5099': FleetStatusData(
-//       running: 0,
-//       idle: 7,
-//       stopped: 3,
-//       expired: 2,
-//       inactive: 5,
-//       noData: 0,
-//     ),
-//     'N378R5100': FleetStatusData(
-//       running: 5,
-//       idle: 3,
-//       stopped: 1,
-//       expired: 1,
-//       inactive: 2,
-//       noData: 0,
-//     ),
-//     'N378R5101': FleetStatusData(
-//       running: 8,
-//       idle: 2,
-//       stopped: 2,
-//       expired: 0,
-//       inactive: 3,
-//       noData: 1,
-//     ),
-//     'N378R5102': FleetStatusData(
-//       running: 3,
-//       idle: 5,
-//       stopped: 4,
-//       expired: 3,
-//       inactive: 1,
-//       noData: 2,
-//     ),
-//   }.obs;
-//
-//   // Engine Hours Data
-//   var engineHoursData = <String, List<EngineHourData>>{
-//     'N378R5099': [
-//       EngineHourData(date: '19/8', hours: 0),
-//       EngineHourData(date: '20/8', hours: 18),
-//       EngineHourData(date: '21/8', hours: 0),
-//       EngineHourData(date: '22/8', hours: 0),
-//       EngineHourData(date: '23/8', hours: 18),
-//       EngineHourData(date: '24/8', hours: 0),
-//       EngineHourData(date: '25/8', hours: 0),
-//       EngineHourData(date: '26/8', hours: 0),
-//     ],
-//     'N378R5100': [
-//       EngineHourData(date: '19/8', hours: 12),
-//       EngineHourData(date: '20/8', hours: 24),
-//       EngineHourData(date: '21/8', hours: 16),
-//       EngineHourData(date: '22/8', hours: 8),
-//       EngineHourData(date: '23/8', hours: 20),
-//       EngineHourData(date: '24/8', hours: 14),
-//       EngineHourData(date: '25/8', hours: 6),
-//       EngineHourData(date: '26/8', hours: 10),
-//     ],
-//   }.obs;
-//
-//   // Travel Distance Data
-//   var travelDistanceData = <String, List<TravelDistanceData>>{
-//     'N378R5099': [
-//       TravelDistanceData(day: 'Mon', distance: 0),
-//       TravelDistanceData(day: 'Tue', distance: 158),
-//       TravelDistanceData(day: 'Wed', distance: 0),
-//       TravelDistanceData(day: 'Thu', distance: 0),
-//       TravelDistanceData(day: 'Fri', distance: 154),
-//       TravelDistanceData(day: 'Sat', distance: 0),
-//       TravelDistanceData(day: 'Sun', distance: 0),
-//     ],
-//     'N378R5100': [
-//       TravelDistanceData(day: 'Mon', distance: 120),
-//       TravelDistanceData(day: 'Tue', distance: 180),
-//       TravelDistanceData(day: 'Wed', distance: 95),
-//       TravelDistanceData(day: 'Thu', distance: 140),
-//       TravelDistanceData(day: 'Fri', distance: 200),
-//       TravelDistanceData(day: 'Sat', distance: 75),
-//       TravelDistanceData(day: 'Sun', distance: 110),
-//     ],
-//   }.obs;
-//
-//   FleetStatusData get currentFleetData => fleetData[selectedFleet.value] ?? fleetData.values.first;
-//
-//   List<EngineHourData> get currentEngineHoursData => engineHoursData[selectedFleet.value] ?? [];
-//
-//   List<TravelDistanceData> get currentTravelDistanceData => travelDistanceData[selectedFleet.value] ?? [];
-//
-//   void changeFleet(String fleet) {
-//     selectedFleet.value = fleet;
-//   }
-//
-//   int get totalObjects => currentFleetData.running + currentFleetData.idle + currentFleetData.stopped + currentFleetData.expired + currentFleetData.inactive + currentFleetData.noData;
-// }
-//
-// // Data Models
-// class FleetStatusData {
-//   final int running;
-//   final int idle;
-//   final int stopped;
-//   final int expired;
-//   final int inactive;
-//   final int noData;
-//
-//   FleetStatusData({
-//     required this.running,
-//     required this.idle,
-//     required this.stopped,
-//     required this.expired,
-//     required this.inactive,
-//     required this.noData,
-//   });
-// }
-//
-// class EngineHourData {
-//   final String date;
-//   final double hours;
-//
-//   EngineHourData({required this.date, required this.hours});
-// }
-//
-// class TravelDistanceData {
-//   final String day;
-//   final double distance;
-//
-//   TravelDistanceData({required this.day, required this.distance});
-// }
