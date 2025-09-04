@@ -8,7 +8,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
   HistoryRouteRecordScreen({super.key});
 
   final HistoryRouteRecordController controller =
-  Get.put(HistoryRouteRecordController());
+      Get.put(HistoryRouteRecordController());
 
   @override
   Widget build(BuildContext context) {
@@ -51,19 +51,253 @@ class HistoryRouteRecordScreen extends StatelessWidget {
 
           // Bottom Sheet
           Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: controller.status == 1
-                ? _buildDriveBottomSheet(context)
-                : controller.status == 2
-                ? _buildParkingBottomSheet(context)
-                : controller.status == 3
-                ? _buildStartBottomSheet(context)
-                : controller.status == 4
-                ? _buildEndBottomSheet(context)
-                : _buildEndBottomSheet(context)
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: controller.status == 1
+                  ? _buildDriveBottomSheet(context)
+                  : controller.status == 2
+                      ? _buildParkingBottomSheet(context)
+                      : controller.status == 3
+                          ? _buildStartBottomSheet(context)
+                          : controller.status == 4
+                              ? _buildEndBottomSheet(context)
+                              : _buildEndBottomSheet(context)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStartBottomSheet(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 10,
+            spreadRadius: 2,
           ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(
+                left: 16, right: 16, top: 12.0, bottom: 4.0),
+            child: Obx(
+              () => Text(
+                controller.startAddress.value,
+                style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 12,
+                    fontFamily: "Poppins-Regular"),
+              ),
+            ),
+          ),
+          const Divider(
+            color: ApplicationColors.greyC4C4,
+            thickness: 0.25,
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _buildThirdRowItems(
+                    label: "Fuel consumption",
+                    value: controller.fuelConsumption == null
+                        ? '-'
+                        : controller.fuelConsumption.toString(),
+                  ),
+                ),
+                Expanded(
+                  child: _buildThirdRowItems(
+                    label: "Stop duration",
+                    value: controller.stopDuration == null
+                        ? '-'
+                        : controller.stopDuration.toString(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(
+            height: 4,
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                _buildSecondRowItems(
+                    label: "Driver",
+                    value: controller.driver == null
+                        ? '-'
+                        : controller.driver.toString()),
+                const SizedBox(
+                  width: 53,
+                ),
+                _buildSecondRowItems(
+                    label: "Latitude",
+                    value: controller.latitude == null
+                        ? '-'
+                        : "${controller.latitude.toString()}°"),
+                const SizedBox(
+                  width: 53,
+                ),
+                _buildSecondRowItems(
+                    label: "Longitude",
+                    value: controller.longitude == null
+                        ? '-'
+                        : "${controller.longitude.toString()}°"),
+                const SizedBox(
+                  width: 53,
+                ),
+                _buildSecondRowItems(
+                    label: "Altitude",
+                    value: controller.altitude == null
+                        ? '-'
+                        : "${controller.altitude.toString()}.0m"),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildParkingBottomSheet(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 10,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(
+                left: 16, right: 16, top: 12.0, bottom: 4.0),
+            child: Obx(
+              () => Text(
+                controller.startAddress.value,
+                style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 12,
+                    fontFamily: "Poppins-Regular"),
+              ),
+            ),
+          ),
+          const Divider(
+            color: ApplicationColors.greyC4C4,
+            thickness: 0.25,
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                _buildSecondRowItems(
+                    label: "Driver",
+                    value: controller.driver == null
+                        ? '-'
+                        : controller.driver.toString()),
+                const SizedBox(
+                  width: 56,
+                ),
+                _buildSecondRowItems(
+                    label: "Latitude",
+                    value: controller.latitude == null
+                        ? '-'
+                        : "${controller.latitude.toString()}°"),
+                const SizedBox(
+                  width: 56,
+                ),
+                _buildSecondRowItems(
+                    label: "Longitude",
+                    value: controller.longitude == null
+                        ? '-'
+                        : "${controller.longitude.toString()}°"),
+                const SizedBox(
+                  width: 56,
+                ),
+                _buildSecondRowItems(
+                    label: "Altitude",
+                    value: controller.altitude == null
+                        ? '-'
+                        : "${controller.altitude.toString()}.0m"),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _buildThirdRowItems(
+                    label: "Fuel consumption",
+                    value: controller.fuelConsumption == null
+                        ? '-'
+                        : controller.fuelConsumption.toString(),
+                  ),
+                ),
+                const SizedBox(
+                  width: 12,
+                ),
+                Expanded(
+                  child: _buildThirdRowItems(
+                    label: "Duration",
+                    value: controller.duration == null
+                        ? '-'
+                        : controller.duration.toString(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(
+            height: 4,
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                    child: Obx(
+                  () => _buildStartSectionItems(
+                      startLabel: "Start",
+                      startTime: controller.startTime == null
+                          ? '-'
+                          : controller.startTime.toString(),
+                      startLocation: controller.startAddress.value),
+                )),
+                const SizedBox(
+                  width: 12,
+                ),
+                Expanded(
+                  child: Obx(
+                    () => _buildEndSectionItems(
+                        endLabel: "Stop",
+                        endTime: controller.stopTime == null
+                            ? '-'
+                            : controller.stopTime.toString(),
+                        endLocation: controller.endAddress.value),
+                  ),
+                ),
+              ],
+            ),
+          )
         ],
       ),
     );
@@ -96,17 +330,14 @@ class HistoryRouteRecordScreen extends StatelessWidget {
           const SizedBox(
             height: 2,
           ),
-          Obx(
-                () =>
-                Text(
-                  controller.fuelConsumption == null
-                      ? '-'
-                      : controller.fuelConsumption.toString(),
-                  style: const TextStyle(
-                      color: Colors.black,
-                      fontSize: 10,
-                      fontFamily: "Poppins-Regular"),
-                ),
+          Text(
+            controller.fuelConsumption == null
+                ? '-'
+                : controller.fuelConsumption.toString(),
+            style: const TextStyle(
+                color: Colors.black,
+                fontSize: 10,
+                fontFamily: "Poppins-Regular"),
           ),
           const SizedBox(
             height: 6,
@@ -114,39 +345,27 @@ class HistoryRouteRecordScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Obx(
-                    () =>
-                    _buildSecondRowItems(
-                        label: "Driver",
-                        value: controller.driver == null
-                            ? '-'
-                            : controller.driver.toString()),
-              ),
-              Obx(
-                    () =>
-                    _buildSecondRowItems(
-                        label: "Top speed",
-                        value: controller.topSpeed == null
-                            ? '-'
-                            : controller.topSpeed.toString()),
-              ),
-              Obx(
-                    () =>
-                    _buildSecondRowItems(
-                        label: "Route Length",
-                        value: controller.routeLength == null ||
-                            controller.routeLength == 0
-                            ? '-'
-                            : "${controller.routeLength} km"),
-              ),
-              Obx(
-                    () =>
-                    _buildSecondRowItems(
-                        label: "Duration",
-                        value: controller.duration == null
-                            ? '-'
-                            : controller.duration.toString()),
-              ),
+              _buildSecondRowItems(
+                  label: "Driver",
+                  value: controller.driver == null
+                      ? '-'
+                      : controller.driver.toString()),
+              _buildSecondRowItems(
+                  label: "Top speed",
+                  value: controller.topSpeed == null
+                      ? '-'
+                      : "${controller.topSpeed.toString()} km"),
+              _buildSecondRowItems(
+                  label: "Route Length",
+                  value: controller.routeLength == null ||
+                          controller.routeLength == 0
+                      ? '-'
+                      : "${controller.routeLength} km"),
+              _buildSecondRowItems(
+                  label: "Duration",
+                  value: controller.duration == null
+                      ? '-'
+                      : controller.duration.toString()),
             ],
           ),
           const SizedBox(
@@ -157,26 +376,24 @@ class HistoryRouteRecordScreen extends StatelessWidget {
             children: [
               Expanded(
                   child: Obx(
-                        () =>
-                        _buildStartSectionItems(
-                            startLabel: "Start",
-                            startTime: controller.startTime == null
-                                ? '-'
-                                : controller.startTime.toString(),
-                            startLocation: controller.startAddress.value),
-                  )),
+                () => _buildStartSectionItems(
+                    startLabel: "Start",
+                    startTime: controller.startTime == null
+                        ? '-'
+                        : controller.startTime.toString(),
+                    startLocation: controller.startAddress.value),
+              )),
               const SizedBox(
                 width: 22,
               ),
               Expanded(
                 child: Obx(
-                      () =>
-                      _buildEndSectionItems(
-                          endLabel: "Stop",
-                          endTime: controller.stopTime == null
-                              ? '-'
-                              : controller.stopTime.toString(),
-                          endLocation: controller.endAddress.value),
+                  () => _buildEndSectionItems(
+                      endLabel: "Stop",
+                      endTime: controller.stopTime == null
+                          ? '-'
+                          : controller.stopTime.toString(),
+                      endLocation: controller.endAddress.value),
                 ),
               ),
             ],
@@ -186,249 +403,8 @@ class HistoryRouteRecordScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildParkingBottomSheet(BuildContext context) {
-    return Container(
-      // padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.0),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 10,
-            spreadRadius: 2,
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(
-                left: 16, right: 16, top: 12.0, bottom: 4.0),
-            child: Obx(
-                  () =>
-                  Text(
-                    controller.startAddress.value,
-                    style: const TextStyle(
-                        color: Colors.black,
-                        fontSize: 12,
-                        fontFamily: "Poppins-Regular"),
-                  ),
-            ),
-          ),
-          const Divider(
-            color: ApplicationColors.greyC4C4,
-            thickness: 0.25,
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                _buildSecondRowItems(
-                    label: "Driver",
-                    value: controller.driver == null
-                        ? '-'
-                        : controller.driver.toString()),
-                const SizedBox(
-                  width: 53,
-                ),
-                _buildSecondRowItems(
-                    label: "Latitude",
-                    value: controller.latitude == null
-                        ? '-'
-                        : "${controller.latitude.toString()}°"),
-                const SizedBox(
-                  width: 53,
-                ),
-                _buildSecondRowItems(
-                    label: "Longitude",
-                    value: controller.longitude == null
-                        ? '-'
-                        : "${controller.longitude.toString()}°"),
-                const SizedBox(
-                  width: 53,
-                ),
-                _buildSecondRowItems(
-                    label: "Altitude",
-                    value: controller.altitude == null
-                        ? '-'
-                        : "${controller.altitude.toString()}.0m"),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _buildThirdRowItems(
-                    label: "Fuel consumption",
-                    value: controller.fuelConsumption == null ? '-' : controller
-                        .fuelConsumption.toString(),
-                  ),
-                ),
-                const SizedBox(
-                  width: 14,
-                ),
-                Expanded(
-                  child: _buildThirdRowItems(
-                    label: "Duration",
-                    value: controller.duration == null ? '-' : controller
-                        .duration.toString(),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(
-            height: 4,
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                    child: Obx(
-                          () =>
-                          _buildStartSectionItems(
-                              startLabel: "Start",
-                              startTime: controller.startTime == null
-                                  ? '-'
-                                  : controller.startTime.toString(),
-                              startLocation: controller.startAddress.value),
-                    )),
-                const SizedBox(
-                  width: 14,
-                ),
-                Expanded(
-                  child: Obx(
-                        () =>
-                        _buildEndSectionItems(
-                            endLabel: "Stop",
-                            endTime: controller.stopTime == null
-                                ? '-'
-                                : controller.stopTime.toString(),
-                            endLocation: controller.endAddress.value),
-                  ),
-                ),
-              ],
-            ),
-          )
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStartBottomSheet(BuildContext context) {
-    return Container(
-      // padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.0),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 10,
-            spreadRadius: 2,
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(
-                left: 16, right: 16, top: 12.0, bottom: 4.0),
-            child: Obx(
-                  () =>
-                  Text(
-                    controller.startAddress.value,
-                    style: const TextStyle(
-                        color: Colors.black,
-                        fontSize: 12,
-                        fontFamily: "Poppins-Regular"),
-                  ),
-            ),
-          ),
-          const Divider(
-            color: ApplicationColors.greyC4C4,
-            thickness: 0.25,
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _buildThirdRowItems(
-                    label: "Fuel consumption",
-                    value: controller.fuelConsumption == null ? '-' : controller
-                        .fuelConsumption.toString(),
-                  ),
-                ),
-                const SizedBox(
-                  width: 14,
-                ),
-                Expanded(
-                  child: _buildThirdRowItems(
-                    label: "Stop duration",
-                    value: controller.stopDuration == null ? '-' : controller
-                        .stopDuration.toString(),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(
-            height: 4,
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                _buildSecondRowItems(
-                    label: "Driver",
-                    value: controller.driver == null
-                        ? '-'
-                        : controller.driver.toString()),
-                const SizedBox(
-                  width: 53,
-                ),
-                _buildSecondRowItems(
-                    label: "Latitude",
-                    value: controller.latitude == null
-                        ? '-'
-                        : "${controller.latitude.toString()}°"),
-                const SizedBox(
-                  width: 53,
-                ),
-                _buildSecondRowItems(
-                    label: "Longitude",
-                    value: controller.longitude == null
-                        ? '-'
-                        : "${controller.longitude.toString()}°"),
-                const SizedBox(
-                  width: 53,
-                ),
-                _buildSecondRowItems(
-                    label: "Altitude",
-                    value: controller.altitude == null
-                        ? '-'
-                        : "${controller.altitude.toString()}.0m"),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildEndBottomSheet(BuildContext context) {
     return Container(
-      // padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.0),
       decoration: const BoxDecoration(
         color: Colors.white,
         boxShadow: [
@@ -447,76 +423,40 @@ class HistoryRouteRecordScreen extends StatelessWidget {
             padding: const EdgeInsets.only(
                 left: 16, right: 16, top: 12.0, bottom: 4.0),
             child: Obx(
-                  () =>
-                  Text(
-                    controller.startAddress.value,
-                    style: const TextStyle(
-                        color: Colors.black,
-                        fontSize: 12,
-                        fontFamily: "Poppins-Regular"),
-                  ),
+              () => Text(
+                controller.endAddress.value,
+                style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 12,
+                    fontFamily: "Poppins-Regular"),
+              ),
             ),
           ),
           const Divider(
             color: ApplicationColors.greyC4C4,
             thickness: 0.25,
           ),
-          // Padding(
-          //   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.0),
-          //   child: Row(
-          //     mainAxisAlignment: MainAxisAlignment.start,
-          //     children: [
-          //       _buildSecondRowItems(
-          //           label: "Driver",
-          //           value: controller.driver == null
-          //               ? '-'
-          //               : controller.driver.toString()),
-          //       const SizedBox(
-          //         width: 53,
-          //       ),
-          //       _buildSecondRowItems(
-          //           label: "Latitude",
-          //           value: controller.latitude == null
-          //               ? '-'
-          //               : "${controller.latitude.toString()}°"),
-          //       const SizedBox(
-          //         width: 53,
-          //       ),
-          //       _buildSecondRowItems(
-          //           label: "Longitude",
-          //           value: controller.longitude == null
-          //               ? '-'
-          //               : "${controller.longitude.toString()}°"),
-          //       const SizedBox(
-          //         width: 53,
-          //       ),
-          //       _buildSecondRowItems(
-          //           label: "Altitude",
-          //           value: controller.altitude == null
-          //               ? '-'
-          //               : "${controller.altitude.toString()}.0m"),
-          //     ],
-          //   ),
-          // ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.0),
             child: Row(
               children: [
                 Expanded(
-                  child: _buildThirdRowItems(
+                  child: _buildSecondRowItems(
                     label: "Fuel consumption",
-                    value: controller.fuelConsumption == null ? '-' : controller
-                        .fuelConsumption.toString(),
+                    value: controller.fuelConsumption == null
+                        ? '-'
+                        : controller.fuelConsumption.toString(),
                   ),
                 ),
                 const SizedBox(
                   width: 14,
                 ),
                 Expanded(
-                  child: _buildThirdRowItems(
-                    label: "Duration",
-                    value: controller.duration == null ? '-' : controller
-                        .duration.toString(),
+                  child: _buildSecondRowItems(
+                    label: "Stop duration",
+                    value: controller.stopDuration == null
+                        ? '-'
+                        : controller.stopDuration.toString(),
                   ),
                 ),
               ],
@@ -528,32 +468,28 @@ class HistoryRouteRecordScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.0),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                    child: Obx(
-                          () =>
-                          _buildStartSectionItems(
-                              startLabel: "Start",
-                              startTime: controller.startTime == null
-                                  ? '-'
-                                  : controller.startTime.toString(),
-                              startLocation: controller.startAddress.value),
-                    )),
-                const SizedBox(
-                  width: 14,
+                  child: _buildThirdRowItems(
+                      label: "Route Length:",
+                      value: controller.distanceSum == null
+                          ? '-'
+                          : controller.distanceSum.toString()),
                 ),
                 Expanded(
-                  child: Obx(
-                        () =>
-                        _buildEndSectionItems(
-                            endLabel: "Stop",
-                            endTime: controller.stopTime == null
-                                ? '-'
-                                : controller.stopTime.toString(),
-                            endLocation: controller.endAddress.value),
-                  ),
+                  child: _buildThirdRowItems(
+                      label: "Move duration:",
+                      value: controller.moveDuration == null
+                          ? '-'
+                          : controller.moveDuration.toString()),
                 ),
+                Expanded(
+                  child: _buildThirdRowItems(
+                      label: "Top Speed:",
+                      value: controller.topSpeedDeviceData == null
+                          ? '-'
+                          : controller.topSpeedDeviceData.toString()),
+                )
               ],
             ),
           )
@@ -608,9 +544,10 @@ class HistoryRouteRecordScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStartSectionItems({required String startLabel,
-    required String startTime,
-    required String startLocation}) {
+  Widget _buildStartSectionItems(
+      {required String startLabel,
+      required String startTime,
+      required String startLocation}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -623,7 +560,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
               fontFamily: "Poppins-Regular"),
         ),
         const SizedBox(
-          height: 8,
+          height: 6,
         ),
         Text(
           startTime,
@@ -631,21 +568,22 @@ class HistoryRouteRecordScreen extends StatelessWidget {
               color: Colors.black, fontSize: 10, fontFamily: "Poppins-Regular"),
         ),
         const SizedBox(
-          height: 12,
+          height: 10,
         ),
         Text(
           startLocation,
-          overflow: TextOverflow.ellipsis,
+          overflow: TextOverflow.clip,
           style: const TextStyle(
-              color: Colors.black, fontSize: 9, fontFamily: "Poppins-Regular"),
+              color: Colors.black, fontSize: 10, fontFamily: "Poppins-Regular"),
         ),
       ],
     );
   }
 
-  Widget _buildEndSectionItems({required String endLabel,
-    required String endTime,
-    required String endLocation}) {
+  Widget _buildEndSectionItems(
+      {required String endLabel,
+      required String endTime,
+      required String endLocation}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -658,7 +596,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
               fontFamily: "Poppins-Regular"),
         ),
         const SizedBox(
-          height: 8,
+          height: 6,
         ),
         Text(
           endTime,
@@ -666,13 +604,13 @@ class HistoryRouteRecordScreen extends StatelessWidget {
               color: Colors.black, fontSize: 10, fontFamily: "Poppins-Regular"),
         ),
         const SizedBox(
-          height: 12,
+          height: 10,
         ),
         Text(
           endLocation,
-          overflow: TextOverflow.ellipsis,
+          overflow: TextOverflow.clip,
           style: const TextStyle(
-              color: Colors.black, fontSize: 9, fontFamily: "Poppins-Regular"),
+              color: Colors.black, fontSize: 10, fontFamily: "Poppins-Regular"),
         ),
       ],
     );

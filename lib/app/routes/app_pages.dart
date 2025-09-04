@@ -5,8 +5,8 @@ import 'package:shazomgps/app/modules/report_category_module/report_category_mod
 import 'package:shazomgps/app/modules/report_category_module/report_category_module_screen.dart';
 import 'package:shazomgps/app/modules/report_category_module/report_module/report_module_binding.dart';
 import 'package:shazomgps/app/modules/report_category_module/report_module/report_module_screen.dart';
-import 'package:shazomgps/app/modules/track_vehicle_module/components/alerts_page/alerts_page_binding.dart';
-import 'package:shazomgps/app/modules/track_vehicle_module/components/alerts_page/alerts_page_screen.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/components/events_page/events_page_binding.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/components/events_page/events_page_screen.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/history_page/components/record_page/history_route_record_binding.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/history_page/components/record_page/history_route_record_screen.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/history_page/history_page_binding.dart';
@@ -77,7 +77,7 @@ abstract class AppPages {
     ),
     GetPage(
       name: Routes.summaryPageScreen,
-      page: () => const SummaryPageScreen(),
+      page: () => SummaryPageScreen(),
       binding: SummaryPageBinding(),
     ),
     GetPage(
@@ -86,9 +86,9 @@ abstract class AppPages {
       binding: ServicePageBinding(),
     ),
     GetPage(
-      name: Routes.alertsPageScreen,
-      page: () => const AlertsPageScreen(),
-      binding: AlertsPageBinding(),
+      name: Routes.eventsPageScreen,
+      page: () => const EventsPageScreen(),
+      binding: EventsPageBinding(),
     ),
   ];
 }

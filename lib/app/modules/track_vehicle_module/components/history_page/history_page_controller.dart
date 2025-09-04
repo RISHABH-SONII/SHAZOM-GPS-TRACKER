@@ -420,8 +420,7 @@ class HistoryPageController extends GetxController {
     String fromTime,
     String toTime,
     int deviceId, {
-    bool? snapToRoad = true,
-  }) async {
+    bool? snapToRoad = true,}) async {
     final userApiHash = await SharedPrefHelper.getToken();
     if (userApiHash == null || userApiHash.isEmpty) {
       SnackBarHelper.showSnackbar(

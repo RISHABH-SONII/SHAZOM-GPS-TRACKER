@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shazomgps/app/modules/POI_module/POI_module_page/POI_module_page.dart';
+import 'package:shazomgps/app/modules/alerts_module/alerts_module_page.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../Geofences_module/Geofences_module_page/Geofences_module_page.dart';
-import '../../configure_alerts_module/configure_alerts_module_page/configure_alerts_module_page.dart';
 import '../../rulers_module/rulers_module_page/rulers_module_page.dart';
 import '../../send_command_module/send_command_page/send_command_page.dart';
 import '../../show_point_module/show_point_page/show_point_page.dart';
@@ -39,7 +39,7 @@ class ToolsModulePage extends StatelessWidget {
               "Notifications",
               " Alert",
               () {
-                Get.to(ConfigureAlertsModulePage());
+                Get.to(AlertsModulePage());
               },
             ),
             const SizedBox(

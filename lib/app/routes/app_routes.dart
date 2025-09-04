@@ -14,5 +14,5 @@ abstract class Routes {
   static const historyRouteRecordScreen = '/history_route_record_screen';
   static const summaryPageScreen = '/summary_page_screen';
   static const servicePageScreen = '/service_page_screen';
-  static const alertsPageScreen = '/alerts_page_screen';
+  static const eventsPageScreen = '/events_page_screen';
 }

@@ -12,7 +12,7 @@ class HistoryModel {
       items: (json["items"] as List? ?? [])
           .map((e) => OuterItems.fromJson(e))
           .toList(),
-      deviceData: Device.fromJson(json["device"] ?? {}),
+      deviceData: Device.fromJson(json),
     );
   }
 }
@@ -40,13 +40,13 @@ class Device {
 
   factory Device.fromJson(Map<String, dynamic> json) {
     return Device(
-      distanceSum: json["distance_sum"] ?? '',
-      topSpeed: json["top_speed"] ?? '',
-      moveDuration: json["move_duration"] ?? "",
-      stopDuration: json["stop_duration"] ?? "",
-      engineHours: json["engine_hours"] ?? '',
-      engineIdle: json["engine_idle"] ?? '',
-      engineWork: json["engine_work"] ?? '',
+      distanceSum: json["distance_sum"]?.toString() ?? '',
+      topSpeed: json["top_speed"]?.toString() ?? '',
+      moveDuration: json["move_duration"]?.toString() ?? "",
+      stopDuration: json["stop_duration"]?.toString() ?? "",
+      engineHours: json["engine_hours"]?.toString() ?? '',
+      engineIdle: json["engine_idle"]?.toString() ?? '',
+      engineWork: json["engine_work"]?.toString() ?? '',
       fuelConsumption: json["fuel_consumption"] ?? '',
     );
   }

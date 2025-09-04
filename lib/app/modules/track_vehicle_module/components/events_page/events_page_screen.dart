@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class AlertsPageScreen extends StatelessWidget {
-  const AlertsPageScreen({super.key});
+class EventsPageScreen extends StatelessWidget {
+  const EventsPageScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -9,7 +9,7 @@ class AlertsPageScreen extends StatelessWidget {
       body: Column(
         children: [
           Center(
-            child: Text("Alerts Page"),
+            child: Text("Events Page"),
           )
         ],
       ),

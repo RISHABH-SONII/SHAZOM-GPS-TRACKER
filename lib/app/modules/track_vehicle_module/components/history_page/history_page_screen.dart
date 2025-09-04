@@ -260,9 +260,12 @@ class HistoryPageScreen extends StatelessWidget {
                                   boxShadow: [
                                     BoxShadow(
                                       color:
-                                          Colors.grey.withValues(alpha: 0.25),
+                                          Colors.grey.withValues(alpha: 0.15),
+                                      blurRadius: 0.5,
+                                      spreadRadius: 0.5,
                                     )
                                   ],
+                                  border: Border.all(color: Colors.grey.withValues(alpha: 0.10)),
                                   borderRadius: BorderRadius.circular(5),
                                 ),
                                 child: Row(

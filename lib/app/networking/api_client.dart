@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:retrofit/retrofit.dart';
+import 'package:shazomgps/app/data_models/alert_list_model/alert_list_model.dart';
 import 'package:shazomgps/app/data_models/latestDevice/get_device_latest_model.dart';
 import 'package:shazomgps/app/data_models/login/login_response_model.dart';
 import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart';
@@ -19,7 +20,11 @@ abstract class ApiClient {
       connectTimeout: const Duration(milliseconds: 30000),
     ));
 
-    dio.interceptors.add(PrettyDioLogger(requestBody: true, requestHeader: true, responseBody: true, responseHeader: true));
+    dio.interceptors.add(PrettyDioLogger(
+        requestBody: true,
+        requestHeader: true,
+        responseBody: true,
+        responseHeader: true));
     return _ApiClient(dio);
   }
 
@@ -72,6 +77,7 @@ abstract class ApiClient {
     @Query("user_api_hash") String token,
     @Body() Map<String, dynamic> requestBody,
   );
+
   @POST("/add_geofence")
   Future addGeofence(
     @Query("lang") String lang,
@@ -81,6 +87,12 @@ abstract class ApiClient {
 
   @GET("/get_geofences")
   Future<GetGeofenceListModel> getGeoFencesList(
+    @Query("lang") String lang,
+    @Query("user_api_hash") String token,
+  );
+
+  @GET("/get_alerts")
+  Future<AlertResponse> getAlertsList(
     @Query("lang") String lang,
     @Query("user_api_hash") String token,
   );

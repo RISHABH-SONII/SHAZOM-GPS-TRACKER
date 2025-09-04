@@ -96,7 +96,7 @@ class TrackController extends GetxController {
     },
     {
       'icon': "assets/images/notification.png",
-      'label': 'Alerts',
+      'label': 'Events',
       'color': Colors.white,
       'isSelected': false
     },
@@ -218,8 +218,8 @@ class TrackController extends GetxController {
         'name': vehicleResponseModel?.name,
       });
     }
-    if (label == "Alerts") {
-      Get.toNamed(Routes.alertsPageScreen, arguments: {
+    if (label == "Events") {
+      Get.toNamed(Routes.eventsPageScreen, arguments: {
         'id': vehicleResponseModel?.id,
         'name': vehicleResponseModel?.name,
       });

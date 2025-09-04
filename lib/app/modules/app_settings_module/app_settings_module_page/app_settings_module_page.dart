@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shazomgps/app/modules/alerts_module/alerts_module_page.dart';
 import 'package:shazomgps/app/modules/app_settings_module/app_settings_module_page/support_dialog.dart';
 import 'package:shazomgps/app/modules/driver_setup_module/driver_setup_module_page/driver_setup_module_page.dart';
 import 'package:shazomgps/app/modules/general_settings_module/general_settings_module_page/general_settings_module_page.dart';
@@ -7,7 +8,6 @@ import 'package:shazomgps/app/modules/groups_setup_module/groups_setup_module_pa
 
 import '../../../theme/app_colors.dart';
 import '../../Geofences_module/Geofences_module_page/Geofences_module_page.dart';
-import '../../configure_alerts_module/configure_alerts_module_page/configure_alerts_module_page.dart';
 import '../../expense_module/expense_module_page/expense_module_page.dart';
 import '../../maintenance_summary_module/maintenance_summary_page/maintenance_summary_page.dart';
 import '../../membership_account_module/membership_account_module_page/membership_account_module_page.dart';
@@ -70,9 +70,9 @@ class AppSettingsModulePage extends StatelessWidget {
                     ),
                     _settingsItem(
                       'assets/images/colorful_icon/configure_alert.png',
-                      "Configure Alerts",
+                      "Alerts",
                       onTap: () {
-                        Get.to(ConfigureAlertsModulePage());
+                        Get.to(AlertsModulePage());
                       },
                     ),
                     _settingsItem(
