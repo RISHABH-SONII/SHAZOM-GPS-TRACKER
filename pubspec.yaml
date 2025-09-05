@@ -60,6 +60,7 @@ dependencies:
   retrofit: ^4.6.0
   fluentui_system_icons: ^1.1.273
   geocoding: ^4.0.0
+  custom_info_window: ^1.0.1
 
 
 dev_dependencies:

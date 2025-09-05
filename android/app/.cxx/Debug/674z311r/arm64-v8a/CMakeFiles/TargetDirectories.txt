@@ -1,0 +1,2 @@
+D:/InurumFlutter/multitrack/shazomGPS/android/app/.cxx/Debug/674z311r/arm64-v8a/CMakeFiles/edit_cache.dir
+D:/InurumFlutter/multitrack/shazomGPS/android/app/.cxx/Debug/674z311r/arm64-v8a/CMakeFiles/rebuild_cache.dir

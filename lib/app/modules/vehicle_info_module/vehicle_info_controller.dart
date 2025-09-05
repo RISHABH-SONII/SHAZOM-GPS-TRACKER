@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
@@ -14,8 +15,8 @@ class VehicleInfoController extends GetxController {
   final selectedGroupIndex = 0.obs;
   final isLoading = false.obs;
   final errorMessage = RxString('');
-  final RefreshController refreshController =
-      RefreshController(initialRefresh: false);
+  List<Items> allVehicles = [];
+  final RefreshController refreshController = RefreshController(initialRefresh: false);
 
   final ApiClient _apiClient = ApiClient();
 
@@ -45,8 +46,7 @@ class VehicleInfoController extends GetxController {
       DioInterceptor.handleApiError(e);
       errorMessage.value = DioInterceptor.getCustomErrorMessage(e);
     } on TimeoutException {
-      SnackBarHelper.showSnackbar(
-          title: 'Timeout', message: 'Request took too long');
+      SnackBarHelper.showSnackbar(title: 'Timeout', message: 'Request took too long');
     } catch (e) {
       _handleError(e);
     } finally {
@@ -76,7 +76,7 @@ class VehicleInfoController extends GetxController {
       throw 'No vehicles found';
     }
 
-    final allVehicles = response.items ?? [];
+    allVehicles = response.items ?? [];
 
     // Initialize groups
     final groups = {
@@ -164,56 +164,6 @@ class VehicleInfoController extends GetxController {
     await loadVehicleData();
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // import 'package:get/get.dart';
 // import 'package:pull_to_refresh/pull_to_refresh.dart';
