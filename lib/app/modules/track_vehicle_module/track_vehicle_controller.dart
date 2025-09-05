@@ -121,6 +121,8 @@ class TrackController extends GetxController {
     loadData(args);
   }
 
+
+
   Future<void> loadData(Map<String, dynamic>? args) async {
     vehicleResponseModel = args?["vehicle"] as vehicleResponse.Items?;
     groupName = args?["groupName"];

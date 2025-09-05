@@ -2,11 +2,11 @@ import 'package:dio/dio.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:retrofit/retrofit.dart';
 import 'package:shazomgps/app/data_models/alert_list_model/alert_list_model.dart';
-import 'package:shazomgps/app/data_models/latestDevice/get_device_latest_model.dart';
 import 'package:shazomgps/app/data_models/login/login_response_model.dart';
 import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart';
 
 import '../data_models/get_geofence_list_model/get_geofence_list_model.dart';
+import '../data_models/latestDevice/get_device_latest_model.dart';
 import '../data_models/send_command_data_model/send_command_data_model.dart';
 
 part 'api_client.g.dart';
