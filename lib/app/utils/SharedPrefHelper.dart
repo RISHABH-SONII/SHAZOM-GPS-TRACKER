@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shazomgps/app/data_models/latestDevice/get_device_latest_model.dart' as latestUpdate;
+import 'package:shazomgps/app/modules/vehicle_info_module/components/GroupedVehicleModel/grouped_vehicle_model.dart';
 
 class SharedPrefHelper {
   static SharedPreferences? _prefs;
@@ -50,6 +51,21 @@ class SharedPrefHelper {
   // Clear all saved data (for logout)
   static Future<void> clearData() async {
     await _prefs?.clear();
+  }
+
+  static Future<void> saveGroupedVehicles(List<GroupedVehicles> groups) async {
+    final prefs = await SharedPreferences.getInstance();
+    final encoded = GroupedVehicles.encodeList(groups);
+    await prefs.setString("groupedVehicles", encoded);
+  }
+
+  static Future<List<GroupedVehicles>> getGroupedVehicles() async {
+    final prefs = await SharedPreferences.getInstance();
+    final cached = prefs.getString("groupedVehicles");
+    if (cached != null && cached.isNotEmpty) {
+      return GroupedVehicles.decodeList(cached);
+    }
+    return [];
   }
 
   static const _kDeviceCachePrefix = 'latest_item_device_'; // + <deviceId>

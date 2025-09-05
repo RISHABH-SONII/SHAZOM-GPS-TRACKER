@@ -8,6 +8,7 @@ import 'package:shazomgps/app/modules/vehicle_info_module/components/GroupedVehi
 import 'package:shazomgps/app/networking/api_client.dart';
 import 'package:shazomgps/app/networking/dio_interceptor.dart';
 import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
+import 'package:shazomgps/app/utils/app_extensions.dart';
 import 'package:shazomgps/app/utils/snackBar.dart';
 
 class VehicleInfoController extends GetxController {
@@ -21,14 +22,16 @@ class VehicleInfoController extends GetxController {
   final ApiClient _apiClient = ApiClient();
 
   @override
-  void onInit() {
+  void onInit() async {
     super.onInit();
+    groupedVehicles.value = await SharedPrefHelper.getGroupedVehicles();
     loadVehicleData();
   }
 
   void selectGroup(int index) {
     selectedGroupIndex.value = index;
   }
+
 
   Future<void> loadVehicleData() async {
     try {
@@ -147,6 +150,7 @@ class VehicleInfoController extends GetxController {
     ];
 
     groupedVehicles.value = result;
+    SharedPrefHelper.saveGroupedVehicles(result);
   }
 
   void _handleError(dynamic error) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shazomgps/app/routes/app_pages.dart';
 
 import '../../theme/app_colors.dart';
 import '../add_alerts_module/add_alerts_module_page/add_alerts_module_page.dart';
@@ -45,7 +46,7 @@ class AlertsModulePage extends StatelessWidget {
           borderRadius: BorderRadius.circular(50),
           child: FloatingActionButton(
             onPressed: () {
-              Get.to(AddAlertsModulePage());
+              Get.toNamed(Routes.addAlertScreen);
             },
             backgroundColor: ApplicationColors.lightRed,
             elevation: 0, // we handle shadow via BoxDecoration

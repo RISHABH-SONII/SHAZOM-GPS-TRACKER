@@ -46,17 +46,6 @@ class GeofencesModulePage extends StatelessWidget {
         } else {
           return Stack(
             children: [
-              // Mock map background
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  image: const DecorationImage(
-                    image: NetworkImage('https://via.placeholder.com/400x600/E0E0E0/9E9E9E?text=Map+View'),
-                    fit: BoxFit.cover,
-                    opacity: 0.3,
-                  ),
-                ),
-              ),
               // Geofence list overlay
               ListView.builder(
                 padding: const EdgeInsets.all(16),

@@ -70,43 +70,34 @@ class VehicleInfoPage extends StatelessWidget {
                 const SizedBox(
                   height: 20,
                 ),
-                Obx(() {
-                  if (controller.isLoading.value) {
-                    return const Center(
-                        child: CircularProgressIndicator());
-                  }
-                  if (controller.errorMessage.value.isNotEmpty) {
-                    return Center(
-                        child: Text(controller.errorMessage.value));
-                  }
-
-                  return RefreshIndicator(
-                    onRefresh: controller.refreshData,
-                    child: SizedBox(
-                      height: 128,
-                      child: ListView.builder(
-                        padding: const EdgeInsets.only(left: 10,right: 10),
-                        scrollDirection: Axis.horizontal,
-                        shrinkWrap: true,
-                        itemCount: controller.groupedVehicles.length,
-                        itemBuilder: (context, index) {
-                          final group = controller
-                              .groupedVehicles[index];
-                          return CommonWidget().vehicleCategory(
-                            color: _getColorForGroup(group.groupName),
-                            name: group.groupName,
-                            onTap: () async {
-                              print("Selected group: ${group.groupName}");
-                              controller.selectedGroupIndex.value = index;
-                            },
-                            data: group.count.toString(),
-                            context: context,
-                          );
-                        },
+                  Obx(
+                    () =>  RefreshIndicator(
+                      onRefresh: controller.refreshData,
+                      child: SizedBox(
+                        height: 128,
+                        child: ListView.builder(
+                          padding: const EdgeInsets.only(left: 10,right: 10),
+                          scrollDirection: Axis.horizontal,
+                          shrinkWrap: true,
+                          itemCount: controller.groupedVehicles.length,
+                          itemBuilder: (context, index) {
+                            final group = controller
+                                .groupedVehicles[index];
+                            return CommonWidget().vehicleCategory(
+                              color: _getColorForGroup(group.groupName),
+                              name: group.groupName,
+                              onTap: () async {
+                                print("Selected group: ${group.groupName}");
+                                controller.selectedGroupIndex.value = index;
+                              },
+                              data: group.count.toString(),
+                              context: context,
+                            );
+                          },
+                        ),
                       ),
                     ),
-                  );
-                }),
+                  ),
                 const SizedBox(height: 10),
                 Divider(
                   color: Theme
@@ -114,11 +105,18 @@ class VehicleInfoPage extends StatelessWidget {
                       .cardColor,
                   thickness: 2,
                 ),
-                // const LinearProgressIndicator(
-                //   backgroundColor: ApplicationColors.white,
-                //   color: ApplicationColors.greyC4C4,
-                //   minHeight: 1,
-                // ),
+                // LinearProgressIndicator after Divider
+                Obx(() {
+                  return controller.isLoading.value
+                      ? LinearProgressIndicator(
+                    backgroundColor: Theme
+                        .of(context)
+                        .cardColor,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.grey.withValues(alpha: 0.25)),
+                    minHeight: 2,
+                  )
+                      : const SizedBox.shrink();
+                }),
                 const SizedBox(height: 10),
 
                 // Vertical vehicle list
@@ -163,7 +161,8 @@ class VehicleInfoPage extends StatelessWidget {
                   }),
                 ),
               ],
-            )),
+            ),
+        ),
       ),
     );
   }
@@ -186,6 +185,4 @@ class VehicleInfoPage extends StatelessWidget {
         return ApplicationColors.darkPurple; // fallback
     }
   }
-
-
 }

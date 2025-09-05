@@ -96,6 +96,13 @@ abstract class ApiClient {
     @Query("lang") String lang,
     @Query("user_api_hash") String token,
   );
+
+  @POST("/add_alert")
+  Future<HttpResponse<dynamic>> addAlert(
+    @Query("lang") String lang,
+    @Query("user_api_hash") String token,
+    @Body() Map<String, dynamic> requestBody,
+  );
 }
 
 // @GET("holiday")
