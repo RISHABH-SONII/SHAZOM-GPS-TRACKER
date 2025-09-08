@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
-import 'package:shazomgps/app/modules/add_alerts_module/add_alerts_module_binding/add_alerts_module_binding.dart';
-import 'package:shazomgps/app/modules/add_alerts_module/add_alerts_module_page/add_alerts_module_page.dart';
+import 'package:shazomgps/app/modules/add_alerts_module/add_alerts_module_binding.dart';
+import 'package:shazomgps/app/modules/add_alerts_module/add_alerts_module_page.dart';
 import 'package:shazomgps/app/modules/dash_board_screen_module/dash_board_binding.dart';
 import 'package:shazomgps/app/modules/dash_board_screen_module/dash_board_page.dart';
 import 'package:shazomgps/app/modules/report_category_module/report_category_module_binding.dart';
@@ -92,6 +92,12 @@ abstract class AppPages {
       page: () => const EventsPageScreen(),
       binding: EventsPageBinding(),
     ),
+    // GetPage(
+    //   name: Routes.addAlertScreen,
+    //   page: () => AddAlertsModulePage(),
+    //   binding: AddAlertsModuleBinding(),
+    // ),
+
     GetPage(
       name: Routes.addAlertScreen,
       page: () => AddAlertsModulePage(),

@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:shazomgps/app/routes/app_pages.dart';
 
 import '../../theme/app_colors.dart';
-import '../add_alerts_module/add_alerts_module_page/add_alerts_module_page.dart';
 import 'alerts_controller.dart';
 
 class AlertsModulePage extends StatelessWidget {
