@@ -20,11 +20,7 @@ class SnackBarHelper {
       backgroundColor: backgroundColor,
       colorText: textColor,
       borderRadius: 10,
-      boxShadows: [const BoxShadow(
-          color: Colors.grey,
-          offset: Offset(30, 50),
-          blurRadius: 8
-      )],
+
       margin: const EdgeInsets.all(10),
       duration: customDuration ?? duration,
       icon: icon != null ? Icon(icon, color: Colors.white) : null,
