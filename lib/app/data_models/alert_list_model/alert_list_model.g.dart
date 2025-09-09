@@ -36,14 +36,30 @@ Alert _$AlertFromJson(Map<String, dynamic> json) => Alert(
       name: json['name'] as String,
       type: json['type'] as String,
       forAllUserDevices: (json['for_all_user_devices'] as num).toInt(),
-      schedules: json['schedules'],
-      notifications: json['notifications'],
+      schedules: json['schedules'] == null
+          ? null
+          : AlertSchedule.fromJson(json['schedules'] as Map<String, dynamic>),
+      notifications: json['notifications'] == null
+          ? null
+          : AlertNotifications.fromJson(
+              json['notifications'] as Map<String, dynamic>),
       createdAt: json['created_at'] as String,
       updatedAt: json['updated_at'] as String,
       zone: (json['zone'] as num).toInt(),
       schedule: (json['schedule'] as num).toInt(),
-      command: json['command'],
-      ignitionDuration: (json['ignition_duration'] as num).toInt(),
+      command: json['command'] == null
+          ? null
+          : AlertCommand.fromJson(json['command'] as Map<String, dynamic>),
+      ignitionDuration: (json['ignition_duration'] as num?)?.toInt(),
+      stopDuration: (json['stop_duration'] as num?)?.toInt(),
+      days: (json['days'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(
+            k,
+            (e as List<dynamic>)
+                .map((e) =>
+                    (e as List<dynamic>).map((e) => e as String).toList())
+                .toList()),
+      ),
       devices: (json['devices'] as List<dynamic>)
           .map((e) => (e as num).toInt())
           .toList(),
@@ -61,12 +77,14 @@ Map<String, dynamic> _$AlertToJson(Alert instance) => <String, dynamic>{
       'for_all_user_devices': instance.forAllUserDevices,
       'schedules': instance.schedules,
       'notifications': instance.notifications,
+      'days': instance.days,
       'created_at': instance.createdAt,
       'updated_at': instance.updatedAt,
       'zone': instance.zone,
       'schedule': instance.schedule,
       'command': instance.command,
       'ignition_duration': instance.ignitionDuration,
+      'stop_duration': instance.stopDuration,
       'devices': instance.devices,
       'drivers': instance.drivers,
       'geofences': instance.geofences,
@@ -92,18 +110,29 @@ Map<String, dynamic> _$AlertScheduleToJson(AlertSchedule instance) =>
 
 AlertNotifications _$AlertNotificationsFromJson(Map<String, dynamic> json) =>
     AlertNotifications(
-      color:
-          NotificationSetting.fromJson(json['color'] as Map<String, dynamic>),
-      silent:
-          NotificationSetting.fromJson(json['silent'] as Map<String, dynamic>),
-      sound:
-          NotificationSetting.fromJson(json['sound'] as Map<String, dynamic>),
-      popup:
-          NotificationSetting.fromJson(json['popup'] as Map<String, dynamic>),
-      push: PushNotification.fromJson(json['push'] as Map<String, dynamic>),
-      email: EmailNotification.fromJson(json['email'] as Map<String, dynamic>),
-      webhook:
-          WebhookNotification.fromJson(json['webhook'] as Map<String, dynamic>),
+      color: json['color'] == null
+          ? null
+          : NotificationSetting.fromJson(json['color'] as Map<String, dynamic>),
+      silent: json['silent'] == null
+          ? null
+          : NotificationSetting.fromJson(
+              json['silent'] as Map<String, dynamic>),
+      sound: json['sound'] == null
+          ? null
+          : NotificationSetting.fromJson(json['sound'] as Map<String, dynamic>),
+      popup: json['popup'] == null
+          ? null
+          : NotificationSetting.fromJson(json['popup'] as Map<String, dynamic>),
+      push: json['push'] == null
+          ? null
+          : PushNotification.fromJson(json['push'] as Map<String, dynamic>),
+      email: json['email'] == null
+          ? null
+          : EmailNotification.fromJson(json['email'] as Map<String, dynamic>),
+      webhook: json['webhook'] == null
+          ? null
+          : WebhookNotification.fromJson(
+              json['webhook'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$AlertNotificationsToJson(AlertNotifications instance) =>
@@ -167,7 +196,7 @@ Map<String, dynamic> _$WebhookNotificationToJson(
 
 AlertCommand _$AlertCommandFromJson(Map<String, dynamic> json) => AlertCommand(
       active: (json['active'] as num).toInt(),
-      type: json['type'] as String,
+      type: json['type'] as String?,
     );
 
 Map<String, dynamic> _$AlertCommandToJson(AlertCommand instance) =>

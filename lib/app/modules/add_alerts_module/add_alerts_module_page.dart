@@ -43,8 +43,58 @@ class AddAlertsModulePage extends StatelessWidget {
                         ? null
                         : controller.nameError.value,
                   ),
-
-
+                  const SizedBox(height: 16),
+                  _titleWithBadge('Type', required: true),
+                  const SizedBox(height: 10),
+                  Obx(() => DropdownButtonFormField<String>(
+                        value: controller.selectedType.value,
+                        items: controller.alertTypes
+                            .map((t) => DropdownMenuItem<String>(
+                                  value: t,
+                                  child: Text(
+                                      t.replaceAll('_', ' ').toUpperCase()),
+                                ))
+                            .toList(),
+                        onChanged: (v) {
+                          controller.selectedType.value = v;
+                          controller.typeController.text = v ?? '';
+                        },
+                        decoration: InputDecoration(
+                          hintText: 'Select alert type',
+                          border: const OutlineInputBorder(),
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(color: Colors.grey.shade400),
+                          ),
+                          focusedBorder: const OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: ApplicationColors.lightRed, width: 2),
+                          ),
+                          errorText: controller.typeError.value.isEmpty
+                              ? null
+                              : controller.typeError.value,
+                        ),
+                        iconEnabledColor: ApplicationColors.lightRed,
+                      )),
+                  const SizedBox(height: 10),
+                  Obx(() => controller.selectedType.value != null
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _titleWithBadge('Duration', required: true),
+                            const SizedBox(height: 10),
+                            _styledTextField(
+                              controller: controller.durationController,
+                              hintText: 'Enter duration value',
+                              keyboardType: TextInputType.number,
+                              maxLength: 7,
+                              errorText: controller.durationError.value.isEmpty
+                                  ? null
+                                  : controller.durationError.value,
+                            ),
+                            const SizedBox(height: 10),
+                          ],
+                        )
+                      : const SizedBox.shrink()),
                   const SizedBox(height: 16),
                   _titleWithBadge('Devices', required: true),
                   const SizedBox(height: 6),
@@ -183,7 +233,7 @@ class AddAlertsModulePage extends StatelessWidget {
                     title: const Text('Sound Notifications'),
                     value: controller.soundNotification.value,
                     activeColor: ApplicationColors.lightRed,
-                    onChanged: (v) => controller.soundNotification.value = v ,
+                    onChanged: (v) => controller.soundNotification.value = v,
                   ),
                   SwitchListTile(
                     title: const Text('Push Notifications'),
@@ -205,12 +255,15 @@ class AddAlertsModulePage extends StatelessWidget {
                           ? null
                           : controller.emailError.value,
                     ),
+                  if (controller.emailEnabled.value)
+                    Text('You can enter multiple emails separated by semicolons (;). ex: user@example.com;user1@example.com',
+                        style:
+                            TextStyle(fontSize: 12, color: Colors.grey.shade600)),
                   const SizedBox(height: 16),
                   SizedBox(
                     height: 60,
                     width: double.infinity,
                     child: ElevatedButton(
-
                       onPressed: controller.isLoading.value
                           ? null
                           : controller.addAlert,
@@ -221,7 +274,9 @@ class AddAlertsModulePage extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      child: const Text('Submit',style: TextStyle(fontSize: 20,fontWeight: FontWeight.w600)),
+                      child: const Text('Submit',
+                          style: TextStyle(
+                              fontSize: 20, fontWeight: FontWeight.w600)),
                     ),
                   ),
                 ],
@@ -275,10 +330,14 @@ class AddAlertsModulePage extends StatelessWidget {
     String? errorText,
     Widget? prefixIcon,
     ValueChanged<String>? onChanged,
+    TextInputType? keyboardType,
+    int? maxLength,
   }) {
     return TextField(
       controller: controller,
       onChanged: onChanged,
+      keyboardType: keyboardType,
+      maxLength: maxLength,
       decoration: InputDecoration(
         hintText: hintText,
         prefixIcon: prefixIcon,
@@ -290,29 +349,8 @@ class AddAlertsModulePage extends StatelessWidget {
           borderSide: BorderSide(color: ApplicationColors.lightRed, width: 2),
         ),
         border: const OutlineInputBorder(),
+        counterText: maxLength != null ? '' : null, // Hide counter
       ),
     );
   }
-
-  Widget _optionalNumber(String label, RxInt rx) => Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(child: Text(label)),
-          Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.remove_circle_outline,
-                    color: ApplicationColors.lightRed),
-                onPressed: () => rx.value = (rx.value - 1).clamp(0, 999999),
-              ),
-              Obx(() => Text('${rx.value}')),
-              IconButton(
-                icon: const Icon(Icons.add_circle_outline,
-                    color: ApplicationColors.lightRed),
-                onPressed: () => rx.value = (rx.value + 1).clamp(0, 999999),
-              ),
-            ],
-          ),
-        ],
-      );
 }

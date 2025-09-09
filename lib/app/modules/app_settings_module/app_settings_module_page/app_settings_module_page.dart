@@ -5,6 +5,7 @@ import 'package:shazomgps/app/modules/app_settings_module/app_settings_module_pa
 import 'package:shazomgps/app/modules/driver_setup_module/driver_setup_module_page/driver_setup_module_page.dart';
 import 'package:shazomgps/app/modules/general_settings_module/general_settings_module_page/general_settings_module_page.dart';
 import 'package:shazomgps/app/modules/groups_setup_module/groups_setup_module_page/groups_setup_module_page.dart';
+import 'package:shazomgps/app/routes/app_pages.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../Geofences_module/Geofences_module_page/Geofences_module_page.dart';
@@ -72,7 +73,7 @@ class AppSettingsModulePage extends StatelessWidget {
                       'assets/images/colorful_icon/configure_alert.png',
                       "Alerts",
                       onTap: () {
-                        Get.to(AlertsModulePage());
+                      Get.toNamed(Routes.alertListScreen);
                       },
                     ),
                     _settingsItem(

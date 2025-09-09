@@ -83,7 +83,7 @@ class AlertsModulePage extends StatelessWidget {
       return const SizedBox(); // Empty while loading
     }
 
-    final alerts = controller.alertResponse.value!.items.alerts;
+    final alerts = controller.alertResponse.value!.items?.alerts ?? [];
 
     if (alerts.isEmpty) {
       return const Center(child: Text("No Alerts"));
@@ -95,42 +95,58 @@ class AlertsModulePage extends StatelessWidget {
       itemCount: alerts.length,
       itemBuilder: (context, index) {
         final item = alerts[index];
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 12.0),
-              decoration: BoxDecoration(
-                boxShadow: [
-                  BoxShadow(
-                    color:
-                    Colors.grey.withValues(alpha: 0.15),
-                    blurRadius: 0.5,
-                    spreadRadius: 0.5,
-                  )
-                ],
-                border: Border.all(color: Colors.grey.withValues(alpha: 0.10)),
-                borderRadius: BorderRadius.circular(5),
+        return Padding(
+          padding: EdgeInsets.only(bottom: index == alerts.length - 1 ? 60 : 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 10.0, vertical: 12.0),
+                decoration: BoxDecoration(
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withValues(alpha: 0.15),
+                      blurRadius: 0.5,
+                      spreadRadius: 0.5,
+                    )
+                  ],
+                  border:
+                      Border.all(color: Colors.grey.withValues(alpha: 0.10)),
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(item.name),
+                    Row(
+                      children: [
+                        InkWell(
+                          onTap: () {
+                            // TODO: Implement edit functionality
+                          },
+                          child: const Icon(Icons.edit,
+                              size: 20, color: ApplicationColors.lightRed),
+                        ),
+                        const SizedBox(width: 14),
+                        InkWell(
+                          onTap: () {
+                            controller.deleteAlert(item.id, item.name);
+                          },
+                          child: const Icon(Icons.delete,
+                              size: 20, color: ApplicationColors.lightRed),
+                        ),
+                      ],
+                    )
+                  ],
+                ),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(item.name ?? "-"),
-                  const Row(
-                    children: [
-                      Icon(Icons.edit,size: 20,color: ApplicationColors.lightRed),
-                      SizedBox(width: 14,),
-                      Icon(Icons.delete,size: 20,color: ApplicationColors.lightRed),
-                    ],
-                  )
-                ],
+              const SizedBox(
+                height: 16.0,
               ),
-            ),
-            const SizedBox(
-              height: 16.0,
-            ),
-          ],
+            ],
+          ),
         );
       },
     );

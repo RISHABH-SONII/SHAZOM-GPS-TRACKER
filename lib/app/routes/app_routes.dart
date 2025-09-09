@@ -16,4 +16,5 @@ abstract class Routes {
   static const servicePageScreen = '/service_page_screen';
   static const eventsPageScreen = '/events_page_screen';
   static const addAlertScreen = '/add_alert_screen';
+  static const alertListScreen = '/list_alert_screen';
 }

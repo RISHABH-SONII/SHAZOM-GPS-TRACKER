@@ -3,19 +3,17 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
-import '../../data_models/add_alert_model/add_alert_response.dart';
 import '../../data_models/vehicleList/vehicle_response_model.dart';
 import '../../networking/api_client.dart';
 import '../../utils/SharedPrefHelper.dart';
 import '../../utils/snackBar.dart';
 
 class AddAlertsModuleController extends GetxController {
-
-ApiClient apiClient = ApiClient();
+  ApiClient apiClient = ApiClient();
   // Required fields
   final nameController = TextEditingController();
   final typeController = TextEditingController();
+  final durationController = TextEditingController();
 
   // Devices
   final RxList<Items> availableDevices = <Items>[].obs;
@@ -25,9 +23,8 @@ ApiClient apiClient = ApiClient();
 
   // Optional notifications
   final emailEnabled = false.obs;
-  final soundEnabled = false.obs;
-  final pushEnabled = false.obs;
-  final soundNotification = false.obs;
+  final pushEnabled = true.obs;
+  final soundNotification = true.obs;
   final emailController = TextEditingController();
 
   // Optional integers
@@ -48,6 +45,7 @@ ApiClient apiClient = ApiClient();
   final isLoading = false.obs;
   final nameError = ''.obs;
   final typeError = ''.obs;
+  final durationError = ''.obs;
   final devicesError = ''.obs;
   final emailError = ''.obs;
 
@@ -61,6 +59,7 @@ ApiClient apiClient = ApiClient();
     'move_duration',
     'min_parking_duration',
     'distance',
+    'distance_tolerance',
   ];
   final RxnString selectedType = RxnString();
 
@@ -74,6 +73,7 @@ ApiClient apiClient = ApiClient();
   void onClose() {
     nameController.dispose();
     typeController.dispose();
+    durationController.dispose();
     emailController.dispose();
     deviceSearchController.dispose();
     super.onClose();
@@ -134,7 +134,27 @@ ApiClient apiClient = ApiClient();
       nameError.value = '';
     }
 
+    if ((selectedType.value ?? '').trim().isEmpty) {
+      typeError.value = 'Type is required';
+      ok = false;
+    } else {
+      typeError.value = '';
+    }
 
+    if (selectedType.value != null) {
+      if (durationController.text.trim().isEmpty) {
+        durationError.value = 'Duration is required';
+        ok = false;
+      } else {
+        final duration = int.tryParse(durationController.text.trim());
+        if (duration == null || duration <= 0) {
+          durationError.value = 'Duration must be a positive number';
+          ok = false;
+        } else {
+          durationError.value = '';
+        }
+      }
+    }
 
     if (selectedDevices.isEmpty) {
       devicesError.value = 'Select at least one device';
@@ -164,9 +184,7 @@ ApiClient apiClient = ApiClient();
     return ok;
   }
 
-
-  
- Map<String,dynamic> _buildRequest() {
+  Map<String, dynamic> _buildRequest() {
     final deviceIds =
         selectedDevices.map((e) => e.id ?? 0).where((id) => id > 0).toList();
     final Map<String, dynamic> notifications = {};
@@ -179,11 +197,19 @@ ApiClient apiClient = ApiClient();
       };
     }
     final Map<String, dynamic> req = {
-      'active':1,
+      'active': 1,
       'name': nameController.text.trim(),
+      'type': selectedType.value ?? '',
       'devices': deviceIds,
-       'notifications': notifications
+      'notifications': notifications,
     };
+
+    // Add the duration field with the selected type as key
+    if (selectedType.value != null &&
+        durationController.text.trim().isNotEmpty) {
+      final duration = int.tryParse(durationController.text.trim()) ?? 0;
+      req[selectedType.value!] = duration;
+    }
 
     return req;
   }
@@ -193,17 +219,38 @@ ApiClient apiClient = ApiClient();
     isLoading.value = true;
     try {
       final token = await _getValidToken();
-      Map<String,dynamic> req = _buildRequest();
+      Map<String, dynamic> req = _buildRequest();
       final res = await apiClient.addAlert('en', token, req);
 
-      // Try parsing response to our model for convenience
-      final parsed = res.data is Map<String, dynamic>
-          ? AddAlertResponse.fromJson(res.data as Map<String, dynamic>)
-          : null;
+      // Check HTTP status code first
+      final httpStatusCode = res.response.statusCode ?? 0;
+      final responseData = res.data;
 
-      SnackBarHelper.showSuccessSnackbar(
-          parsed?.message ?? 'Alert added successfully');
-      Get.back(result: parsed?.toJson() ?? res.data);
+      if (httpStatusCode >= 200 && httpStatusCode < 300) {
+        // HTTP success, now check API response
+        if (responseData is Map<String, dynamic>) {
+          final apiStatus = responseData['status'];
+          if (apiStatus == 1) {
+            // API Success response
+            SnackBarHelper.showSuccessSnackbar('Alert added successfully!');
+            _clearForm();
+
+          } else {
+            // API returned error status
+            final errorMessage =
+                responseData['message'] ?? 'Failed to add alert';
+            SnackBarHelper.showErrorSnackbar(errorMessage);
+          }
+        } else {
+          // Unexpected response format but HTTP was OK
+          SnackBarHelper.showSuccessSnackbar('Alert added successfully!');
+          _clearForm();
+
+        }
+      } else {
+        // HTTP error
+        SnackBarHelper.showErrorSnackbar('HTTP Error: $httpStatusCode');
+      }
     } on DioException catch (e) {
       _handleDioError(e);
     } on TimeoutException {
@@ -213,6 +260,29 @@ ApiClient apiClient = ApiClient();
     } finally {
       isLoading.value = false;
     }
+  }
+
+  void _clearForm() {
+    // Clear all text controllers
+    nameController.clear();
+    typeController.clear();
+    durationController.clear();
+    emailController.clear();
+    deviceSearchController.clear();
+
+    // Reset reactive variables
+    selectedType.value = null;
+    selectedDevices.clear();
+    pushEnabled.value = true;
+    soundNotification.value = true;
+    emailEnabled.value = false;
+
+    // Clear all error messages
+    nameError.value = '';
+    typeError.value = '';
+    durationError.value = '';
+    devicesError.value = '';
+    emailError.value = '';
   }
 
   void _handleDioError(DioException e) {

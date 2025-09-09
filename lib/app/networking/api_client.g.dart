@@ -313,7 +313,7 @@ class _ApiClient implements ApiClient {
   }
 
   @override
-  Future<AlertResponse> getAlertsList(String lang, String token) async {
+  Future<AlertListResponse> getAlertsList(String lang, String token) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'lang': lang,
@@ -321,7 +321,7 @@ class _ApiClient implements ApiClient {
     };
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<AlertResponse>(
+    final _options = _setStreamType<AlertListResponse>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -332,9 +332,9 @@ class _ApiClient implements ApiClient {
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late AlertResponse _value;
+    late AlertListResponse _value;
     try {
-      _value = AlertResponse.fromJson(_result.data!);
+      _value = AlertListResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -361,6 +361,36 @@ class _ApiClient implements ApiClient {
           .compose(
             _dio.options,
             '/add_alert',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch(_options);
+    final _value = _result.data;
+    final httpResponse = HttpResponse(_value, _result);
+    return httpResponse;
+  }
+
+  @override
+  Future<HttpResponse<dynamic>> deleteAlert(
+    String lang,
+    String token,
+    int alertId,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'lang': lang,
+      r'user_api_hash': token,
+      r'alert_id': alertId,
+    };
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<HttpResponse<dynamic>>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/destroy_alert',
             queryParameters: queryParameters,
             data: _data,
           )

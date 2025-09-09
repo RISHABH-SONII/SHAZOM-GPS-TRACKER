@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:retrofit/retrofit.dart';
-import 'package:shazomgps/app/data_models/alert_list_model/alert_list_model.dart';
 import 'package:shazomgps/app/data_models/login/login_response_model.dart';
 import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart';
 
+import '../data_models/alert_list_model/alert_list_response.dart';
 import '../data_models/get_geofence_list_model/get_geofence_list_model.dart';
 import '../data_models/latestDevice/get_device_latest_model.dart';
 import '../data_models/send_command_data_model/send_command_data_model.dart';
@@ -92,7 +92,7 @@ abstract class ApiClient {
   );
 
   @GET("/get_alerts")
-  Future<AlertResponse> getAlertsList(
+  Future<AlertListResponse> getAlertsList(
     @Query("lang") String lang,
     @Query("user_api_hash") String token,
   );
@@ -102,6 +102,13 @@ abstract class ApiClient {
     @Query("lang") String lang,
     @Query("user_api_hash") String token,
     @Body() Map<String, dynamic> requestBody,
+  );
+
+  @GET("/destroy_alert")
+  Future<HttpResponse<dynamic>> deleteAlert(
+    @Query("lang") String lang,
+    @Query("user_api_hash") String token,
+    @Query("alert_id") int alertId,
   );
 }
 

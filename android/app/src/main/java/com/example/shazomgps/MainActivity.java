@@ -1,4 +1,4 @@
-package com.example.shazomgps;
+package com.shazcomgpsclient.android;
 
 import io.flutter.embedding.android.FlutterActivity;
 
