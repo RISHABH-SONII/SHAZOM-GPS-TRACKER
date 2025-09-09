@@ -44,8 +44,11 @@ class AlertsModulePage extends StatelessWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(50),
           child: FloatingActionButton(
-            onPressed: () {
-              Get.toNamed(Routes.addAlertScreen);
+            onPressed: () async{
+          final result = await Get.toNamed(Routes.addAlertScreen);
+              if (result == true) {
+                controller.loadAlerts();
+              }
             },
             backgroundColor: ApplicationColors.lightRed,
             elevation: 0, // we handle shadow via BoxDecoration
@@ -58,7 +61,7 @@ class AlertsModulePage extends StatelessWidget {
           return Stack(
             children: [
               SingleChildScrollView(
-                padding: EdgeInsets.all(16),
+                padding: const EdgeInsets.all(16),
                 child: _buildContent(),
               ),
               // Loader overlay
@@ -123,8 +126,14 @@ class AlertsModulePage extends StatelessWidget {
                     Row(
                       children: [
                         InkWell(
-                          onTap: () {
-                            // TODO: Implement edit functionality
+                          onTap: () async {
+                            final result = await Get.toNamed(
+                                Routes.editAlertScreen,
+                                arguments: item);
+                            // Reload alerts if edit was successful
+                            if (result == true) {
+                              controller.loadAlerts();
+                            }
                           },
                           child: const Icon(Icons.edit,
                               size: 20, color: ApplicationColors.lightRed),

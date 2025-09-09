@@ -16,7 +16,9 @@ class AddAlertsModulePage extends StatelessWidget {
         backgroundColor: ApplicationColors.lightRed,
         titleSpacing: 6,
         leading: InkWell(
-          onTap: Get.back,
+          onTap: (){
+            Get.back(result: true);
+          },
           child:
               const Icon(Icons.arrow_back_ios, size: 24, color: Colors.white),
         ),
