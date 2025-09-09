@@ -418,10 +418,10 @@ class NotificationPermissionService extends GetxController {
             _fcmTokenSubmitted.value = true;
             debugPrint(
                 'NotificationPermissionService: FCM token submitted successfully');
-
-            // Show success message
-            SnackBarHelper.showSuccessSnackbar(
-                'Notifications enabled successfully!');
+            //
+            // // Show success message
+            // SnackBarHelper.showSuccessSnackbar(
+            //     'Notifications enabled successfully!');
           } else {
             // API error
             final errorMessage =
@@ -464,4 +464,14 @@ class NotificationPermissionService extends GetxController {
 
   /// Check if snackbar is currently showing
   bool get isSnackbarShowing => _isSnackbarShowing.value;
+
+  /// Reset FCM token submission flag (for token refresh)
+  void resetFcmTokenSubmission() {
+    _fcmTokenSubmitted.value = false;
+  }
+
+  /// Submit FCM token (public method for external calls)
+  Future<void> submitFcmToken() async {
+    await _submitFcmToken();
+  }
 }
