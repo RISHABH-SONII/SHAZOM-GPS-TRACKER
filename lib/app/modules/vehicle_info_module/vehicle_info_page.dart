@@ -9,10 +9,54 @@ import 'package:shazomgps/app/theme/app_colors.dart';
 import 'package:shazomgps/app/utils/asset_images.dart';
 import 'package:shazomgps/app/utils/common.dart';
 
-class VehicleInfoPage extends StatelessWidget {
+class VehicleInfoPage extends StatefulWidget {
   VehicleInfoPage({super.key});
 
+  @override
+  State<VehicleInfoPage> createState() => _VehicleInfoPageState();
+}
+
+class _VehicleInfoPageState extends State<VehicleInfoPage>
+    with WidgetsBindingObserver {
   final VehicleInfoController controller = Get.put(VehicleInfoController());
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Screen is visible when first created
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.onScreenVisible();
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    // Screen is being hidden/closed
+    controller.onScreenHidden();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    switch (state) {
+      case AppLifecycleState.resumed:
+        // App resumed and this screen is visible
+        controller.onScreenVisible();
+        break;
+      case AppLifecycleState.paused:
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.detached:
+        // App paused or screen inactive
+        controller.onScreenHidden();
+        break;
+      case AppLifecycleState.hidden:
+        controller.onScreenHidden();
+        break;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

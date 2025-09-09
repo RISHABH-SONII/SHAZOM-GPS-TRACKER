@@ -11,8 +11,6 @@ import 'package:shazomgps/app/networking/dio_interceptor.dart';
 import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
 import 'package:shazomgps/app/utils/snackBar.dart';
 
-
-
 class VehicleInfoController extends GetxController {
   final groupedVehicles = <GroupedVehicles>[].obs;
   final originalGroupedVehicles =
@@ -32,6 +30,8 @@ class VehicleInfoController extends GetxController {
   // Background refresh isolate
   Isolate? _backgroundIsolate;
   ReceivePort? _receivePort;
+  SendPort? _isolateSendPort;
+  bool _isRefreshPaused = false;
 
   final ApiClient _apiClient = ApiClient();
 
@@ -41,6 +41,18 @@ class VehicleInfoController extends GetxController {
     groupedVehicles.value = await SharedPrefHelper.getGroupedVehicles();
     loadVehicleData();
     await _startBackgroundIsolate();
+  }
+
+  /// Call this when screen becomes visible/active
+  void onScreenVisible() {
+    print('VehicleInfoController: Screen became visible');
+    _resumeBackgroundRefresh();
+  }
+
+  /// Call this when screen becomes hidden/inactive
+  void onScreenHidden() {
+    print('VehicleInfoController: Screen became hidden');
+    _pauseBackgroundRefresh();
   }
 
   @override
@@ -302,6 +314,10 @@ class VehicleInfoController extends GetxController {
       _receivePort!.listen((message) {
         if (message is Map<String, dynamic>) {
           _handleIsolateMessage(message);
+        } else if (message is SendPort) {
+          // Capture the isolate's SendPort for sending commands
+          _isolateSendPort = message;
+          print('VehicleInfoController: Received SendPort from isolate');
         }
       });
 
@@ -318,6 +334,26 @@ class VehicleInfoController extends GetxController {
     _backgroundIsolate = null;
     _receivePort?.close();
     _receivePort = null;
+    _isolateSendPort = null;
+    _isRefreshPaused = false;
+  }
+
+  /// Pause background refresh (when leaving screen)
+  void _pauseBackgroundRefresh() {
+    if (!_isRefreshPaused && _isolateSendPort != null) {
+      print('VehicleInfoController: Pausing background refresh');
+      _isRefreshPaused = true;
+      _isolateSendPort!.send({'command': 'pause'});
+    }
+  }
+
+  /// Resume background refresh (when returning to screen)
+  void _resumeBackgroundRefresh() {
+    if (_isRefreshPaused && _isolateSendPort != null) {
+      print('VehicleInfoController: Resuming background refresh');
+      _isRefreshPaused = false;
+      _isolateSendPort!.send({'command': 'resume'});
+    }
   }
 
   /// Handle messages received from isolate
@@ -427,13 +463,42 @@ class IsolateData {
 @pragma('vm:entry-point')
 void _backgroundIsolateEntryPoint(IsolateData isolateData) async {
   final sendPort = isolateData.sendPort;
+  bool isPaused = false;
+  Timer? refreshTimer;
 
   try {
+    // Create ReceivePort for receiving commands from main isolate
+    final commandReceivePort = ReceivePort();
+
+    // Send our SendPort to main isolate for bidirectional communication
+    sendPort.send(commandReceivePort.sendPort);
+
+    // Listen for commands from main isolate
+    commandReceivePort.listen((command) {
+      if (command is Map<String, dynamic>) {
+        final cmd = command['command'] as String?;
+        if (cmd == 'pause') {
+          isPaused = true;
+          sendPort
+              .send({'type': 'log', 'message': 'Background refresh paused'});
+        } else if (cmd == 'resume') {
+          isPaused = false;
+          sendPort
+              .send({'type': 'log', 'message': 'Background refresh resumed'});
+        }
+      }
+    });
+
     // Send log message
     sendPort.send({'type': 'log', 'message': 'Background isolate started'});
 
     // Create timer for periodic refresh
-    Timer.periodic(const Duration(seconds: 10), (timer) async {
+    refreshTimer = Timer.periodic(const Duration(seconds: 10), (timer) async {
+      // Skip refresh if paused
+      if (isPaused) {
+        sendPort.send({'type': 'log', 'message': 'Refresh skipped - paused'});
+        return;
+      }
       try {
         sendPort
             .send({'type': 'log', 'message': 'Starting background refresh...'});
@@ -488,5 +553,8 @@ void _backgroundIsolateEntryPoint(IsolateData isolateData) async {
   } catch (e) {
     sendPort
         .send({'type': 'error', 'error': 'Isolate initialization failed: $e'});
+  } finally {
+    // Cleanup
+    refreshTimer?.cancel();
   }
 }
