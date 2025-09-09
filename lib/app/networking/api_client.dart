@@ -117,6 +117,13 @@ abstract class ApiClient {
     @Query("user_api_hash") String token,
     @Body() Map<String, dynamic> requestBody,
   );
+
+  @POST("/fcm_token")
+  Future<HttpResponse<dynamic>> submitFcmToken(
+    @Query("lang") String lang,
+    @Query("user_api_hash") String token,
+    @Body() Map<String, dynamic> requestBody,
+  );
 }
 
 // @GET("holiday")
