@@ -1,5 +1,5 @@
 import 'dart:async';
-
+import 'dart:isolate';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -10,6 +10,8 @@ import 'package:shazomgps/app/networking/api_client.dart';
 import 'package:shazomgps/app/networking/dio_interceptor.dart';
 import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
 import 'package:shazomgps/app/utils/snackBar.dart';
+
+
 
 class VehicleInfoController extends GetxController {
   final groupedVehicles = <GroupedVehicles>[].obs;
@@ -27,6 +29,10 @@ class VehicleInfoController extends GetxController {
   final RxBool isSearching = false.obs;
   final RxString searchQuery = ''.obs;
 
+  // Background refresh isolate
+  Isolate? _backgroundIsolate;
+  ReceivePort? _receivePort;
+
   final ApiClient _apiClient = ApiClient();
 
   @override
@@ -34,11 +40,13 @@ class VehicleInfoController extends GetxController {
     super.onInit();
     groupedVehicles.value = await SharedPrefHelper.getGroupedVehicles();
     loadVehicleData();
+    await _startBackgroundIsolate();
   }
 
   @override
   void onClose() {
     searchController.dispose();
+    _stopBackgroundIsolate();
     super.onClose();
   }
 
@@ -265,5 +273,220 @@ class VehicleInfoController extends GetxController {
   // Refresh data
   Future<void> refreshData() async {
     await loadVehicleData();
+  }
+
+  /// Start background isolate for data refresh
+  Future<void> _startBackgroundIsolate() async {
+    try {
+      print('VehicleInfoController: Starting background isolate');
+
+      // Create ReceivePort for communication
+      _receivePort = ReceivePort();
+
+      // Get the API token for the isolate
+      final token = await SharedPrefHelper.getToken();
+
+      // Create isolate data
+      final isolateData = IsolateData(
+        sendPort: _receivePort!.sendPort,
+        apiToken: token ?? '',
+      );
+
+      // Spawn the isolate
+      _backgroundIsolate = await Isolate.spawn(
+        _backgroundIsolateEntryPoint,
+        isolateData,
+      );
+
+      // Listen for messages from isolate
+      _receivePort!.listen((message) {
+        if (message is Map<String, dynamic>) {
+          _handleIsolateMessage(message);
+        }
+      });
+
+      print('VehicleInfoController: Background isolate started successfully');
+    } catch (e) {
+      print('VehicleInfoController: Failed to start background isolate - $e');
+    }
+  }
+
+  /// Stop background isolate
+  void _stopBackgroundIsolate() {
+    print('VehicleInfoController: Stopping background isolate');
+    _backgroundIsolate?.kill();
+    _backgroundIsolate = null;
+    _receivePort?.close();
+    _receivePort = null;
+  }
+
+  /// Handle messages received from isolate
+  void _handleIsolateMessage(Map<String, dynamic> message) {
+    try {
+      final type = message['type'] as String;
+
+      switch (type) {
+        case 'data_updated':
+          final data = message['data'] as List<dynamic>;
+          print('VehicleInfoController: Received updated data from isolate');
+          _processIsolateData(data);
+          break;
+        case 'error':
+          final error = message['error'] as String;
+          print('VehicleInfoController: Isolate error - $error');
+          break;
+        case 'log':
+          final log = message['message'] as String;
+          print('VehicleInfoController: Isolate log - $log');
+          break;
+      }
+    } catch (e) {
+      print('VehicleInfoController: Error handling isolate message - $e');
+    }
+  }
+
+  /// Process data received from isolate
+  void _processIsolateData(List<dynamic> responseData) {
+    try {
+      print(
+          'VehicleInfoController: Processing ${responseData.length} response items');
+
+      // Convert dynamic data back to VehicleListResponse objects
+      final responses = <VehicleListResponse>[];
+
+      for (final item in responseData) {
+        if (item is Map<String, dynamic>) {
+          final response = VehicleListResponse.fromJson(item);
+          responses.add(response);
+        }
+      }
+
+      print('VehicleInfoController: Converted ${responses.length} responses');
+      _handleApiResponse(responses);
+
+      // If user is currently searching, reapply the search filter
+      if (isSearching.value && searchQuery.value.isNotEmpty) {
+        searchVehicles(searchQuery.value);
+      }
+
+      print('VehicleInfoController: Successfully processed isolate data');
+    } catch (e) {
+      print('VehicleInfoController: Error processing isolate data - $e');
+      // Fallback: try direct API call if isolate data processing fails
+      _fallbackRefresh();
+    }
+  }
+
+  /// Fallback refresh if isolate data processing fails
+  Future<void> _fallbackRefresh() async {
+    try {
+      print('VehicleInfoController: Performing fallback refresh');
+      await refreshDataEvery10Second();
+    } catch (e) {
+      print('VehicleInfoController: Fallback refresh also failed - $e');
+    }
+  }
+
+  /// Refresh data every 10 seconds (called by background timer)
+  Future<void> refreshDataEvery10Second() async {
+    try {
+      final token = await _getValidToken();
+      final response = await _apiClient.getDevices("en", token);
+      _handleApiResponse(response);
+
+      // If user is currently searching, reapply the search filter
+      if (isSearching.value && searchQuery.value.isNotEmpty) {
+        searchVehicles(searchQuery.value);
+      }
+    } on DioException catch (e) {
+      // Silent error handling for background refresh
+      print(
+          'VehicleInfoController: Background refresh DioException - ${e.message}');
+    } on TimeoutException {
+      // Silent error handling for background refresh
+      print('VehicleInfoController: Background refresh timeout');
+    } catch (e) {
+      // Silent error handling for background refresh
+      print('VehicleInfoController: Background refresh error - $e');
+    }
+  }
+}
+
+/// Data class for isolate communication
+class IsolateData {
+  final SendPort sendPort;
+  final String apiToken;
+
+  IsolateData({
+    required this.sendPort,
+    required this.apiToken,
+  });
+}
+
+/// Background isolate entry point
+@pragma('vm:entry-point')
+void _backgroundIsolateEntryPoint(IsolateData isolateData) async {
+  final sendPort = isolateData.sendPort;
+
+  try {
+    // Send log message
+    sendPort.send({'type': 'log', 'message': 'Background isolate started'});
+
+    // Create timer for periodic refresh
+    Timer.periodic(const Duration(seconds: 10), (timer) async {
+      try {
+        sendPort
+            .send({'type': 'log', 'message': 'Starting background refresh...'});
+
+        // Create API client for isolate
+        final apiClient = ApiClient();
+
+        // Fetch vehicle data
+        final response = await apiClient.getDevices("en", isolateData.apiToken);
+
+        sendPort.send({
+          'type': 'log',
+          'message': 'Fetched ${response.length} response groups'
+        });
+
+        // Convert response to JSON for sending back with proper error handling
+        final responseData = <Map<String, dynamic>>[];
+
+        for (int i = 0; i < response.length; i++) {
+          try {
+            final jsonData = response[i].toJson();
+            responseData.add(jsonData);
+
+            sendPort.send({
+              'type': 'log',
+              'message':
+                  'Converted response $i: ${response[i].title} with ${response[i].items?.length ?? 0} items'
+            });
+          } catch (e) {
+            sendPort.send({
+              'type': 'error',
+              'error': 'Error converting response $i to JSON: $e'
+            });
+          }
+        }
+
+        // Send updated data back to main isolate
+        sendPort.send({
+          'type': 'data_updated',
+          'data': responseData,
+        });
+
+        sendPort.send({
+          'type': 'log',
+          'message': 'Background refresh completed successfully'
+        });
+      } catch (e) {
+        sendPort
+            .send({'type': 'error', 'error': 'Background refresh failed: $e'});
+      }
+    });
+  } catch (e) {
+    sendPort
+        .send({'type': 'error', 'error': 'Isolate initialization failed: $e'});
   }
 }
