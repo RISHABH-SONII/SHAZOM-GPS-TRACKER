@@ -124,6 +124,12 @@ abstract class ApiClient {
     @Query("user_api_hash") String token,
     @Body() Map<String, dynamic> requestBody,
   );
+
+  @GET("/get_reports")
+  Future<HttpResponse<dynamic>> getReports(
+    @Query("lang") String lang,
+    @Query("user_api_hash") String token,
+  );
 }
 
 // @GET("holiday")

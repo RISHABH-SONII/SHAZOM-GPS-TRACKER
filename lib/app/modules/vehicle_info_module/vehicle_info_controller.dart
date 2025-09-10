@@ -57,14 +57,22 @@ class VehicleInfoController extends GetxController {
 
   /// Call this when screen becomes visible/active
   void onScreenVisible() {
-    print('VehicleInfoController: Screen became visible');
+    print(
+        'VehicleInfoController: Screen became visible - starting background timer');
     _isScreenVisible = true;
+    // Restart timer when screen becomes visible again
+    if (_backgroundRefreshTimer == null) {
+      _startBackgroundTimer();
+    }
   }
 
   /// Call this when screen becomes hidden/inactive
   void onScreenHidden() {
-    print('VehicleInfoController: Screen became hidden');
+    print(
+        'VehicleInfoController: Screen became hidden - stopping background timer');
     _isScreenVisible = false;
+    // Stop timer completely when screen is hidden to save resources
+    _stopBackgroundTimer();
   }
 
   /// Manual method to test background refresh (for debugging)
@@ -337,7 +345,7 @@ class VehicleInfoController extends GetxController {
         _refreshCount++;
         print(
             'VehicleInfoController: Triggering background refresh #$_refreshCount');
-        _performBackgroundRefresh();
+        //_performBackgroundRefresh();
       } else {
         print(
             'VehicleInfoController: Skipping refresh #${_refreshCount + 1} - screen not visible');

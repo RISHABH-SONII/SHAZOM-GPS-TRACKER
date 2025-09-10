@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
@@ -42,19 +44,21 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     switch (state) {
+
       case AppLifecycleState.resumed:
         // App resumed and this screen is visible
+        print("AppLifecycleState changed to: $state");
         controller.onScreenVisible();
         break;
       case AppLifecycleState.paused:
       case AppLifecycleState.inactive:
       case AppLifecycleState.detached:
-        // App paused or screen inactive
-        controller.onScreenHidden();
-        break;
       case AppLifecycleState.hidden:
+      print("AppLifecycleState changed to: $state");
+        // App paused or screen inactive - pause background refresh
         controller.onScreenHidden();
         break;
+
     }
   }
 
