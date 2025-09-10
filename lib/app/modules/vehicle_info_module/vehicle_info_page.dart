@@ -83,31 +83,29 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
                           fontWeight: FontWeight.w700),
                     ),
                     const Spacer(),
-                    CommonWidget().appBarImage(
-                      onTap: () {},
-                      image: AppImages.add,
-                      color: ApplicationColors.lightRed,
-                    ),
-                    const SizedBox(width: 20),
+                    // CommonWidget().appBarImage(
+                    //   onTap: () {},
+                    //   image: AppImages.add,
+                    //   color: ApplicationColors.lightRed,
+                    // ),
+                    // const SizedBox(width: 20),
                     CommonWidget().appBarImage(
                       onTap: controller.toggleSearch,
                       image: AppImages.search,
                       color: ApplicationColors.lightRed,
                     ),
                     const SizedBox(width: 20),
-
-
                     CommonWidget().appBarImage(
-                      onTap: () async {},
+                      onTap: controller.toggleFilter,
                       image: AppImages.filter,
                       color: ApplicationColors.lightRed,
                     ),
-                    const SizedBox(width: 20),
-                    CommonWidget().appBarImage(
-                      onTap: () {},
-                      image: AppImages.bell,
-                      color: ApplicationColors.lightBlue,
-                    ),
+                    // const SizedBox(width: 20),
+                    // CommonWidget().appBarImage(
+                    //   onTap: () {},
+                    //   image: AppImages.bell,
+                    //   color: ApplicationColors.lightBlue,
+                    // ),
                   ],
                 ),
               ),
@@ -162,8 +160,9 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
                     )
                   : const SizedBox.shrink()),
               Obx(() => controller.isSearching.value
-                  ? const SizedBox(height: 20)
+                  ? const SizedBox(height: 10)
                   : const SizedBox.shrink()),
+
               Obx(
                 () => RefreshIndicator(
                   onRefresh: controller.refreshData,
