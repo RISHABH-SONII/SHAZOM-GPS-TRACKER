@@ -94,6 +94,13 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
                       image: AppImages.search,
                       color: ApplicationColors.lightRed,
                     ),
+                    const SizedBox(width: 10),
+                    // Debug: Test refresh button
+                    CommonWidget().appBarImage(
+                      onTap: controller.testBackgroundRefresh,
+                      image: AppImages.bell,
+                      color: Colors.orange,
+                    ),
                     const SizedBox(
                       width: 10,
                     ),

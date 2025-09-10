@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:isolate';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -27,11 +26,10 @@ class VehicleInfoController extends GetxController {
   final RxBool isSearching = false.obs;
   final RxString searchQuery = ''.obs;
 
-  // Background refresh isolate
-  Isolate? _backgroundIsolate;
-  ReceivePort? _receivePort;
-  SendPort? _isolateSendPort;
-  bool _isRefreshPaused = false;
+  // Background refresh timer (simplified approach)
+  Timer? _backgroundRefreshTimer;
+  bool _isScreenVisible = false;
+  int _refreshCount = 0;
 
   final ApiClient _apiClient = ApiClient();
 
@@ -40,26 +38,76 @@ class VehicleInfoController extends GetxController {
     super.onInit();
     groupedVehicles.value = await SharedPrefHelper.getGroupedVehicles();
     loadVehicleData();
-    await _startBackgroundIsolate();
+    _startBackgroundTimer();
   }
 
   /// Call this when screen becomes visible/active
   void onScreenVisible() {
     print('VehicleInfoController: Screen became visible');
-    _resumeBackgroundRefresh();
+    _isScreenVisible = true;
   }
 
   /// Call this when screen becomes hidden/inactive
   void onScreenHidden() {
     print('VehicleInfoController: Screen became hidden');
-    _pauseBackgroundRefresh();
+    _isScreenVisible = false;
+  }
+
+  /// Manual method to test background refresh (for debugging)
+  void testBackgroundRefresh() {
+    print('VehicleInfoController: Manual test refresh triggered');
+    _performBackgroundRefresh();
   }
 
   @override
   void onClose() {
     searchController.dispose();
-    _stopBackgroundIsolate();
+    _stopBackgroundTimer();
     super.onClose();
+  }
+
+  /// Start background refresh timer
+  void _startBackgroundTimer() {
+    print(
+        'VehicleInfoController: Starting background timer (every 10 seconds)');
+    _refreshCount = 0;
+    _isScreenVisible = true; // Screen is visible when starting
+
+    _backgroundRefreshTimer =
+        Timer.periodic(const Duration(seconds: 10), (timer) {
+      if (_isScreenVisible) {
+        _refreshCount++;
+        print(
+            'VehicleInfoController: Triggering background refresh #$_refreshCount');
+        _performBackgroundRefresh();
+      } else {
+        print(
+            'VehicleInfoController: Skipping refresh #${_refreshCount + 1} - screen not visible');
+      }
+    });
+  }
+
+  /// Stop background refresh timer
+  void _stopBackgroundTimer() {
+    print('VehicleInfoController: Stopping background timer');
+    _backgroundRefreshTimer?.cancel();
+    _backgroundRefreshTimer = null;
+    _isScreenVisible = false;
+  }
+
+  /// Perform background refresh without showing loader
+  Future<void> _performBackgroundRefresh() async {
+    try {
+      print(
+          'VehicleInfoController: Starting background refresh #$_refreshCount');
+      await refreshDataEvery10Second();
+      print(
+          'VehicleInfoController: Background refresh #$_refreshCount completed successfully');
+    } catch (e) {
+      print(
+          'VehicleInfoController: Background refresh #$_refreshCount failed - $e');
+      // Silent error handling - no UI disruption
+    }
   }
 
   void selectGroup(int index) {
@@ -287,142 +335,6 @@ class VehicleInfoController extends GetxController {
     await loadVehicleData();
   }
 
-  /// Start background isolate for data refresh
-  Future<void> _startBackgroundIsolate() async {
-    try {
-      print('VehicleInfoController: Starting background isolate');
-
-      // Create ReceivePort for communication
-      _receivePort = ReceivePort();
-
-      // Get the API token for the isolate
-      final token = await SharedPrefHelper.getToken();
-
-      // Create isolate data
-      final isolateData = IsolateData(
-        sendPort: _receivePort!.sendPort,
-        apiToken: token ?? '',
-      );
-
-      // Spawn the isolate
-      _backgroundIsolate = await Isolate.spawn(
-        _backgroundIsolateEntryPoint,
-        isolateData,
-      );
-
-      // Listen for messages from isolate
-      _receivePort!.listen((message) {
-        if (message is Map<String, dynamic>) {
-          _handleIsolateMessage(message);
-        } else if (message is SendPort) {
-          // Capture the isolate's SendPort for sending commands
-          _isolateSendPort = message;
-          print('VehicleInfoController: Received SendPort from isolate');
-        }
-      });
-
-      print('VehicleInfoController: Background isolate started successfully');
-    } catch (e) {
-      print('VehicleInfoController: Failed to start background isolate - $e');
-    }
-  }
-
-  /// Stop background isolate
-  void _stopBackgroundIsolate() {
-    print('VehicleInfoController: Stopping background isolate');
-    _backgroundIsolate?.kill();
-    _backgroundIsolate = null;
-    _receivePort?.close();
-    _receivePort = null;
-    _isolateSendPort = null;
-    _isRefreshPaused = false;
-  }
-
-  /// Pause background refresh (when leaving screen)
-  void _pauseBackgroundRefresh() {
-    if (!_isRefreshPaused && _isolateSendPort != null) {
-      print('VehicleInfoController: Pausing background refresh');
-      _isRefreshPaused = true;
-      _isolateSendPort!.send({'command': 'pause'});
-    }
-  }
-
-  /// Resume background refresh (when returning to screen)
-  void _resumeBackgroundRefresh() {
-    if (_isRefreshPaused && _isolateSendPort != null) {
-      print('VehicleInfoController: Resuming background refresh');
-      _isRefreshPaused = false;
-      _isolateSendPort!.send({'command': 'resume'});
-    }
-  }
-
-  /// Handle messages received from isolate
-  void _handleIsolateMessage(Map<String, dynamic> message) {
-    try {
-      final type = message['type'] as String;
-
-      switch (type) {
-        case 'data_updated':
-          final data = message['data'] as List<dynamic>;
-          print('VehicleInfoController: Received updated data from isolate');
-          _processIsolateData(data);
-          break;
-        case 'error':
-          final error = message['error'] as String;
-          print('VehicleInfoController: Isolate error - $error');
-          break;
-        case 'log':
-          final log = message['message'] as String;
-          print('VehicleInfoController: Isolate log - $log');
-          break;
-      }
-    } catch (e) {
-      print('VehicleInfoController: Error handling isolate message - $e');
-    }
-  }
-
-  /// Process data received from isolate
-  void _processIsolateData(List<dynamic> responseData) {
-    try {
-      print(
-          'VehicleInfoController: Processing ${responseData.length} response items');
-
-      // Convert dynamic data back to VehicleListResponse objects
-      final responses = <VehicleListResponse>[];
-
-      for (final item in responseData) {
-        if (item is Map<String, dynamic>) {
-          final response = VehicleListResponse.fromJson(item);
-          responses.add(response);
-        }
-      }
-
-      print('VehicleInfoController: Converted ${responses.length} responses');
-      _handleApiResponse(responses);
-
-      // If user is currently searching, reapply the search filter
-      if (isSearching.value && searchQuery.value.isNotEmpty) {
-        searchVehicles(searchQuery.value);
-      }
-
-      print('VehicleInfoController: Successfully processed isolate data');
-    } catch (e) {
-      print('VehicleInfoController: Error processing isolate data - $e');
-      // Fallback: try direct API call if isolate data processing fails
-      _fallbackRefresh();
-    }
-  }
-
-  /// Fallback refresh if isolate data processing fails
-  Future<void> _fallbackRefresh() async {
-    try {
-      print('VehicleInfoController: Performing fallback refresh');
-      await refreshDataEvery10Second();
-    } catch (e) {
-      print('VehicleInfoController: Fallback refresh also failed - $e');
-    }
-  }
-
   /// Refresh data every 10 seconds (called by background timer)
   Future<void> refreshDataEvery10Second() async {
     try {
@@ -445,116 +357,5 @@ class VehicleInfoController extends GetxController {
       // Silent error handling for background refresh
       print('VehicleInfoController: Background refresh error - $e');
     }
-  }
-}
-
-/// Data class for isolate communication
-class IsolateData {
-  final SendPort sendPort;
-  final String apiToken;
-
-  IsolateData({
-    required this.sendPort,
-    required this.apiToken,
-  });
-}
-
-/// Background isolate entry point
-@pragma('vm:entry-point')
-void _backgroundIsolateEntryPoint(IsolateData isolateData) async {
-  final sendPort = isolateData.sendPort;
-  bool isPaused = false;
-  Timer? refreshTimer;
-
-  try {
-    // Create ReceivePort for receiving commands from main isolate
-    final commandReceivePort = ReceivePort();
-
-    // Send our SendPort to main isolate for bidirectional communication
-    sendPort.send(commandReceivePort.sendPort);
-
-    // Listen for commands from main isolate
-    commandReceivePort.listen((command) {
-      if (command is Map<String, dynamic>) {
-        final cmd = command['command'] as String?;
-        if (cmd == 'pause') {
-          isPaused = true;
-          sendPort
-              .send({'type': 'log', 'message': 'Background refresh paused'});
-        } else if (cmd == 'resume') {
-          isPaused = false;
-          sendPort
-              .send({'type': 'log', 'message': 'Background refresh resumed'});
-        }
-      }
-    });
-
-    // Send log message
-    sendPort.send({'type': 'log', 'message': 'Background isolate started'});
-
-    // Create timer for periodic refresh
-    refreshTimer = Timer.periodic(const Duration(seconds: 10), (timer) async {
-      // Skip refresh if paused
-      if (isPaused) {
-        sendPort.send({'type': 'log', 'message': 'Refresh skipped - paused'});
-        return;
-      }
-      try {
-        sendPort
-            .send({'type': 'log', 'message': 'Starting background refresh...'});
-
-        // Create API client for isolate
-        final apiClient = ApiClient();
-
-        // Fetch vehicle data
-        final response = await apiClient.getDevices("en", isolateData.apiToken);
-
-        sendPort.send({
-          'type': 'log',
-          'message': 'Fetched ${response.length} response groups'
-        });
-
-        // Convert response to JSON for sending back with proper error handling
-        final responseData = <Map<String, dynamic>>[];
-
-        for (int i = 0; i < response.length; i++) {
-          try {
-            final jsonData = response[i].toJson();
-            responseData.add(jsonData);
-
-            sendPort.send({
-              'type': 'log',
-              'message':
-                  'Converted response $i: ${response[i].title} with ${response[i].items?.length ?? 0} items'
-            });
-          } catch (e) {
-            sendPort.send({
-              'type': 'error',
-              'error': 'Error converting response $i to JSON: $e'
-            });
-          }
-        }
-
-        // Send updated data back to main isolate
-        sendPort.send({
-          'type': 'data_updated',
-          'data': responseData,
-        });
-
-        sendPort.send({
-          'type': 'log',
-          'message': 'Background refresh completed successfully'
-        });
-      } catch (e) {
-        sendPort
-            .send({'type': 'error', 'error': 'Background refresh failed: $e'});
-      }
-    });
-  } catch (e) {
-    sendPort
-        .send({'type': 'error', 'error': 'Isolate initialization failed: $e'});
-  } finally {
-    // Cleanup
-    refreshTimer?.cancel();
   }
 }
