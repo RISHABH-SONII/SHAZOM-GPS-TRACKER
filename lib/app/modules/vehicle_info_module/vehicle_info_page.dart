@@ -88,30 +88,21 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
                       image: AppImages.add,
                       color: ApplicationColors.lightRed,
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 20),
                     CommonWidget().appBarImage(
                       onTap: controller.toggleSearch,
                       image: AppImages.search,
                       color: ApplicationColors.lightRed,
                     ),
-                    const SizedBox(width: 10),
-                    // Debug: Test refresh button
-                    CommonWidget().appBarImage(
-                      onTap: controller.testBackgroundRefresh,
-                      image: AppImages.bell,
-                      color: Colors.orange,
-                    ),
-                    const SizedBox(
-                      width: 10,
-                    ),
+                    const SizedBox(width: 20),
+
+
                     CommonWidget().appBarImage(
                       onTap: () async {},
                       image: AppImages.filter,
                       color: ApplicationColors.lightRed,
                     ),
-                    const SizedBox(
-                      width: 10,
-                    ),
+                    const SizedBox(width: 20),
                     CommonWidget().appBarImage(
                       onTap: () {},
                       image: AppImages.bell,

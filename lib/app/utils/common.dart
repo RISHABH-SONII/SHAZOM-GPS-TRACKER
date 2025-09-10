@@ -1,16 +1,19 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:shazomgps/app/theme/app_colors.dart';
 import 'package:shazomgps/app/utils/asset_images.dart';
 
 
 class CommonWidget {
-  GestureDetector appBarImage({
+  CupertinoButton appBarImage({
     Function()? onTap,
     String? image,
     Color? color,
   }) {
-    return GestureDetector(
-      onTap: onTap,
+    return CupertinoButton(
+      padding: EdgeInsets.zero,
+      minSize: 30,
+      onPressed: onTap,
       child: Image.asset(
         image??"",
         width: 24,
