@@ -18,7 +18,8 @@ class VehicleInfoPage extends StatefulWidget {
   State<VehicleInfoPage> createState() => _VehicleInfoPageState();
 }
 
-class _VehicleInfoPageState extends State<VehicleInfoPage> with WidgetsBindingObserver {
+class _VehicleInfoPageState extends State<VehicleInfoPage>
+    with WidgetsBindingObserver {
   final VehicleInfoController controller = Get.put(VehicleInfoController());
 
   @override
@@ -77,7 +78,11 @@ class _VehicleInfoPageState extends State<VehicleInfoPage> with WidgetsBindingOb
                   children: [
                     const Text(
                       "Vehicle List",
-                      style: TextStyle(fontFamily: 'Poppins-Bold', fontSize: 20, color: Colors.black, fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                          fontFamily: 'Poppins-Bold',
+                          fontSize: 20,
+                          color: Colors.black,
+                          fontWeight: FontWeight.w700),
                     ),
                     const Spacer(),
                     // CommonWidget().appBarImage(
@@ -136,15 +141,16 @@ class _VehicleInfoPageState extends State<VehicleInfoPage> with WidgetsBindingOb
                               Icons.search,
                               color: ApplicationColors.lightRed,
                             ),
-                            suffixIcon: Obx(() => controller.searchQuery.value.isNotEmpty
-                                ? IconButton(
-                                    onPressed: controller.clearSearch,
-                                    icon: const Icon(
-                                      Icons.clear,
-                                      color: ApplicationColors.lightRed,
-                                    ),
-                                  )
-                                : const SizedBox.shrink()),
+                            suffixIcon: Obx(
+                                () => controller.searchQuery.value.isNotEmpty
+                                    ? IconButton(
+                                        onPressed: controller.clearSearch,
+                                        icon: const Icon(
+                                          Icons.clear,
+                                          color: ApplicationColors.lightRed,
+                                        ),
+                                      )
+                                    : const SizedBox.shrink()),
                             border: InputBorder.none,
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 20,
@@ -155,7 +161,9 @@ class _VehicleInfoPageState extends State<VehicleInfoPage> with WidgetsBindingOb
                       ),
                     )
                   : const SizedBox.shrink()),
-              Obx(() => controller.isSearching.value ? const SizedBox(height: 10) : const SizedBox.shrink()),
+              Obx(() => controller.isSearching.value
+                  ? const SizedBox(height: 10)
+                  : const SizedBox.shrink()),
 
               Obx(
                 () => RefreshIndicator(
@@ -169,6 +177,8 @@ class _VehicleInfoPageState extends State<VehicleInfoPage> with WidgetsBindingOb
                       itemCount: controller.groupedVehicles.length,
                       itemBuilder: (context, index) {
                         final group = controller.groupedVehicles[index];
+                        final isSelected =
+                            controller.selectedGroupIndex.value == index;
                         return SizedBox(
                           width: MediaQuery.of(context).size.width / 5,
                           child: CommonWidget().vehicleCategory(
@@ -180,6 +190,7 @@ class _VehicleInfoPageState extends State<VehicleInfoPage> with WidgetsBindingOb
                             },
                             data: group.count.toString(),
                             context: context,
+                            isSelected: isSelected,
                           ),
                         );
                       },
@@ -198,7 +209,8 @@ class _VehicleInfoPageState extends State<VehicleInfoPage> with WidgetsBindingOb
                 return controller.isLoading.value
                     ? LinearProgressIndicator(
                         backgroundColor: Theme.of(context).cardColor,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.grey.withValues(alpha: 0.25)),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.grey.withValues(alpha: 0.25)),
                         minHeight: 2,
                       )
                     : const SizedBox.shrink();
@@ -212,7 +224,8 @@ class _VehicleInfoPageState extends State<VehicleInfoPage> with WidgetsBindingOb
                     return const Center(child: Text("No vehicles found"));
                   }
 
-                  final selectedGroup = controller.groupedVehicles[controller.selectedGroupIndex.value];
+                  final selectedGroup = controller
+                      .groupedVehicles[controller.selectedGroupIndex.value];
                   final vehicles = selectedGroup.vehicles;
                   final groupName = selectedGroup.groupName;
                   final count = selectedGroup.count;
@@ -234,7 +247,10 @@ class _VehicleInfoPageState extends State<VehicleInfoPage> with WidgetsBindingOb
                           },
                           child: Column(
                             children: [
-                              VehicleCardWidget(vehicle: vehicle, groupName: groupName, count: count),
+                              VehicleCardWidget(
+                                  vehicle: vehicle,
+                                  groupName: groupName,
+                                  count: count),
                               const SizedBox(
                                 height: 10,
                               ),
