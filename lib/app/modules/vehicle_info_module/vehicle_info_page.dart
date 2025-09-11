@@ -18,8 +18,7 @@ class VehicleInfoPage extends StatefulWidget {
   State<VehicleInfoPage> createState() => _VehicleInfoPageState();
 }
 
-class _VehicleInfoPageState extends State<VehicleInfoPage>
-    with WidgetsBindingObserver {
+class _VehicleInfoPageState extends State<VehicleInfoPage> with WidgetsBindingObserver {
   final VehicleInfoController controller = Get.put(VehicleInfoController());
 
   @override
@@ -44,7 +43,6 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     switch (state) {
-
       case AppLifecycleState.resumed:
         // App resumed and this screen is visible
         print("AppLifecycleState changed to: $state");
@@ -54,11 +52,10 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
       case AppLifecycleState.inactive:
       case AppLifecycleState.detached:
       case AppLifecycleState.hidden:
-      print("AppLifecycleState changed to: $state");
+        print("AppLifecycleState changed to: $state");
         // App paused or screen inactive - pause background refresh
         controller.onScreenHidden();
         break;
-
     }
   }
 
@@ -80,11 +77,7 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
                   children: [
                     const Text(
                       "Vehicle List",
-                      style: TextStyle(
-                          fontFamily: 'Poppins-Bold',
-                          fontSize: 20,
-                          color: Colors.black,
-                          fontWeight: FontWeight.w700),
+                      style: TextStyle(fontFamily: 'Poppins-Bold', fontSize: 20, color: Colors.black, fontWeight: FontWeight.w700),
                     ),
                     const Spacer(),
                     // CommonWidget().appBarImage(
@@ -97,7 +90,6 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
                       onTap: controller.toggleSearch,
                       image: AppImages.search,
                       color: ApplicationColors.lightRed,
-
                     ),
                     const SizedBox(width: 20),
                     CommonWidget().appBarImage(
@@ -144,16 +136,15 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
                               Icons.search,
                               color: ApplicationColors.lightRed,
                             ),
-                            suffixIcon: Obx(
-                                () => controller.searchQuery.value.isNotEmpty
-                                    ? IconButton(
-                                        onPressed: controller.clearSearch,
-                                        icon: const Icon(
-                                          Icons.clear,
-                                          color: ApplicationColors.lightRed,
-                                        ),
-                                      )
-                                    : const SizedBox.shrink()),
+                            suffixIcon: Obx(() => controller.searchQuery.value.isNotEmpty
+                                ? IconButton(
+                                    onPressed: controller.clearSearch,
+                                    icon: const Icon(
+                                      Icons.clear,
+                                      color: ApplicationColors.lightRed,
+                                    ),
+                                  )
+                                : const SizedBox.shrink()),
                             border: InputBorder.none,
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 20,
@@ -164,37 +155,39 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
                       ),
                     )
                   : const SizedBox.shrink()),
-              Obx(() => controller.isSearching.value
-                  ? const SizedBox(height: 10)
-                  : const SizedBox.shrink()),
+              Obx(() => controller.isSearching.value ? const SizedBox(height: 10) : const SizedBox.shrink()),
 
               Obx(
                 () => RefreshIndicator(
                   onRefresh: controller.refreshData,
                   child: SizedBox(
-                    height: 128,
+                    height: 100,
                     child: ListView.builder(
-                      padding: const EdgeInsets.only(left: 10, right: 10),
+                      physics: const NeverScrollableScrollPhysics(),
                       scrollDirection: Axis.horizontal,
-                      shrinkWrap: true,
+                      shrinkWrap: false,
                       itemCount: controller.groupedVehicles.length,
                       itemBuilder: (context, index) {
                         final group = controller.groupedVehicles[index];
-                        return CommonWidget().vehicleCategory(
-                          color: _getColorForGroup(group.groupName),
-                          name: group.groupName,
-                          onTap: () async {
-                            print("Selected group: ${group.groupName}");
-                            controller.selectedGroupIndex.value = index;
-                          },
-                          data: group.count.toString(),
-                          context: context,
+                        return SizedBox(
+                          width: MediaQuery.of(context).size.width / 5,
+                          child: CommonWidget().vehicleCategory(
+                            color: _getColorForGroup(group.groupName),
+                            name: group.groupName,
+                            onTap: () async {
+                              print("Selected group: ${group.groupName}");
+                              controller.selectedGroupIndex.value = index;
+                            },
+                            data: group.count.toString(),
+                            context: context,
+                          ),
                         );
                       },
                     ),
                   ),
                 ),
               ),
+
               const SizedBox(height: 10),
               Divider(
                 color: Theme.of(context).cardColor,
@@ -205,8 +198,7 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
                 return controller.isLoading.value
                     ? LinearProgressIndicator(
                         backgroundColor: Theme.of(context).cardColor,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                            Colors.grey.withValues(alpha: 0.25)),
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.grey.withValues(alpha: 0.25)),
                         minHeight: 2,
                       )
                     : const SizedBox.shrink();
@@ -220,8 +212,7 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
                     return const Center(child: Text("No vehicles found"));
                   }
 
-                  final selectedGroup = controller
-                      .groupedVehicles[controller.selectedGroupIndex.value];
+                  final selectedGroup = controller.groupedVehicles[controller.selectedGroupIndex.value];
                   final vehicles = selectedGroup.vehicles;
                   final groupName = selectedGroup.groupName;
                   final count = selectedGroup.count;
@@ -235,8 +226,6 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
                         final vehicle = vehicles[index];
                         return GestureDetector(
                           onTap: () {
-                            print(
-                                "vehicle object runtime type ::: ${vehicle.runtimeType}");
                             Get.toNamed(Routes.trackVehicleScreen, arguments: {
                               "vehicle": vehicle,
                               "groupName": groupName,
@@ -245,10 +234,7 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
                           },
                           child: Column(
                             children: [
-                              VehicleCardWidget(
-                                  vehicle: vehicle,
-                                  groupName: groupName,
-                                  count: count),
+                              VehicleCardWidget(vehicle: vehicle, groupName: groupName, count: count),
                               const SizedBox(
                                 height: 10,
                               ),
@@ -267,9 +253,28 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
     );
   }
 
+  String getVehicleImage(String? category) {
+    switch (category) {
+      case 'All':
+        return AppImages.allVehicles;
+      case 'Running':
+        return AppImages.runningVehicles;
+      case 'Idle':
+        return AppImages.idleVehicles;
+      case 'Offline':
+        return AppImages.offlineVehicles;
+      case 'Engine On':
+        return AppImages.notReportingVehicles;
+      case 'Blocked':
+        return AppImages.blockedVehicles;
+      default:
+        return AppImages.allVehicles; // fallback
+    }
+  }
+
   Color _getColorForGroup(String? groupName) {
     switch (groupName?.toLowerCase()) {
-      case 'all vehicles':
+      case 'all':
         return ApplicationColors.darkPurple;
       case 'running':
         return ApplicationColors.darkGreen;

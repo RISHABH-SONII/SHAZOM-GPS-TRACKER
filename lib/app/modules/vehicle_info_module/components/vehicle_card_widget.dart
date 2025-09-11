@@ -27,6 +27,7 @@ class VehicleCardWidget extends StatelessWidget {
 
     final dashImageColor = _getVehicleImageColor();
 
+    print("GNAME:: $groupName");
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -36,8 +37,7 @@ class VehicleCardWidget extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Padding(
-            padding:
-                const EdgeInsets.only(left: 10, top: 10, bottom: 10, right: 5),
+            padding: const EdgeInsets.only(left: 10, top: 10, bottom: 10, right: 5),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -65,11 +65,7 @@ class VehicleCardWidget extends StatelessWidget {
                     children: [
                       Text(
                         speedText,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                            fontFamily: "Digital-7-Regular",
-                            color: ApplicationColors.blackColor2E),
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, fontFamily: "Digital-7-Regular", color: ApplicationColors.blackColor2E),
                       ),
                       const SizedBox(
                         height: 2,
@@ -77,10 +73,7 @@ class VehicleCardWidget extends StatelessWidget {
                       // SizedBox(width: 5),
                       const Text(
                         "kmph",
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontFamily: 'Poppins-Regular',
-                            color: ApplicationColors.blackColor2E),
+                        style: TextStyle(fontSize: 12, fontFamily: 'Poppins-Regular', color: ApplicationColors.blackColor2E),
                       ),
                     ],
                   ),
@@ -95,15 +88,14 @@ class VehicleCardWidget extends StatelessWidget {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.only( top: 15),
+                  padding: const EdgeInsets.only(top: 15),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          Image.asset("assets/images/car_icon.png",
-                              scale: 6, color: dashImageColor),
+                          Image.asset("assets/images/car_icon.png", scale: 6, color: dashImageColor),
                           const SizedBox(
                             width: 6,
                           ),
@@ -114,21 +106,14 @@ class VehicleCardWidget extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               maxLines: 2,
                               textAlign: TextAlign.start,
-                              style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w700),
+                              style: const TextStyle(fontSize: 14, color: Colors.black, fontWeight: FontWeight.w700),
                             ),
                           ),
                         ],
                       ),
                       const Padding(
                         padding: EdgeInsets.only(left: 6),
-                        child: Dash(
-                            direction: Axis.vertical,
-                            length: 10,
-                            dashLength: 2,
-                            dashColor: Colors.black),
+                        child: Dash(direction: Axis.vertical, length: 10, dashLength: 2, dashColor: Colors.black),
                       ),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,17 +123,14 @@ class VehicleCardWidget extends StatelessWidget {
                               status: groupName.toLowerCase() == "running"
                                   ? "RUNNING"
                                   : groupName.toLowerCase() == "offline"
-                                      ? "STOPPED"
+                                      ? "OFFLINE"
                                       : groupName.toLowerCase() == "idle"
                                           ? "IDLE"
-                                          : groupName.toLowerCase() ==
-                                                  "engine on"
-                                              ? "NOT_REPORTING"
-                                              : groupName.toLowerCase() ==
-                                                      "blocked"
+                                          : groupName.toLowerCase() == "stop"
+                                              ? "STOP"
+                                              : groupName.toLowerCase() == "blocked"
                                                   ? "NO_DATA"
-                                                  : groupName.toLowerCase() ==
-                                                          "all vehicles"
+                                                  : groupName.toLowerCase() == "all"
                                                       ? _getIconDots()
                                                       : "NO_DATA"),
                           const SizedBox(width: 8),
@@ -157,25 +139,20 @@ class VehicleCardWidget extends StatelessWidget {
                                 ? "Running since "
                                 : groupName.toLowerCase() == "idle"
                                     ? "Idle since "
-                                    : groupName.toLowerCase() == "engine on"
-                                        ? "Not Reporting since  "
+                                    : groupName.toLowerCase() == "stop"
+                                        ? "Stop since  "
                                         : groupName.toLowerCase() == "offline"
-                                            ? "Stopped since  "
-                                            : groupName.toLowerCase() ==
-                                                    "blocked"
+                                            ? "Offline since  "
+                                            : groupName.toLowerCase() == "blocked"
                                                 ? "Blocked since  "
                                                     "${groupName.toLowerCase()} since  "
-                                                : groupName.toLowerCase() ==
-                                                        "all vehicles"
+                                                : groupName.toLowerCase() == "all"
                                                     ? _getStatus()
                                                     : "N/A",
                             overflow: TextOverflow.visible,
                             maxLines: 1,
                             textAlign: TextAlign.start,
-                            style: const TextStyle(
-                                fontSize: 10,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500),
+                            style: const TextStyle(fontSize: 10, color: Colors.black, fontWeight: FontWeight.w500),
                           ),
                           Text(
                             // vehicle.time == null
@@ -184,28 +161,18 @@ class VehicleCardWidget extends StatelessWidget {
                             overflow: TextOverflow.visible,
                             maxLines: 1,
                             textAlign: TextAlign.start,
-                            style: const TextStyle(
-                                fontSize: 10,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500),
+                            style: const TextStyle(fontSize: 10, color: Colors.black, fontWeight: FontWeight.w500),
                           ),
                         ],
                       ),
                       const Padding(
                         padding: EdgeInsets.only(left: 6),
-                        child: Dash(
-                            direction: Axis.vertical,
-                            length: 10,
-                            dashLength: 2,
-                            dashColor: Colors.black),
+                        child: Dash(direction: Axis.vertical, length: 10, dashLength: 2, dashColor: Colors.black),
                       ),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Image.asset(
-                              "assets/images/clock_icon_vehicle_Page.png",
-                              height: 12.5,
-                              color: dashImageColor),
+                          Image.asset("assets/images/clock_icon_vehicle_Page.png", height: 12.5, color: dashImageColor),
                           const SizedBox(
                             width: 4,
                           ),
@@ -219,11 +186,7 @@ class VehicleCardWidget extends StatelessWidget {
                               overflow: TextOverflow.visible,
                               maxLines: 2,
                               textAlign: TextAlign.start,
-                              style: const TextStyle(
-                                  overflow: TextOverflow.ellipsis,
-                                  fontSize: 10,
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w400),
+                              style: const TextStyle(overflow: TextOverflow.ellipsis, fontSize: 10, color: Colors.black, fontWeight: FontWeight.w400),
                             ),
                           ),
                         ],
@@ -232,11 +195,7 @@ class VehicleCardWidget extends StatelessWidget {
                                                                                                                                             SizedBox(height: 0.5,),*/
                       const Padding(
                         padding: EdgeInsets.only(left: 6),
-                        child: Dash(
-                            direction: Axis.vertical,
-                            length: 10,
-                            dashLength: 2,
-                            dashColor: Colors.black),
+                        child: Dash(direction: Axis.vertical, length: 10, dashLength: 2, dashColor: Colors.black),
                       ),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,24 +203,17 @@ class VehicleCardWidget extends StatelessWidget {
                           const SizedBox(
                             width: 1,
                           ),
-                          Image.asset(AppImages.location,
-                              height: 12, color: dashImageColor),
+                          Image.asset(AppImages.location, height: 12, color: dashImageColor),
                           const SizedBox(
                             width: 10,
                           ),
                           Flexible(
                             child: Text(
-                              vehicle.address == '' || vehicle.address == null
-                                  ? ''
-                                  : vehicle.address ?? "",
+                              vehicle.address == '' || vehicle.address == null ? '' : vehicle.address ?? "",
                               overflow: TextOverflow.visible,
                               maxLines: 2,
                               textAlign: TextAlign.start,
-                              style: const TextStyle(
-                                  overflow: TextOverflow.ellipsis,
-                                  fontSize: 10,
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w400),
+                              style: const TextStyle(overflow: TextOverflow.ellipsis, fontSize: 10, color: Colors.black, fontWeight: FontWeight.w400),
                             ),
                           ),
                         ],
@@ -284,11 +236,11 @@ class VehicleCardWidget extends StatelessWidget {
       case 'running':
         return 'assets/images/vehicle/navigatorIcons/running_vehicles.png';
       case 'idle':
-        return 'assets/images/vehicle/navigatorIcons/idle_vehicles.png';
+        return 'assets/images/vehicle/navigatorIcons/notReporting_vehicles.png';
       case 'offline':
         return 'assets/images/vehicle/navigatorIcons/stopped_vehicles.png';
-      case 'engine on':
-        return 'assets/images/vehicle/navigatorIcons/notReporting_vehicles.png';
+      case 'stop':
+        return 'assets/images/vehicle/navigatorIcons/idle_vehicles.png';
       case 'blocked':
         return 'assets/images/vehicle/navigatorIcons/blocked_vehicles.png';
       default:
@@ -320,11 +272,11 @@ class VehicleCardWidget extends StatelessWidget {
       case 'running':
         return ApplicationColors.darkGreen;
       case 'idle':
-        return ApplicationColors.lightYellow;
+        return ApplicationColors.lightBlue2;
       case 'offline':
         return ApplicationColors.lightRed;
-      case 'engine on':
-        return ApplicationColors.lightBlue2;
+      case 'stop':
+        return ApplicationColors.lightYellow;
       case 'blocked':
         return ApplicationColors.lightBlack;
       default:
@@ -356,11 +308,11 @@ class VehicleCardWidget extends StatelessWidget {
       case 'green':
         return "Running since ";
       case 'yellow':
-        return "Idle since ";
+        return "Stop since ";
       case 'red':
-        return "Stopped since ";
+        return "Offline since ";
       case 'blue':
-        return "Not Reporting since ";
+        return "Idle since ";
       case 'black':
         return "Blocked since ";
       default:
@@ -374,11 +326,11 @@ class VehicleCardWidget extends StatelessWidget {
       case 'green':
         return "RUNNING";
       case 'yellow':
-        return "IDLE";
+        return "STOP";
       case 'red':
-        return "STOPPED";
+        return "OFFLINE";
       case 'blue':
-        return "NOT_REPORTING";
+        return "IDLE";
       case 'black':
         return "NO_DATA";
       default:

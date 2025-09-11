@@ -549,7 +549,7 @@ class VehicleInfoController extends GetxController {
     // Create GroupedVehicles objects
     final result = [
       GroupedVehicles(
-        groupName: 'All vehicles',
+        groupName: 'All',
         count: allVehicles.length,
         vehicles: allVehicles,
       ),
@@ -559,25 +559,22 @@ class VehicleInfoController extends GetxController {
         vehicles: groups['moving']!,
       ),
       GroupedVehicles(
-        groupName: 'Idle',
+        groupName: 'Stop',
         count: groups['stopped']!.length,
         vehicles: groups['stopped']!,
+      ),
+
+      GroupedVehicles(
+        groupName: 'Idle',
+        count: groups['engine']!.length,
+        vehicles: groups['engine']!,
       ),
       GroupedVehicles(
         groupName: 'Offline',
         count: groups['offline']!.length,
         vehicles: groups['offline']!,
       ),
-      GroupedVehicles(
-        groupName: 'Engine On',
-        count: groups['engine']!.length,
-        vehicles: groups['engine']!,
-      ),
-      GroupedVehicles(
-        groupName: 'Blocked',
-        count: groups['blocked']!.length,
-        vehicles: groups['blocked']!,
-      ),
+
     ];
 
     // Store original data before applying any filters

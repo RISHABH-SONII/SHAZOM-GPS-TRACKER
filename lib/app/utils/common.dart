@@ -36,25 +36,25 @@ class CommonWidget {
       child: const Icon(Icons.circle,
           color: ApplicationColors.darkGreen, size: 12),
     )
-        : "$status" == 'STOPPED'
+        : "$status" == 'STOP'
         ? Container(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: ApplicationColors.lightRed.withOpacity(0.3),
+        color: ApplicationColors.lightYellow.withOpacity(0.3),
       ),
       padding: const EdgeInsets.all(1),
       child: const Icon(Icons.circle,
-          color: ApplicationColors.lightRed, size: 12),
+          color: ApplicationColors.lightYellow, size: 12),
     )
         : "$status" == 'IDLE'
         ? Container(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: ApplicationColors.lightYellow.withOpacity(0.5),
+        color: ApplicationColors.lightBlue2.withOpacity(0.5),
       ),
       padding: const EdgeInsets.all(1),
       child: const Icon(Icons.circle,
-          color: ApplicationColors.lightYellow, size: 13),
+          color: ApplicationColors.lightBlue2, size: 13),
     )
         : "$status" == 'EXPIRED'
         ? Container(
@@ -156,72 +156,44 @@ class CommonWidget {
       padding: const EdgeInsets.only(right: 10),
       child: GestureDetector(
         onTap: onTap,
-        child: Stack(
-          children: [
-            Container(
-              height: 120,
-              width: 124,
-              padding: const EdgeInsets.only(top: 42),
-              margin: const EdgeInsets.only(top: 30),
-              decoration: BoxDecoration(
-                // color: Theme.of(context).primaryColor,
-                color:  Theme.of(context!).cardColor,
-                borderRadius: BorderRadius.circular(6.35),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            // color: Theme.of(context).primaryColor,
+            color:  Theme.of(context!).cardColor,
+            borderRadius: BorderRadius.circular(6.35),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset(
+                getVehicleImage(name),
+                width: 24,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Text(
-                      data??"N/A",
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 16, fontFamily: 'Poppins-Bold', color: Colors.black),
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Center(
-                    child: Text(
-                      name??"N/A",
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontSize: 12, fontFamily: 'Poppins-Regular', color: Colors.black),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: ApplicationColors.darkBlack,
-                gradient: RadialGradient(
-                  colors: [
-                    ApplicationColors.darkBlack,
-                    ApplicationColors.darkBlack,
-                    ApplicationColors.darkBlack.withOpacity(0.5),
-                    color!.withOpacity(0.5),
-                  ],
+              Center(
+                child: Text(
+                  data??"N/A",
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 16, fontFamily: 'Poppins-Bold', color: Colors.black),
                 ),
               ),
-              padding: const EdgeInsets.all(12),
-              margin: const EdgeInsets.only(left: 24),
-              child: Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: color,
-                ),
-                padding: const EdgeInsets.all(12),
-                child: Image.asset(
-                  getVehicleImage(name),
-                  width: 24,
+              const SizedBox(height: 3),
+              Center(
+                child: Text(
+                  name??"N/A",
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 12, fontFamily: 'Poppins-Regular', color: Colors.black),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -229,15 +201,15 @@ class CommonWidget {
 
   String getVehicleImage(String? category) {
     switch (category) {
-      case 'All vehicles':
+      case 'All':
         return AppImages.allVehicles;
       case 'Running':
         return AppImages.runningVehicles;
-      case 'Idle':
+      case 'Stop':
         return AppImages.idleVehicles;
       case 'Offline':
         return AppImages.offlineVehicles;
-      case 'Engine On':
+      case 'Idle':
         return AppImages.notReportingVehicles;
       case 'Blocked':
         return AppImages.blockedVehicles;
