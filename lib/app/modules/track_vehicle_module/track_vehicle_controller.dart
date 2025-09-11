@@ -558,8 +558,10 @@ class TrackController extends GetxController {
       return; // too small to animate
     }
 
-    final camPos =
-        CameraPosition(target: target, zoom: zoom, bearing: bearing, tilt: 0);
+    // final camPos =
+    //     CameraPosition(target: target, zoom: zoom, bearing: bearing, tilt: 0);
+        final camPos =
+        CameraPosition(target: target, zoom: zoom);
     try {
       await mapController!
           .animateCamera(CameraUpdate.newCameraPosition(camPos));

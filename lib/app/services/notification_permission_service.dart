@@ -70,6 +70,18 @@ class NotificationPermissionService extends GetxController {
     super.onClose();
   }
 
+  /// Safely close all snackbars with error handling
+  void _safeCloseAllSnackbars() {
+    try {
+      // Only close snackbars if GetX navigation is initialized
+      if (Get.isRegistered<GetMaterialController>()) {
+        Get.closeAllSnackbars();
+      }
+    } catch (e) {
+      debugPrint('NotificationPermissionService: Error closing snackbars - $e');
+    }
+  }
+
   /// Start the notification permission service after user login
   /// This will continuously monitor permission status and show snackbars as needed
   Future<void> startService() async {
@@ -98,7 +110,7 @@ class NotificationPermissionService extends GetxController {
 
     // Hide snackbar if showing
     if (_isSnackbarShowing.value) {
-      Get.closeAllSnackbars();
+      _safeCloseAllSnackbars();
       _isSnackbarShowing.value = false;
     }
   }
@@ -197,7 +209,7 @@ class NotificationPermissionService extends GetxController {
     if (status.isGranted) {
       // Permission granted - hide snackbar if showing
       if (_isSnackbarShowing.value) {
-        Get.closeAllSnackbars();
+        _safeCloseAllSnackbars();
         _isSnackbarShowing.value = false;
         debugPrint(
             'NotificationPermissionService: Permission granted, hiding snackbar');
@@ -346,7 +358,7 @@ class NotificationPermissionService extends GetxController {
     debugPrint('NotificationPermissionService: Enable button pressed');
 
     // Close current snackbar
-    Get.closeAllSnackbars();
+    _safeCloseAllSnackbars();
     _isSnackbarShowing.value = false;
 
     // Request permission
@@ -362,7 +374,7 @@ class NotificationPermissionService extends GetxController {
     debugPrint('NotificationPermissionService: Go to Setting button pressed');
 
     // Close current snackbar
-    Get.closeAllSnackbars();
+    _safeCloseAllSnackbars();
     _isSnackbarShowing.value = false;
 
     // Open app settings

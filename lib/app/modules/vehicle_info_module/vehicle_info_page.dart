@@ -97,6 +97,7 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
                       onTap: controller.toggleSearch,
                       image: AppImages.search,
                       color: ApplicationColors.lightRed,
+
                     ),
                     const SizedBox(width: 20),
                     CommonWidget().appBarImage(
