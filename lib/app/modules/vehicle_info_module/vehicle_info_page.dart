@@ -166,37 +166,41 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
                   : const SizedBox.shrink()),
 
               Obx(
-                () => RefreshIndicator(
-                  onRefresh: controller.refreshData,
-                  child: SizedBox(
-                    height: 100,
-                    child: ListView.builder(
-                      physics: const NeverScrollableScrollPhysics(),
-                      scrollDirection: Axis.horizontal,
-                      shrinkWrap: false,
-                      itemCount: controller.groupedVehicles.length,
-                      itemBuilder: (context, index) {
-                        final group = controller.groupedVehicles[index];
-                        final isSelected =
-                            controller.selectedGroupIndex.value == index;
-                        return SizedBox(
-                          width: MediaQuery.of(context).size.width / 5,
-                          child: CommonWidget().vehicleCategory(
-                            color: _getColorForGroup(group.groupName),
-                            name: group.groupName,
-                            onTap: () async {
-                              print("Selected group: ${group.groupName}");
-                              controller.selectedGroupIndex.value = index;
-                            },
-                            data: group.count.toString(),
-                            context: context,
-                            isSelected: isSelected,
-                          ),
-                        );
-                      },
+                () {
+                  // Access the reactive variable to ensure Obx detects changes
+                  final selectedIndex = controller.selectedGroupIndex.value;
+
+                  return RefreshIndicator(
+                    onRefresh: controller.refreshData,
+                    child: SizedBox(
+                      height: 100,
+                      child: ListView.builder(
+                        physics: const NeverScrollableScrollPhysics(),
+                        scrollDirection: Axis.horizontal,
+                        shrinkWrap: false,
+                        itemCount: controller.groupedVehicles.length,
+                        itemBuilder: (context, index) {
+                          final group = controller.groupedVehicles[index];
+                          final isSelected = selectedIndex == index;
+                          return SizedBox(
+                            width: MediaQuery.of(context).size.width / 5,
+                            child: CommonWidget().vehicleCategory(
+                              color: _getColorForGroup(group.groupName),
+                              name: group.groupName,
+                              onTap: () async {
+                                print("Selected group: ${group.groupName}");
+                                controller.selectedGroupIndex.value = index;
+                              },
+                              data: group.count.toString(),
+                              context: context,
+                              isSelected: isSelected,
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
 
               const SizedBox(height: 10),
@@ -295,11 +299,11 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
       case 'running':
         return ApplicationColors.darkGreen;
       case 'idle':
-        return ApplicationColors.lightYellow;
+        return ApplicationColors.lightBlue2;
       case 'offline':
         return ApplicationColors.lightRed;
-      case 'engine on':
-        return ApplicationColors.blueColorCE;
+      case 'stop':
+        return ApplicationColors.lightYellow;
       case 'blocked':
         return ApplicationColors.greyC4C4;
       default:

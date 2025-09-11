@@ -144,7 +144,7 @@ class CommonWidget {
     );
   }
 
-  Padding vehicleCategory({
+  GestureDetector vehicleCategory({
     Function()? onTap,
     String? data,
     String? name,
@@ -152,56 +152,54 @@ class CommonWidget {
     Color? color,
     bool isSelected = false,
   }) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 10),
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: Theme.of(context!).cardColor,
-            borderRadius: BorderRadius.circular(6.35),
-            border: isSelected ? Border.all(color: color!, width: 2) : null,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(10),
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          color: Theme.of(context!).cardColor,
+          borderRadius: BorderRadius.circular(6.35),
+          border: isSelected ? Border.all(color: color!, width: 2) : null,
 
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset(
-                getVehicleImage(name),
-                width: 24,
-              ),
-              Center(
-                child: Text(
-                  data ?? "N/A",
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontFamily: 'Poppins-Bold',
-                    color: isSelected ? color : Colors.black,
-                  ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(
+              getVehicleImage(name),
+              width: 24,
+            ),
+            Center(
+              child: Text(
+                data ?? "N/A",
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontFamily: 'Poppins-Bold',
+                  color: isSelected ? color : Colors.black,
                 ),
               ),
-              const SizedBox(height: 3),
-              Center(
-                child: Text(
-                  name ?? "N/A",
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontFamily: 'Poppins-Regular',
-                    color: isSelected ? color : Colors.black,
-                  ),
+            ),
+            const SizedBox(height: 3),
+            Center(
+              child: Text(
+                name ?? "N/A",
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontFamily: 'Poppins-Regular',
+                  color: isSelected ? color : Colors.black,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
