@@ -96,12 +96,12 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
                       image: AppImages.search,
                       color: ApplicationColors.lightRed,
                     ),
-                    const SizedBox(width: 20),
-                    CommonWidget().appBarImage(
-                      onTap: controller.toggleFilter,
-                      image: AppImages.filter,
-                      color: ApplicationColors.lightRed,
-                    ),
+                    // const SizedBox(width: 20),
+                    // CommonWidget().appBarImage(
+                    //   onTap: controller.toggleFilter,
+                    //   image: AppImages.filter,
+                    //   color: ApplicationColors.lightRed,
+                    // ),
                     // const SizedBox(width: 20),
                     // CommonWidget().appBarImage(
                     //   onTap: () {},
