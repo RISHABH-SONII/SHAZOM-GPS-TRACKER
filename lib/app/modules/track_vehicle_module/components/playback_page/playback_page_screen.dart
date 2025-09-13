@@ -29,7 +29,8 @@ class PlaybackPageScreen extends StatelessWidget {
           ),
         ),
         bottom: PreferredSize(
-            preferredSize: const Size(double.infinity, 50), child: _timeSpeedInfoBar()),
+            preferredSize: const Size(double.infinity, 50),
+            child: _timeSpeedInfoBar()),
       ),
       body: Stack(children: [
         Obx(
@@ -120,7 +121,7 @@ class PlaybackPageScreen extends StatelessWidget {
       builder: (context, scrollController) {
         return Container(
             decoration: const BoxDecoration(
-              color: Colors.black87,
+              color: Color(0xff28282b),
               borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
             ),
             child: SingleChildScrollView(
@@ -130,7 +131,8 @@ class PlaybackPageScreen extends StatelessWidget {
                   _bottomRow(context),
                   Obx(() => TableCalendar(
                         firstDay: DateTime.utc(2000, 1, 1),
-                        lastDay: DateTime.now(), // Prevent future date selection
+                        lastDay:
+                            DateTime.now(), // Prevent future date selection
                         focusedDay: controller.focusedDay.value,
                         selectedDayPredicate: (day) {
                           return isSameDay(controller.selectedDate.value, day);
@@ -139,8 +141,10 @@ class PlaybackPageScreen extends StatelessWidget {
                           controller.updateSelectedDate(selected);
                         },
                         calendarStyle: CalendarStyle(
-                          defaultTextStyle: const TextStyle(color: Colors.white),
-                          weekendTextStyle: const TextStyle(color: Colors.white),
+                          defaultTextStyle:
+                              const TextStyle(color: Colors.white),
+                          weekendTextStyle:
+                              const TextStyle(color: Colors.white),
                           outsideTextStyle: const TextStyle(color: Colors.grey),
                           selectedDecoration: const BoxDecoration(
                             color: Colors.pink, // 🔥 pink selection
@@ -153,8 +157,10 @@ class PlaybackPageScreen extends StatelessWidget {
                         headerStyle: const HeaderStyle(
                           formatButtonVisible: false,
                           titleCentered: true,
-                          titleTextStyle: TextStyle(color: Colors.white, fontSize: 16),
-                          leftChevronIcon: Icon(Icons.chevron_left, color: Colors.white),
+                          titleTextStyle:
+                              TextStyle(color: Colors.white, fontSize: 16),
+                          leftChevronIcon:
+                              Icon(Icons.chevron_left, color: Colors.white),
                           rightChevronIcon:
                               Icon(Icons.chevron_right, color: Colors.white),
                         ),
@@ -176,7 +182,8 @@ class PlaybackPageScreen extends StatelessWidget {
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.pink,
-                        padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 15, horizontal: 10),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -205,33 +212,283 @@ class PlaybackPageScreen extends StatelessWidget {
   Widget _bottomRow(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: Column(
         children: [
-          // // Start datetime (take available space)
-          // Expanded(child: _dateTimeWidget(context, true)),
-          //
-          // // Separator
-          // const Padding(
-          //   padding: EdgeInsets.symmetric(horizontal: 8.0),
-          //   child: Text(
-          //     "To",
-          //     style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-          //   ),
-          // ),
-          //
-          // Expanded(child: _dateTimeWidget(context, false)),
-          //
-          // const SizedBox(width: 10),
-          //
-          // _circlePlayButton(),
-          //
-          // const SizedBox(width: 10),
-          _speedDropdown(),
-          const SizedBox(width: 10),
-          _rightPlayButton(),
+          _enhancedInfoSection(),
+          const SizedBox(height: 16),
+          // Controls row
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Speed control section
+              _speedControlSection(),
+              // Play button section
+              _playControlSection(),
+            ],
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _enhancedInfoSection() {
+    return Obx(
+      () => Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            // Time info with bold design
+            _boldInfoItem(
+              icon: Icons.access_time,
+              value: controller.currentTime.value,
+              color: Colors.pink,
+            ),
+            // Divider
+            Container(
+              height: 30,
+              width: 1,
+              color: Colors.pink.withOpacity(0.3),
+            ),
+            // Speed info with bold design
+            _boldInfoItem(
+              icon: Icons.speed,
+              value: "${controller.currentSpeed.value.toStringAsFixed(1)} km/h",
+              color: Colors.pink,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _boldInfoItem({
+    required IconData icon,
+    required String value,
+    required Color color,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          icon,
+          color: color,
+          size: 20,
+        ),
+        const SizedBox(width: 8),
+        Text(
+          value,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            shadows: [
+              Shadow(
+                color: color.withOpacity(0.5),
+                blurRadius: 4,
+                offset: const Offset(0, 1),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _infoCard({
+    required IconData icon,
+    required String title,
+    required String value,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withOpacity(0.2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 16, color: color),
+              const SizedBox(width: 6),
+              Text(
+                title,
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.8),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _speedControlSection() {
+    return Obx(
+      () => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Vehicle name with bold design
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.directions_car, color: Colors.pink, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                controller.vehicleName.value,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  shadows: [
+                    Shadow(
+                      color: Colors.pink.withOpacity(0.5),
+                      blurRadius: 4,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+          const SizedBox(width: 16),
+          // Divider
+          Container(
+            height: 30,
+            width: 1,
+            color: Colors.pink.withOpacity(0.3),
+          ),
+          const SizedBox(width: 16),
+          // Speed control with bold design
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.speed, color: Colors.pink, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                "Speed:",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  shadows: [
+                    Shadow(
+                      color: Colors.pink.withOpacity(0.5),
+                      blurRadius: 4,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              _speedDropdown(),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _playControlSection() {
+    return Obx(
+      () => Container(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            colors: controller.isPlaying.value
+                ? [Colors.red, Colors.red.shade700]
+                : [Colors.pink, Colors.pink.shade600],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: (controller.isPlaying.value ? Colors.red : Colors.pink)
+                  .withOpacity(0.3),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: IconButton(
+          icon: Icon(
+            controller.isPlaying.value ? Icons.pause : Icons.play_arrow_rounded,
+            color: Colors.white,
+            size: 28,
+          ),
+          onPressed: () {
+            if (controller.isPlaying.value) {
+              controller.stopPlayback();
+            } else {
+              controller.startPlayback();
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _speedDropdown() {
+    return Obx(
+      () => DropdownButton<int>(
+        dropdownColor: Colors.black87,
+        value: controller.playbackSpeed.value,
+        underline: const SizedBox(),
+        iconEnabledColor: Colors.pink,
+        style: const TextStyle(color: Colors.white, fontSize: 14),
+        onChanged: (value) {
+          if (value != null) {
+            controller.playbackSpeed.value = value;
+          }
+          if (controller.isPlaying.value) {
+            controller.stopPlayback();
+            controller.startPlayback();
+          }
+        },
+        items: controller.playbackSpeeds.map((speed) {
+          return DropdownMenuItem(
+            value: speed,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: speed == controller.playbackSpeed.value
+                    ? Colors.pink.withOpacity(0.2)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                "${speed}x",
+                style: TextStyle(
+                  color: speed == controller.playbackSpeed.value
+                      ? Colors.pink
+                      : Colors.white,
+                  fontWeight: speed == controller.playbackSpeed.value
+                      ? FontWeight.w600
+                      : FontWeight.normal,
+                ),
+              ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }
@@ -280,38 +537,15 @@ class PlaybackPageScreen extends StatelessWidget {
     );
   }
 
-  Widget _speedDropdown() {
-    return Obx(
-      () => DropdownButton<int>(
-        dropdownColor: Colors.black,
-        value: controller.playbackSpeed.value,
-        underline: const SizedBox(),
-        iconEnabledColor: Colors.white,
-        style: const TextStyle(color: Colors.white),
-        onChanged: (value) {
-          if (value != null) {
-            controller.playbackSpeed.value = value;
-          }
-          if (controller.isPlaying.value) {
-            controller.stopPlayback();
-            controller.startPlayback();
-          }
-        },
-        items: controller.playbackSpeeds.map((speed) {
-          return DropdownMenuItem(
-            value: speed,
-            child: Text("${speed}x"),
-          );
-        }).toList(),
-      ),
-    );
-  }
-
   Widget _rightPlayButton() {
     return Obx(
       () => IconButton(
-        icon: Icon(!controller.isPlaying.value ? Icons.play_arrow_rounded : Icons.pause,
-            color: !controller.isPlaying.value ? Colors.white : Colors.white, size: 32),
+        icon: Icon(
+            !controller.isPlaying.value
+                ? Icons.play_arrow_rounded
+                : Icons.pause,
+            color: !controller.isPlaying.value ? Colors.white : Colors.white,
+            size: 32),
         onPressed: () {
           if (controller.isPlaying.value) {
             controller.stopPlayback();
