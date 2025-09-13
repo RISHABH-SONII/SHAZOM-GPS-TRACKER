@@ -32,15 +32,13 @@ class PlaybackPageScreen extends StatelessWidget {
             preferredSize: const Size(double.infinity, 50), child: _timeSpeedInfoBar()),
       ),
       body: Stack(children: [
-        Expanded(
-          child: Obx(
-            () => Center(
-              child: controller.isLoading.value
-                  ? lottie.Lottie.asset(
-                      'assets/images/map_search.json',
-                    )
-                  : _mapWidget(),
-            ),
+        Obx(
+          () => Center(
+            child: controller.isLoading.value
+                ? lottie.Lottie.asset(
+                    'assets/images/map_search.json',
+                  )
+                : _mapWidget(),
           ),
         ),
         _sheet()
