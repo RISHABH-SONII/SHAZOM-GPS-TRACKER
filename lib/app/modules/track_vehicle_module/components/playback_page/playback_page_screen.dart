@@ -116,12 +116,12 @@ class PlaybackPageScreen extends StatelessWidget {
     return DraggableScrollableSheet(
       initialChildSize: 0.4,
       minChildSize: 0.1,
-      maxChildSize: 0.8,
+      maxChildSize: 0.7,
       builder: (context, scrollController) {
         return Container(
             decoration: const BoxDecoration(
-              color: Colors.black,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+              color: Colors.black87,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
             ),
             child: SingleChildScrollView(
               controller: scrollController,
