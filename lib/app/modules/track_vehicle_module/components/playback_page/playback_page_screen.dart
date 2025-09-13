@@ -42,7 +42,6 @@ class PlaybackPageScreen extends StatelessWidget {
         ),
         _sheet()
       ]),
-      // bottomNavigationBar: _sheet(),
     );
   }
 
@@ -146,10 +145,8 @@ class PlaybackPageScreen extends StatelessWidget {
                             color: Colors.pink, // 🔥 pink selection
                             shape: BoxShape.circle,
                           ),
-                          todayDecoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
-                            color: Colors.pink,
-                            shape: BoxShape.rectangle,
+                          todayDecoration: const BoxDecoration(
+                            color: Colors.transparent,
                           ),
                         ),
                         headerStyle: const HeaderStyle(

@@ -91,8 +91,10 @@ class PlaybackPageController extends GetxController {
             for (var inner in outer["items"]) {
               final latRaw = inner["lat"] ?? inner["latitude"];
               final lngRaw = inner["lng"] ?? inner["longitude"];
-              final lat = latRaw != null ? double.tryParse(latRaw.toString()) : null;
-              final lng = lngRaw != null ? double.tryParse(lngRaw.toString()) : null;
+              final lat =
+                  latRaw != null ? double.tryParse(latRaw.toString()) : null;
+              final lng =
+                  lngRaw != null ? double.tryParse(lngRaw.toString()) : null;
               // final lat = (inner["lat"] ?? inner["latitude"])?.toDouble();
               // final lng = (inner["lng"] ?? inner["longitude"])?.toDouble();
               final speed = (inner["speed"] ?? 0).toDouble();
@@ -147,7 +149,8 @@ class PlaybackPageController extends GetxController {
             position: positions.first,
             infoWindow: const InfoWindow(title: "Start"),
             icon: startMarkerIcon ??
-                BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
+                BitmapDescriptor.defaultMarkerWithHue(
+                    BitmapDescriptor.hueGreen),
           ),
         );
 
@@ -168,7 +171,8 @@ class PlaybackPageController extends GetxController {
           polylines.add(
             Polyline(
               polylineId: const PolylineId("tail"),
-              points: positions.sublist(positions.length - tailLength, positions.length),
+              points: positions.sublist(
+                  positions.length - tailLength, positions.length),
               color: Colors.orange,
               width: 4,
             ),
@@ -196,7 +200,8 @@ class PlaybackPageController extends GetxController {
       DioInterceptor.handleApiError(e);
       errorMessage.value = DioInterceptor.getCustomErrorMessage(e);
     } on TimeoutException {
-      SnackBarHelper.showSnackbar(title: 'Timeout', message: 'Request took too long');
+      SnackBarHelper.showSnackbar(
+          title: 'Timeout', message: 'Request took too long');
     } catch (e) {
       _handleError(e);
     } finally {
@@ -226,9 +231,12 @@ class PlaybackPageController extends GetxController {
     } catch (e) {
       print("Error loading custom PNG markers: $e");
       // Fallback to default markers if assets fail to load
-      startMarkerIcon = BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen);
-      endMarkerIcon = BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed);
-      vehicleMarkerIcon = BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue);
+      startMarkerIcon =
+          BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen);
+      endMarkerIcon =
+          BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed);
+      vehicleMarkerIcon =
+          BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue);
     }
   }
 
@@ -237,7 +245,8 @@ class PlaybackPageController extends GetxController {
     int width,
     int height,
   ) async {
-    final ByteData data = await DefaultAssetBundle.of(Get.context!).load(assetPath);
+    final ByteData data =
+        await DefaultAssetBundle.of(Get.context!).load(assetPath);
     final Uint8List bytes = data.buffer.asUint8List();
 
     // Decode and resize the image
@@ -265,7 +274,9 @@ class PlaybackPageController extends GetxController {
     final dLng = (current.longitude - previous.longitude);
     final y = math.sin(dLng) * math.cos(current.latitude);
     final x = math.cos(previous.latitude) * math.sin(current.latitude) -
-        math.sin(previous.latitude) * math.cos(current.latitude) * math.cos(dLng);
+        math.sin(previous.latitude) *
+            math.cos(current.latitude) *
+            math.cos(dLng);
 
     final bearing = math.atan2(y, x);
     return (bearing * 180 / math.pi + 360) % 360;
@@ -320,7 +331,8 @@ class PlaybackPageController extends GetxController {
         position: routePoint.position,
         infoWindow: InfoWindow(
           title: vehicleName.value,
-          snippet: 'Point ${currentPlaybackIndex.value + 1}/${playbackPoints.length}\n'
+          snippet:
+              'Point ${currentPlaybackIndex.value + 1}/${playbackPoints.length}\n'
               'Speed: ${routePoint.speed.toStringAsFixed(1)} km/h\n'
               'Time: ${routePoint.formattedTime}',
         ),
@@ -359,7 +371,8 @@ class PlaybackPageController extends GetxController {
         _updatePlaybackMarker(playbackPoints[currentPlaybackIndex.value]);
       } else {
         stopPlayback(); // Stop when done
-        SnackBarHelper.showSnackbar(title: 'Playback', message: 'Playback finished');
+        SnackBarHelper.showSnackbar(
+            title: 'Playback', message: 'Playback finished');
       }
     });
   }
@@ -502,19 +515,19 @@ class PlaybackPageController extends GetxController {
   void updateSelectedDate(DateTime date) {
     selectedDate.value = date;
     focusedDay.value = date;
-    
+
     // Set start time to 12:01:00 and end time to 23:59:00 for the selected date
     final startDateTime = DateTime(date.year, date.month, date.day, 12, 1, 0);
     final endDateTime = DateTime(date.year, date.month, date.day, 23, 59, 0);
-    
+
     final dateFormatter = DateFormat('yyyy-MM-dd');
     final timeFormatter = DateFormat('HH:mm:ss');
-    
+
     startDate.value = dateFormatter.format(startDateTime);
     startTime.value = timeFormatter.format(startDateTime);
     endDate.value = dateFormatter.format(endDateTime);
     endTime.value = timeFormatter.format(endDateTime);
-    
+
     print("Updated date range for ${dateFormatter.format(date)}:");
     print("Start: ${startDate.value} ${startTime.value}");
     print("End: ${endDate.value} ${endTime.value}");
