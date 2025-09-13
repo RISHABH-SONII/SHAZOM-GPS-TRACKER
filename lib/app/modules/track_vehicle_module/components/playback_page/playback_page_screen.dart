@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/playback_page/playback_page_controller.dart';
+import 'package:table_calendar/table_calendar.dart';
 
 class PlaybackPageScreen extends StatelessWidget {
   PlaybackPageScreen({super.key});
@@ -27,7 +28,7 @@ class PlaybackPageScreen extends StatelessWidget {
           ),
         ),
       ),
-      body: Column(children: [
+      body: Stack(children: [
         _timeSpeedInfoBar(),
         Expanded(
           child: Obx(
@@ -38,8 +39,9 @@ class PlaybackPageScreen extends StatelessWidget {
             ),
           ),
         ),
+        _sheet()
       ]),
-      bottomNavigationBar: _bottomRow(context),
+      // bottomNavigationBar: _sheet(),
     );
   }
 
@@ -106,6 +108,92 @@ class PlaybackPageScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _sheet() {
+    return DraggableScrollableSheet(
+      initialChildSize: 0.4,
+      minChildSize: 0.1,
+      maxChildSize: 0.8,
+      builder: (context, scrollController) {
+        DateTime focusedDay = DateTime.now();
+        DateTime? selectedDay;
+        return Container(
+            decoration: const BoxDecoration(
+              color: Colors.black,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+            ),
+            child: SingleChildScrollView(
+              controller: scrollController,
+              child: Column(
+                children: [
+                  _bottomRow(context),
+                  TableCalendar(
+                    firstDay: DateTime.utc(2000, 1, 1),
+                    lastDay: DateTime.utc(2100, 12, 31),
+                    focusedDay: focusedDay,
+                    selectedDayPredicate: (day) {
+                      return isSameDay(selectedDay, day);
+                    },
+                    onDaySelected: (selected, focused) {
+                      selectedDay = selected;
+                      focusedDay = focused;
+                    },
+                    calendarStyle: CalendarStyle(
+                      defaultTextStyle: const TextStyle(color: Colors.white),
+                      weekendTextStyle: const TextStyle(color: Colors.white),
+                      outsideTextStyle: const TextStyle(color: Colors.grey),
+                      selectedDecoration: const BoxDecoration(
+                        color: Colors.pink, // 🔥 pink selection
+                        shape: BoxShape.circle,
+                      ),
+                      todayDecoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: Colors.pink,
+                        shape: BoxShape.rectangle,
+                      ),
+                    ),
+                    headerStyle: const HeaderStyle(
+                      formatButtonVisible: false,
+                      titleCentered: true,
+                      titleTextStyle: TextStyle(color: Colors.white, fontSize: 16),
+                      leftChevronIcon: Icon(Icons.chevron_left, color: Colors.white),
+                      rightChevronIcon: Icon(Icons.chevron_right, color: Colors.white),
+                    ),
+                    daysOfWeekStyle: const DaysOfWeekStyle(
+                      weekdayStyle: TextStyle(color: Colors.white),
+                      weekendStyle: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                  Container(
+                    margin: const EdgeInsets.all(8),
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {},
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.pink,
+                        padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: const Text(
+                        'OK',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ));
+      },
     );
   }
 
