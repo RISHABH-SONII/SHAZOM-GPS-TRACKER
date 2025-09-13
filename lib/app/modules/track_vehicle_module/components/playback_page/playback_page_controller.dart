@@ -85,8 +85,12 @@ class PlaybackPageController extends GetxController {
         for (var outer in response["items"]) {
           if (outer["items"] != null && outer["items"] is List) {
             for (var inner in outer["items"]) {
-              final lat = (inner["lat"] ?? inner["latitude"])?.toDouble();
-              final lng = (inner["lng"] ?? inner["longitude"])?.toDouble();
+              final latRaw = inner["lat"] ?? inner["latitude"];
+              final lngRaw = inner["lng"] ?? inner["longitude"];
+              final lat = latRaw != null ? double.tryParse(latRaw.toString()) : null;
+              final lng = lngRaw != null ? double.tryParse(lngRaw.toString()) : null;
+              // final lat = (inner["lat"] ?? inner["latitude"])?.toDouble();
+              // final lng = (inner["lng"] ?? inner["longitude"])?.toDouble();
               final speed = (inner["speed"] ?? 0).toDouble();
               final timeStr = inner["time"] as String?;
 
@@ -380,6 +384,7 @@ class PlaybackPageController extends GetxController {
 
   void _handleError(dynamic error) {
     errorMessage.value = error.toString();
+    print('Error Message : ${errorMessage.value}');
     SnackBarHelper.showSnackbar(title: 'Error', message: error.toString());
   }
 
