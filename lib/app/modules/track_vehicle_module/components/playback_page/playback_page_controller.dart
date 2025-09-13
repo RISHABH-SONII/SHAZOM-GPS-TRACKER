@@ -30,6 +30,10 @@ class PlaybackPageController extends GetxController {
   final endTime = "12:00:00".obs;
   final vehicleName = "-".obs;
 
+  // Add calendar state management
+  final selectedDate = DateTime.now().obs;
+  final focusedDay = DateTime.now().obs;
+
   final playbackSpeed = 1.obs;
   final List<int> playbackSpeeds = [1, 2, 3, 4, 5, 6];
 
@@ -492,6 +496,28 @@ class PlaybackPageController extends GetxController {
 
       mapController!.animateCamera(CameraUpdate.newLatLngBounds(bounds, 50));
     }
+  }
+
+  // Add this method to update selected date from calendar
+  void updateSelectedDate(DateTime date) {
+    selectedDate.value = date;
+    focusedDay.value = date;
+    
+    // Set start time to 12:01:00 and end time to 23:59:00 for the selected date
+    final startDateTime = DateTime(date.year, date.month, date.day, 12, 1, 0);
+    final endDateTime = DateTime(date.year, date.month, date.day, 23, 59, 0);
+    
+    final dateFormatter = DateFormat('yyyy-MM-dd');
+    final timeFormatter = DateFormat('HH:mm:ss');
+    
+    startDate.value = dateFormatter.format(startDateTime);
+    startTime.value = timeFormatter.format(startDateTime);
+    endDate.value = dateFormatter.format(endDateTime);
+    endTime.value = timeFormatter.format(endDateTime);
+    
+    print("Updated date range for ${dateFormatter.format(date)}:");
+    print("Start: ${startDate.value} ${startTime.value}");
+    print("End: ${endDate.value} ${endTime.value}");
   }
 }
 

@@ -27,9 +27,10 @@ class PlaybackPageScreen extends StatelessWidget {
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
           ),
         ),
+        bottom: PreferredSize(
+            preferredSize: const Size(double.infinity, 50), child: _timeSpeedInfoBar()),
       ),
       body: Stack(children: [
-        _timeSpeedInfoBar(),
         Expanded(
           child: Obx(
             () => Center(
@@ -117,8 +118,6 @@ class PlaybackPageScreen extends StatelessWidget {
       minChildSize: 0.1,
       maxChildSize: 0.8,
       builder: (context, scrollController) {
-        DateTime focusedDay = DateTime.now();
-        DateTime? selectedDay;
         return Container(
             decoration: const BoxDecoration(
               color: Colors.black,
@@ -129,48 +128,54 @@ class PlaybackPageScreen extends StatelessWidget {
               child: Column(
                 children: [
                   _bottomRow(context),
-                  TableCalendar(
-                    firstDay: DateTime.utc(2000, 1, 1),
-                    lastDay: DateTime.utc(2100, 12, 31),
-                    focusedDay: focusedDay,
-                    selectedDayPredicate: (day) {
-                      return isSameDay(selectedDay, day);
-                    },
-                    onDaySelected: (selected, focused) {
-                      selectedDay = selected;
-                      focusedDay = focused;
-                    },
-                    calendarStyle: CalendarStyle(
-                      defaultTextStyle: const TextStyle(color: Colors.white),
-                      weekendTextStyle: const TextStyle(color: Colors.white),
-                      outsideTextStyle: const TextStyle(color: Colors.grey),
-                      selectedDecoration: const BoxDecoration(
-                        color: Colors.pink, // 🔥 pink selection
-                        shape: BoxShape.circle,
-                      ),
-                      todayDecoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: Colors.pink,
-                        shape: BoxShape.rectangle,
-                      ),
-                    ),
-                    headerStyle: const HeaderStyle(
-                      formatButtonVisible: false,
-                      titleCentered: true,
-                      titleTextStyle: TextStyle(color: Colors.white, fontSize: 16),
-                      leftChevronIcon: Icon(Icons.chevron_left, color: Colors.white),
-                      rightChevronIcon: Icon(Icons.chevron_right, color: Colors.white),
-                    ),
-                    daysOfWeekStyle: const DaysOfWeekStyle(
-                      weekdayStyle: TextStyle(color: Colors.white),
-                      weekendStyle: TextStyle(color: Colors.white),
-                    ),
-                  ),
+                  Obx(() => TableCalendar(
+                        firstDay: DateTime.utc(2000, 1, 1),
+                        lastDay: DateTime.now(), // Prevent future date selection
+                        focusedDay: controller.focusedDay.value,
+                        selectedDayPredicate: (day) {
+                          return isSameDay(controller.selectedDate.value, day);
+                        },
+                        onDaySelected: (selected, focused) {
+                          controller.updateSelectedDate(selected);
+                        },
+                        calendarStyle: CalendarStyle(
+                          defaultTextStyle: const TextStyle(color: Colors.white),
+                          weekendTextStyle: const TextStyle(color: Colors.white),
+                          outsideTextStyle: const TextStyle(color: Colors.grey),
+                          selectedDecoration: const BoxDecoration(
+                            color: Colors.pink, // 🔥 pink selection
+                            shape: BoxShape.circle,
+                          ),
+                          todayDecoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            color: Colors.pink,
+                            shape: BoxShape.rectangle,
+                          ),
+                        ),
+                        headerStyle: const HeaderStyle(
+                          formatButtonVisible: false,
+                          titleCentered: true,
+                          titleTextStyle: TextStyle(color: Colors.white, fontSize: 16),
+                          leftChevronIcon: Icon(Icons.chevron_left, color: Colors.white),
+                          rightChevronIcon:
+                              Icon(Icons.chevron_right, color: Colors.white),
+                        ),
+                        daysOfWeekStyle: const DaysOfWeekStyle(
+                          weekdayStyle: TextStyle(color: Colors.white),
+                          weekendStyle: TextStyle(color: Colors.white),
+                        ),
+                      )),
                   Container(
                     margin: const EdgeInsets.all(8),
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        if (controller.isPlaying.value) {
+                          controller.resetPlayback();
+                        } else {
+                          controller.getPlayBackHistory();
+                        }
+                      },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.pink,
                         padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
@@ -179,12 +184,14 @@ class PlaybackPageScreen extends StatelessWidget {
                         ),
                         elevation: 0,
                       ),
-                      child: const Text(
-                        'OK',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                      child: Obx(
+                        () => Text(
+                          controller.isPlaying.value ? 'STOP' : 'OK',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -198,51 +205,35 @@ class PlaybackPageScreen extends StatelessWidget {
   }
 
   Widget _bottomRow(BuildContext context) {
-    return Obx(
-      () => Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-        decoration: const BoxDecoration(
-          color: Colors.black,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
-          boxShadow: [
-            BoxShadow(
-              blurRadius: 6,
-              color: Colors.black26,
-              offset: Offset(0, -2),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            // Start datetime (take available space)
-            Expanded(child: _dateTimeWidget(context, true)),
-
-            // Separator
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8.0),
-              child: Text(
-                "To",
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-              ),
-            ),
-
-            Expanded(child: _dateTimeWidget(context, false)),
-
-            const SizedBox(width: 10),
-
-            _circlePlayButton(),
-
-            const SizedBox(width: 10),
-
-            _speedDropdown(),
-
-            const SizedBox(width: 10),
-
-            _rightPlayButton(),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // // Start datetime (take available space)
+          // Expanded(child: _dateTimeWidget(context, true)),
+          //
+          // // Separator
+          // const Padding(
+          //   padding: EdgeInsets.symmetric(horizontal: 8.0),
+          //   child: Text(
+          //     "To",
+          //     style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          //   ),
+          // ),
+          //
+          // Expanded(child: _dateTimeWidget(context, false)),
+          //
+          // const SizedBox(width: 10),
+          //
+          // _circlePlayButton(),
+          //
+          // const SizedBox(width: 10),
+          _speedDropdown(),
+          const SizedBox(width: 10),
+          _rightPlayButton(),
+        ],
       ),
     );
   }
