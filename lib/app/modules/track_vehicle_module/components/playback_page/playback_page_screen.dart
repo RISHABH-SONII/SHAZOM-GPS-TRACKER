@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:lottie/lottie.dart' as lottie;
 import 'package:shazomgps/app/modules/track_vehicle_module/components/playback_page/playback_page_controller.dart';
 import 'package:table_calendar/table_calendar.dart';
 
@@ -35,7 +36,9 @@ class PlaybackPageScreen extends StatelessWidget {
           child: Obx(
             () => Center(
               child: controller.isLoading.value
-                  ? const CircularProgressIndicator()
+                  ? lottie.Lottie.asset(
+                      'assets/images/map_search.json',
+                    )
                   : _mapWidget(),
             ),
           ),
