@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart'; // Add this for compute
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
@@ -12,6 +13,39 @@ import 'package:shazomgps/app/networking/api_client.dart';
 import 'package:shazomgps/app/networking/dio_interceptor.dart';
 import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
 import 'package:shazomgps/app/utils/snackBar.dart';
+import 'dart:isolate';
+import 'dart:convert';
+
+// Data classes for isolate communication
+class ApiRequestData {
+  final String token;
+  final int deviceId;
+  final String startDate;
+  final String startTime;
+  final String endDate;
+  final String endTime;
+  final bool snapToRoad;
+
+  ApiRequestData({
+    required this.token,
+    required this.deviceId,
+    required this.startDate,
+    required this.startTime,
+    required this.endDate,
+    required this.endTime,
+    required this.snapToRoad,
+  });
+}
+
+class ProcessedPlaybackData {
+  final List<Map<String, dynamic>> routePointsJson;
+  final String? error;
+
+  ProcessedPlaybackData({
+    required this.routePointsJson,
+    this.error,
+  });
+}
 
 class PlaybackPageController extends GetxController {
   // Custom marker icons
@@ -61,7 +95,7 @@ class PlaybackPageController extends GetxController {
     }
   }
 
-  Future<void> getPlayBackHistory({
+  Future<void> getPlayBackHistoryWithIsolate({
     int? deviceId = 5513,
     bool? snapToRoad = true,
   }) async {
@@ -69,133 +103,46 @@ class PlaybackPageController extends GetxController {
       _setLoadingState(true);
       final token = await _getValidToken();
 
-      print("Fetching history from ${startDate.value} ${startTime.value} "
-          "to ${endDate.value} ${endTime.value}");
+      if (kDebugMode) {
+        print("Starting API call and processing in isolate...");
+      }
 
-      final response = await _apiClient.getHistory(
-        snapToRoad!,
-        "en",
-        token,
-        deviceId!,
-        startDate.value,
-        startTime.value,
-        endDate.value,
-        endTime.value,
+      // Process everything in isolate - API call + data processing
+      final processedData = await _processEverythingInIsolate(
+        token: token,
+        deviceId: deviceId!,
+        snapToRoad: snapToRoad!,
+        startDate: startDate.value,
+        startTime: startTime.value,
+        endDate: endDate.value,
+        endTime: endTime.value,
       );
 
-      final List<RoutePoint> routePoints = []; // Changed to RoutePoint list
-
-      if (response["items"] != null && response["items"] is List) {
-        for (var outer in response["items"]) {
-          if (outer["items"] != null && outer["items"] is List) {
-            for (var inner in outer["items"]) {
-              final latRaw = inner["lat"] ?? inner["latitude"];
-              final lngRaw = inner["lng"] ?? inner["longitude"];
-              final lat =
-                  latRaw != null ? double.tryParse(latRaw.toString()) : null;
-              final lng =
-                  lngRaw != null ? double.tryParse(lngRaw.toString()) : null;
-              // final lat = (inner["lat"] ?? inner["latitude"])?.toDouble();
-              // final lng = (inner["lng"] ?? inner["longitude"])?.toDouble();
-              final speed = (inner["speed"] ?? 0).toDouble();
-              final timeStr = inner["time"] as String?;
-
-              if (lat != null && lng != null && timeStr != null) {
-                // Parse the time string (format: "27-08-2025 12:00:17 AM")
-                DateTime? parsedTime;
-                try {
-                  // You might need to adjust this parsing based on your exact time format
-                  parsedTime = _parseTimeString(timeStr);
-                } catch (e) {
-                  print("Error parsing time: $timeStr");
-                  continue; // Skip this point if time parsing fails
-                }
-
-                if (parsedTime != null) {
-                  routePoints.add(RoutePoint(
-                    position: LatLng(lat, lng),
-                    time: parsedTime,
-                    speed: speed,
-                    formattedTime: timeStr,
-                  ));
-                }
-              }
-            }
-          }
-        }
+      if (processedData.error != null) {
+        throw Exception(processedData.error);
       }
 
-      // STEP 2: Sort points by time before creating polylines
-      routePoints.sort((a, b) => a.time.compareTo(b.time));
-
-      if (routePoints.isNotEmpty) {
-        // Extract just the LatLng positions for polylines
-        final List<LatLng> positions =
-            routePoints.map((point) => point.position).toList();
-
-        polylines.value = {
-          Polyline(
-            polylineId: const PolylineId("route"),
-            points: positions,
-            color: const Color(0xFF2E7D32),
-            width: 5,
-          ),
-        };
-
-        // Start marker
-        markers.add(
-          Marker(
-            markerId: const MarkerId("start"),
-            position: positions.first,
-            infoWindow: const InfoWindow(title: "Start"),
-            icon: startMarkerIcon ??
-                BitmapDescriptor.defaultMarkerWithHue(
-                    BitmapDescriptor.hueGreen),
-          ),
-        );
-
-        // End marker
-        markers.add(
-          Marker(
-            markerId: const MarkerId("end"),
-            position: positions.last,
-            infoWindow: const InfoWindow(title: "End"),
-            icon: endMarkerIcon ??
-                BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
-          ),
-        );
-
-        // Tail (last N points)
-        const int tailLength = 5;
-        if (positions.length > tailLength) {
-          polylines.add(
-            Polyline(
-              polylineId: const PolylineId("tail"),
-              points: positions.sublist(
-                  positions.length - tailLength, positions.length),
-              color: Colors.orange,
-              width: 4,
-            ),
-          );
-        }
-
-        playbackPoints = routePoints; // Save full RoutePoint data for playback
-        currentPlaybackIndex.value = 0; // Start from first point
-
-        // Initialize current time and speed
-        if (routePoints.isNotEmpty) {
-          currentTime.value = routePoints.first.formattedTime;
-          currentSpeed.value = routePoints.first.speed;
-          _updatePlaybackMarker(routePoints.first);
-        }
-
-        _fitPolylineBounds(positions);
-      } else {
-        SnackBarHelper.showSnackbar(
-          title: "No Data",
-          message: "No historical route found for this time range.",
-        );
+      if (kDebugMode) {
+        print("Data processed, creating route points...");
       }
+
+      // Convert processed data to RoutePoint objects
+      final List<RoutePoint> routePoints =
+          processedData.routePointsJson.map((data) {
+        return RoutePoint(
+          position: LatLng(data['lat'] as double, data['lng'] as double),
+          time: DateTime.fromMillisecondsSinceEpoch(data['timestamp'] as int),
+          speed: data['speed'] as double,
+          formattedTime: data['formattedTime'] as String,
+        );
+      }).toList();
+
+      if (kDebugMode) {
+        print("Route points created: ${routePoints.length}");
+      }
+
+      // Update UI with processed data
+      await _updateUIWithRouteData(routePoints);
     } on DioException catch (e) {
       DioInterceptor.handleApiError(e);
       errorMessage.value = DioInterceptor.getCustomErrorMessage(e);
@@ -203,10 +150,133 @@ class PlaybackPageController extends GetxController {
       SnackBarHelper.showSnackbar(
           title: 'Timeout', message: 'Request took too long');
     } catch (e) {
+      if (kDebugMode) {
+        print("Error in getPlayBackHistoryWithIsolate: $e");
+      }
       _handleError(e);
     } finally {
       _setLoadingState(false);
     }
+  }
+
+  // Helper method to process everything in isolate
+  Future<ProcessedPlaybackData> _processEverythingInIsolate({
+    required String token,
+    required int deviceId,
+    required bool snapToRoad,
+    required String startDate,
+    required String startTime,
+    required String endDate,
+    required String endTime,
+  }) async {
+    try {
+      // Create request data
+      final requestData = ApiRequestData(
+        token: token,
+        deviceId: deviceId,
+        snapToRoad: snapToRoad,
+        startDate: startDate,
+        startTime: startTime,
+        endDate: endDate,
+        endTime: endTime,
+      );
+
+      // Use compute to run everything in isolate
+      final result = await compute(_processApiAndDataInIsolate, requestData);
+
+      return result;
+    } catch (e) {
+      if (kDebugMode) {
+        print("Error in isolate processing: $e");
+      }
+      return ProcessedPlaybackData(
+        routePointsJson: [],
+        error: e.toString(),
+      );
+    }
+  }
+
+  // Helper method to update UI with route data
+  Future<void> _updateUIWithRouteData(List<RoutePoint> routePoints) async {
+    if (routePoints.isNotEmpty) {
+      // Extract just the LatLng positions for polylines
+      final List<LatLng> positions =
+          routePoints.map((point) => point.position).toList();
+
+      polylines.value = {
+        Polyline(
+          polylineId: const PolylineId("route"),
+          points: positions,
+          color: const Color(0xFF2E7D32),
+          width: 5,
+        ),
+      };
+
+      // Start marker
+      markers.add(
+        Marker(
+          markerId: const MarkerId("start"),
+          position: positions.first,
+          infoWindow: const InfoWindow(title: "Start"),
+          icon: startMarkerIcon ??
+              BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
+        ),
+      );
+
+      // End marker
+      markers.add(
+        Marker(
+          markerId: const MarkerId("end"),
+          position: positions.last,
+          infoWindow: const InfoWindow(title: "End"),
+          icon: endMarkerIcon ??
+              BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+        ),
+      );
+
+      // Tail (last N points)
+      const int tailLength = 5;
+      if (positions.length > tailLength) {
+        polylines.add(
+          Polyline(
+            polylineId: const PolylineId("tail"),
+            points: positions.sublist(
+                positions.length - tailLength, positions.length),
+            color: Colors.orange,
+            width: 4,
+          ),
+        );
+      }
+
+      playbackPoints = routePoints; // Save full RoutePoint data for playback
+      currentPlaybackIndex.value = 0; // Start from first point
+
+      // Initialize current time and speed
+      if (routePoints.isNotEmpty) {
+        currentTime.value = routePoints.first.formattedTime;
+        currentSpeed.value = routePoints.first.speed;
+        _updatePlaybackMarker(routePoints.first);
+      }
+
+      _fitPolylineBounds(positions);
+    } else {
+      SnackBarHelper.showSnackbar(
+        title: "No Data",
+        message: "No historical route found for this time range.",
+      );
+    }
+  }
+
+  // Update the existing getPlayBackHistory method to use the isolate version
+  Future<void> getPlayBackHistory({
+    int? deviceId = 5513,
+    bool? snapToRoad = true,
+  }) async {
+    // Use the isolate version instead
+    await getPlayBackHistoryWithIsolate(
+      deviceId: deviceId,
+      snapToRoad: snapToRoad,
+    );
   }
 
   Future<void> _loadCustomMarkers() async {
@@ -285,39 +355,41 @@ class PlaybackPageController extends GetxController {
   // Add this helper method to parse time strings
   DateTime? _parseTimeString(String timeStr) {
     try {
-      // Parse format like "27-08-2025 12:00:17 AM"
+      // Adjust this parsing based on your exact time format
+      // Example: "27-08-2025 12:00:17 AM"
       final parts = timeStr.split(' ');
-      if (parts.length != 3) return null;
+      if (parts.length >= 2) {
+        final datePart = parts[0];
+        final timePart = parts[1];
+        final ampm = parts.length > 2 ? parts[2] : '';
 
-      final datePart = parts[0]; // "27-08-2025"
-      final timePart = parts[1]; // "12:00:17"
-      final amPm = parts[2]; // "AM" or "PM"
+        final dateParts = datePart.split('-');
+        if (dateParts.length == 3) {
+          final day = int.parse(dateParts[0]);
+          final month = int.parse(dateParts[1]);
+          final year = int.parse(dateParts[2]);
 
-      final dateParts = datePart.split('-');
-      final timeParts = timePart.split(':');
+          final timeParts = timePart.split(':');
+          if (timeParts.length == 3) {
+            int hour = int.parse(timeParts[0]);
+            final minute = int.parse(timeParts[1]);
+            final second = int.parse(timeParts[2]);
 
-      if (dateParts.length != 3 || timeParts.length != 3) return null;
+            // Handle AM/PM
+            if (ampm.toUpperCase() == 'PM' && hour != 12) {
+              hour += 12;
+            } else if (ampm.toUpperCase() == 'AM' && hour == 12) {
+              hour = 0;
+            }
 
-      final day = int.parse(dateParts[0]);
-      final month = int.parse(dateParts[1]);
-      final year = int.parse(dateParts[2]);
-
-      int hour = int.parse(timeParts[0]);
-      final minute = int.parse(timeParts[1]);
-      final second = int.parse(timeParts[2]);
-
-      // Convert to 24-hour format
-      if (amPm.toUpperCase() == 'PM' && hour != 12) {
-        hour += 12;
-      } else if (amPm.toUpperCase() == 'AM' && hour == 12) {
-        hour = 0;
+            return DateTime(year, month, day, hour, minute, second);
+          }
+        }
       }
-
-      return DateTime(year, month, day, hour, minute, second);
     } catch (e) {
-      print("Error parsing time string: $timeStr - $e");
-      return null;
+      print("Error parsing time: $timeStr - $e");
     }
+    return null;
   }
 
   void _updatePlaybackMarker(RoutePoint routePoint) {
@@ -546,4 +618,122 @@ class RoutePoint {
     required this.speed,
     required this.formattedTime,
   });
+}
+
+// Heavy data processing function for isolate
+Future<ProcessedPlaybackData> _processApiAndDataInIsolate(
+    ApiRequestData requestData) async {
+  try {
+    // Create API client in isolate
+    final apiClient = ApiClient();
+
+    // Make API call in isolate
+    final response = await apiClient.getHistory(
+      requestData.snapToRoad,
+      "en",
+      requestData.token,
+      requestData.deviceId,
+      requestData.startDate,
+      requestData.startTime,
+      requestData.endDate,
+      requestData.endTime,
+    );
+
+    // Process the response data in isolate
+    final List<Map<String, dynamic>> routePointsJson = [];
+
+    if (response["items"] != null && response["items"] is List) {
+      for (var outer in response["items"]) {
+        if (outer["items"] != null && outer["items"] is List) {
+          for (var inner in outer["items"]) {
+            final latRaw = inner["lat"] ?? inner["latitude"];
+            final lngRaw = inner["lng"] ?? inner["longitude"];
+            final lat =
+                latRaw != null ? double.tryParse(latRaw.toString()) : null;
+            final lng =
+                lngRaw != null ? double.tryParse(lngRaw.toString()) : null;
+            final speed = (inner["speed"] ?? 0).toDouble();
+            final timeStr = inner["time"] as String?;
+
+            if (lat != null && lng != null && timeStr != null) {
+              // Parse the time string
+              DateTime? parsedTime;
+              try {
+                parsedTime = _parseTimeStringInIsolate(timeStr);
+              } catch (e) {
+                continue; // Skip this point if time parsing fails
+              }
+
+              if (parsedTime != null) {
+                routePointsJson.add({
+                  'lat': lat,
+                  'lng': lng,
+                  'speed': speed,
+                  'timeStr': timeStr,
+                  'formattedTime': timeStr,
+                  'timestamp': parsedTime.millisecondsSinceEpoch,
+                });
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Sort points by time
+    routePointsJson.sort((a, b) {
+      final timeA = a['timestamp'] as int;
+      final timeB = b['timestamp'] as int;
+      return timeA.compareTo(timeB);
+    });
+
+    return ProcessedPlaybackData(routePointsJson: routePointsJson);
+  } catch (e) {
+    return ProcessedPlaybackData(
+      routePointsJson: [],
+      error: "Error processing data: $e",
+    );
+  }
+}
+
+// Time parsing function for isolate
+DateTime? _parseTimeStringInIsolate(String timeStr) {
+  try {
+    // Adjust this parsing based on your exact time format
+    // Example: "27-08-2025 12:00:17 AM"
+    final parts = timeStr.split(' ');
+    if (parts.length >= 2) {
+      final datePart = parts[0];
+      final timePart = parts[1];
+      final ampm = parts.length > 2 ? parts[2] : '';
+
+      final dateParts = datePart.split('-');
+      if (dateParts.length == 3) {
+        final day = int.parse(dateParts[0]);
+        final month = int.parse(dateParts[1]);
+        final year = int.parse(dateParts[2]);
+
+        final timeParts = timePart.split(':');
+        if (timeParts.length == 3) {
+          int hour = int.parse(timeParts[0]);
+          final minute = int.parse(timeParts[1]);
+          final second = int.parse(timeParts[2]);
+
+          // Handle AM/PM
+          if (ampm.toUpperCase() == 'PM' && hour != 12) {
+            hour += 12;
+          } else if (ampm.toUpperCase() == 'AM' && hour == 12) {
+            hour = 0;
+          }
+
+          return DateTime(year, month, day, hour, minute, second);
+        }
+      }
+    }
+  } catch (e) {
+    if (kDebugMode) {
+      print("Error parsing time: $timeStr - $e");
+    }
+  }
+  return null;
 }

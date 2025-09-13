@@ -4,6 +4,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:lottie/lottie.dart' as lottie;
 import 'package:shazomgps/app/modules/track_vehicle_module/components/playback_page/playback_page_controller.dart';
 import 'package:table_calendar/table_calendar.dart';
+import 'dart:isolate';
+import 'package:shazomgps/app/modules/track_vehicle_module/components/playback_page/playback_isolate.dart';
 
 class PlaybackPageScreen extends StatelessWidget {
   PlaybackPageScreen({super.key});
