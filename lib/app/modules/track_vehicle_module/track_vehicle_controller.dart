@@ -1180,3 +1180,15 @@ class TrackController extends GetxController {
 //     }
 //   }
 // }
+
+//     isFollowing.value = true;
+//     if (mapController != null && currentLocation.value != null) {
+//       final camPos = CameraPosition(
+//         target: currentLocation.value!,
+//         zoom: zoomLevel.value,
+//       );
+//       await mapController!.animateCamera(CameraUpdate.newCameraPosition(camPos));
+//       cameraPosition.value = camPos;
+//     }
+//   }
+// }

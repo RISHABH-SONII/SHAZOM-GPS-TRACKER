@@ -7,9 +7,42 @@ import 'package:table_calendar/table_calendar.dart';
 import 'dart:isolate';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/playback_page/playback_isolate.dart';
 
-class PlaybackPageScreen extends StatelessWidget {
-  PlaybackPageScreen({super.key});
+class PlaybackPageScreen extends StatefulWidget {
+  final int? deviceId;
+  final String? vehicleName;
+  
+  PlaybackPageScreen({super.key, this.deviceId, this.vehicleName});
+
+  @override
+  State<PlaybackPageScreen> createState() => _PlaybackPageScreenState();
+}
+
+class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
   final controller = Get.put(PlaybackPageController());
+  bool _hasShownInitialCalendar = false;
+
+  @override
+  void initState() {
+    super.initState();
+    
+    // Set deviceId and vehicleName immediately if provided
+    if (widget.deviceId != null) {
+      controller.deviceId = widget.deviceId;
+      print("PlaybackPageScreen - Device ID set from widget: ${widget.deviceId}");
+    }
+    if (widget.vehicleName != null) {
+      controller.vehicleName.value = widget.vehicleName!;
+      print("PlaybackPageScreen - Vehicle name set from widget: ${widget.vehicleName}");
+    }
+    
+    // Show calendar bottom sheet after the widget is built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_hasShownInitialCalendar) {
+        _hasShownInitialCalendar = true;
+        _showCalendarBottomSheet(context);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -131,83 +164,241 @@ class PlaybackPageScreen extends StatelessWidget {
               child: Column(
                 children: [
                   _bottomRow(context),
-                  Obx(() => controller.showCalendar.value ? TableCalendar(
-                        firstDay: DateTime.utc(2000, 1, 1),
-                        lastDay:
-                            DateTime.now(), // Prevent future date selection
-                        focusedDay: controller.focusedDay.value,
-                        selectedDayPredicate: (day) {
-                          return isSameDay(controller.selectedDate.value, day);
-                        },
-                        onDaySelected: (selected, focused) {
-                          controller.updateSelectedDate(selected);
-                        },
-                        calendarStyle: CalendarStyle(
-                          defaultTextStyle:
-                              const TextStyle(color: Colors.white),
-                          weekendTextStyle:
-                              const TextStyle(color: Colors.white),
-                          outsideTextStyle: const TextStyle(color: Colors.grey),
-                          selectedDecoration: const BoxDecoration(
-                            color: Colors.pink, // 🔥 pink selection
-                            shape: BoxShape.circle,
-                          ),
-                          todayDecoration: const BoxDecoration(
-                            color: Colors.transparent,
-                          ),
-                        ),
-                        headerStyle: const HeaderStyle(
-                          formatButtonVisible: false,
-                          titleCentered: true,
-                          titleTextStyle:
-                              TextStyle(color: Colors.white, fontSize: 16),
-                          leftChevronIcon:
-                              Icon(Icons.chevron_left, color: Colors.white),
-                          rightChevronIcon:
-                              Icon(Icons.chevron_right, color: Colors.white),
-                        ),
-                        daysOfWeekStyle: const DaysOfWeekStyle(
-                          weekdayStyle: TextStyle(color: Colors.white),
-                          weekendStyle: TextStyle(color: Colors.white),
-                        ),
-                      ) : const SizedBox.shrink()),
-                  Container(
-                    margin: const EdgeInsets.all(8),
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        if (controller.isPlaying.value) {
-                          controller.resetPlayback();
-                        } else {
-                          controller.getPlayBackHistory(deviceId: controller.deviceId);
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.pink,
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 15, horizontal: 10),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        elevation: 0,
-                      ),
-                      child: Obx(
-                        () => Text(
-                          controller.isPlaying.value ? 'STOP' : 'OK',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
+                  // Replace calendar with dummy list
+                  _dummyListWidget(),
+                  // Container(
+                  //   margin: const EdgeInsets.all(8),
+                  //   width: double.infinity,
+                  //   child: ElevatedButton(
+                  //     onPressed: () {
+                  //       if (controller.isPlaying.value) {
+                  //         controller.resetPlayback();
+                  //       } else {
+                  //         controller.getPlayBackHistory(deviceId: controller.deviceId);
+                  //       }
+                  //     },
+                  //     style: ElevatedButton.styleFrom(
+                  //       backgroundColor: Colors.pink,
+                  //       padding: const EdgeInsets.symmetric(
+                  //           vertical: 15, horizontal: 10),
+                  //       shape: RoundedRectangleBorder(
+                  //         borderRadius: BorderRadius.circular(8),
+                  //       ),
+                  //       elevation: 0,
+                  //     ),
+                  //     child: Obx(
+                  //       () => Text(
+                  //         controller.isPlaying.value ? 'STOP' : 'OK',
+                  //         style: const TextStyle(
+                  //           color: Colors.white,
+                  //           fontSize: 16,
+                  //           fontWeight: FontWeight.w600,
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
+                  // const SizedBox(height: 20),
                 ],
               ),
             ));
       },
+    );
+  }
+
+  // Add dummy list widget to replace calendar
+  Widget _dummyListWidget() {
+    return Container(
+      margin: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Recent History',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            height: 200,
+            child: ListView.builder(
+              itemCount: 5, // Dummy data count
+              itemBuilder: (context, index) {
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[800],
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.grey[600]!, width: 1),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.history,
+                        color: Colors.pink,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Trip ${index + 1}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              'Duration: ${(index + 1) * 2}h ${(index + 1) * 15}m',
+                              style: TextStyle(
+                                color: Colors.grey[400],
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Text(
+                        '${(index + 1) * 15} km',
+                        style: const TextStyle(
+                          color: Colors.pink,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Add method to show calendar bottom sheet
+  void _showCalendarBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        height: MediaQuery.of(context).size.height * 0.7,
+        decoration: const BoxDecoration(
+          color: Color(0xff28282b),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+        ),
+        child: Column(
+          children: [
+            // Handle bar
+            Container(
+              margin: const EdgeInsets.only(top: 12),
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey[600],
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            // Title
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Select Date',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(
+                      Icons.close,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Calendar
+            Expanded(
+              child: Obx(() => TableCalendar(
+                    firstDay: DateTime.utc(2000, 1, 1),
+                    lastDay: DateTime.now(),
+                    focusedDay: controller.focusedDay.value,
+                    selectedDayPredicate: (day) {
+                      return isSameDay(controller.selectedDate.value, day);
+                    },
+                    onDaySelected: (selected, focused) {
+                      controller.updateSelectedDate(selected);
+                    },
+                    calendarStyle: CalendarStyle(
+                      defaultTextStyle: const TextStyle(color: Colors.white),
+                      weekendTextStyle: const TextStyle(color: Colors.white),
+                      outsideTextStyle: const TextStyle(color: Colors.grey),
+                      selectedDecoration: const BoxDecoration(
+                        color: Colors.pink,
+                        shape: BoxShape.circle,
+                      ),
+                      todayDecoration: const BoxDecoration(
+                        color: Colors.transparent,
+                      ),
+                    ),
+                    headerStyle: const HeaderStyle(
+                      formatButtonVisible: false,
+                      titleCentered: true,
+                      titleTextStyle: TextStyle(color: Colors.white, fontSize: 16),
+                      leftChevronIcon: Icon(Icons.chevron_left, color: Colors.white),
+                      rightChevronIcon: Icon(Icons.chevron_right, color: Colors.white),
+                    ),
+                    daysOfWeekStyle: const DaysOfWeekStyle(
+                      weekdayStyle: TextStyle(color: Colors.white),
+                      weekendStyle: TextStyle(color: Colors.white),
+                    ),
+                  )),
+            ),
+            // OK Button
+            Container(
+              margin: const EdgeInsets.all(16),
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context); // Close the bottom sheet
+                  controller.getPlayBackHistory(deviceId: controller.deviceId);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.pink,
+                  padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  elevation: 0,
+                ),
+                child: const Text(
+                  'OK',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -570,11 +761,11 @@ class PlaybackPageScreen extends StatelessWidget {
           itemCount: controller.dateList.length + 1, // +1 for calendar icon
           itemBuilder: (context, index) {
             if (index == controller.dateList.length) {
-              // Calendar icon at the end
+              // Calendar icon at the end - now opens bottom sheet
               return Container(
                 margin: const EdgeInsets.only(left: 8),
                 child: GestureDetector(
-                  onTap: controller.toggleCalendar,
+                  onTap: () => _showCalendarBottomSheet(context), // Updated to show bottom sheet
                   child: Container(
                     width: 50,
                     height: 40,
@@ -665,3 +856,4 @@ class PlaybackPageScreen extends StatelessWidget {
     }
   }
 }
+

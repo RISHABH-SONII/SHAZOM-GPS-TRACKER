@@ -87,7 +87,6 @@ class PlaybackPageController extends GetxController {
   int? deviceId;
   
   // Date list state
-  final RxBool showCalendar = true.obs;
   final RxList<DateTime> dateList = <DateTime>[].obs;
   final selectedDateFromList = DateTime.now().obs;
 
@@ -97,11 +96,31 @@ class PlaybackPageController extends GetxController {
     await _loadCustomMarkers();
     setTodayTwoHourWindow();
     generateDateList(); // Initialize date list
+    
     final args = Get.arguments;
+    print("PlaybackPageController - Received arguments: $args");
+    
     if (args != null) {
-      vehicleName.value = args['name'];
+      vehicleName.value = args['name'] ?? '-';
       deviceId = args['id'];
-      // Removed automatic API call - now only called when user clicks OK button
+      print("PlaybackPageController - Device ID from args: $deviceId");
+      print("PlaybackPageController - Vehicle name: ${vehicleName.value}");
+      
+      // Check if the ID is actually null
+      if (deviceId == null) {
+        print("PlaybackPageController - WARNING: Device ID is null in arguments!");
+        print("PlaybackPageController - Full arguments: $args");
+      }
+    } else {
+      print("PlaybackPageController - No arguments received");
+    }
+    
+    // Only set fallback if deviceId is actually null
+    if (deviceId == null) {
+      print("PlaybackPageController - Device ID is null, using fallback: 5513");
+      deviceId = 5513; // Default fallback
+    } else {
+      print("PlaybackPageController - Using device ID: $deviceId");
     }
   }
 
@@ -279,7 +298,7 @@ class PlaybackPageController extends GetxController {
 
   // Update the existing getPlayBackHistory method to use the isolate version
   Future<void> getPlayBackHistory({
-    int? deviceId = 5513,
+    int? deviceId,
     bool? snapToRoad = true,
   }) async {
     // Use the isolate version instead
@@ -640,10 +659,7 @@ class PlaybackPageController extends GetxController {
     selectedDateFromList.refresh();
   }
 
-  // Toggle calendar visibility
-  void toggleCalendar() {
-    showCalendar.value = !showCalendar.value;
-  }
+  // Remove toggleCalendar method as it's no longer needed
 }
 
 class RoutePoint {

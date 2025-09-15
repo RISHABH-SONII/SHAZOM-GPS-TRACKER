@@ -68,7 +68,10 @@ abstract class AppPages {
     ),
     GetPage(
       name: Routes.playBackScreen,
-      page: () => PlaybackPageScreen(),
+      page: () => PlaybackPageScreen(
+        deviceId: Get.arguments?['id'],
+        vehicleName: Get.arguments?['name'],
+      ),
       binding: PlaybackPageBinding(),
     ),
     GetPage(
