@@ -179,7 +179,7 @@ class PlaybackPageScreen extends StatelessWidget {
                         if (controller.isPlaying.value) {
                           controller.resetPlayback();
                         } else {
-                          controller.getPlayBackHistory();
+                          controller.getPlayBackHistory(deviceId: controller.deviceId);
                         }
                       },
                       style: ElevatedButton.styleFrom(
@@ -216,9 +216,8 @@ class PlaybackPageScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
       child: Column(
         children: [
-          _enhancedInfoSection(),
-          const SizedBox(height: 16),
-          // Controls row
+          // _enhancedInfoSection(),
+          // const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -531,7 +530,7 @@ class PlaybackPageScreen extends StatelessWidget {
             if (controller.isPlaying.value) {
               controller.resetPlayback();
             } else {
-              controller.getPlayBackHistory();
+              controller.getPlayBackHistory(deviceId: controller.deviceId);
             }
           },
         ),

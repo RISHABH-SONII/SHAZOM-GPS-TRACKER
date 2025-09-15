@@ -82,6 +82,9 @@ class PlaybackPageController extends GetxController {
 
   final RxString currentTime = "".obs;
   final RxDouble currentSpeed = 0.0.obs;
+  
+  // Store device ID for API calls
+  int? deviceId;
 
   @override
   Future<void> onInit() async {
@@ -91,7 +94,8 @@ class PlaybackPageController extends GetxController {
     final args = Get.arguments;
     if (args != null) {
       vehicleName.value = args['name'];
-      getPlayBackHistory(deviceId: args['id']);
+      deviceId = args['id'];
+      // Removed automatic API call - now only called when user clicks OK button
     }
   }
 
