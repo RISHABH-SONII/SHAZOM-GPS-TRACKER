@@ -56,7 +56,7 @@ dependencies:
   fl_chart: ^0.71.0
   dio: ^5.9.0
   pretty_dio_logger: ^1.4.0
-  retrofit_generator: ^9.6.0
+  retrofit_generator: ^9.2.0
   retrofit: ^4.6.0
   fluentui_system_icons: ^1.1.273
   geocoding: ^4.0.0
