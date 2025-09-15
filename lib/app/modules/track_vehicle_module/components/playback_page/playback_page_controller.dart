@@ -85,12 +85,18 @@ class PlaybackPageController extends GetxController {
   
   // Store device ID for API calls
   int? deviceId;
+  
+  // Date list state
+  final RxBool showCalendar = true.obs;
+  final RxList<DateTime> dateList = <DateTime>[].obs;
+  final selectedDateFromList = DateTime.now().obs;
 
   @override
   Future<void> onInit() async {
     super.onInit();
     await _loadCustomMarkers();
     setTodayTwoHourWindow();
+    generateDateList(); // Initialize date list
     final args = Get.arguments;
     if (args != null) {
       vehicleName.value = args['name'];
@@ -607,6 +613,36 @@ class PlaybackPageController extends GetxController {
     print("Updated date range for ${dateFormatter.format(date)}:");
     print("Start: ${startDate.value} ${startTime.value}");
     print("End: ${endDate.value} ${endTime.value}");
+  }
+
+  // Generate date list from 1st of month to today
+  void generateDateList() {
+    final now = DateTime.now();
+    final firstDayOfMonth = DateTime(now.year, now.month, 1);
+    final today = DateTime(now.year, now.month, now.day);
+    
+    dateList.clear();
+    
+    // Generate dates from 1st of the month to today
+    for (int i = 0; i <= today.difference(firstDayOfMonth).inDays; i++) {
+      dateList.add(firstDayOfMonth.add(Duration(days: i)));
+    }
+    
+    // Set today as selected by default
+    selectedDateFromList.value = today;
+  }
+
+  // Handle date selection from the list
+  void selectDateFromList(DateTime date) {
+    selectedDateFromList.value = date;
+    updateSelectedDate(date);
+    // Force UI refresh
+    selectedDateFromList.refresh();
+  }
+
+  // Toggle calendar visibility
+  void toggleCalendar() {
+    showCalendar.value = !showCalendar.value;
   }
 }
 
