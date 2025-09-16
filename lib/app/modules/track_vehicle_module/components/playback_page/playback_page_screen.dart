@@ -77,6 +77,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                 : _mapWidget(),
           ),
         ),
+
         _sheet()
       ]),
     );
@@ -149,35 +150,37 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
   }
 
   Widget _sheet() {
-    return DraggableScrollableSheet(
-      initialChildSize: 0.5,
-      minChildSize: 0.1,
-      maxChildSize: 0.7,
-      builder: (context, scrollController) {
-        return Container(
-            decoration: const BoxDecoration(
-              color: Color(0xff28282b),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
-            ),
-            child: Column(
-              children: [
-                // Fixed bottom row at the top
-                _bottomRow(context),
-                // Scrollable content below
-                Expanded(
-                  child: SingleChildScrollView(
-                    controller: scrollController,
-                    child: Column(
-                      children: [
-                        // Replace calendar with dummy list
-                        _dummyListWidget(),
-                      ],
+    return Obx(
+       () => controller.isLoading.value? const SizedBox.shrink(): DraggableScrollableSheet(
+        initialChildSize: 0.5,
+        minChildSize: 0.1,
+        maxChildSize: 0.7,
+        builder: (context, scrollController) {
+          return Container(
+              decoration: const BoxDecoration(
+                color: Color(0xff28282b),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+              ),
+              child: Column(
+                children: [
+                  // Fixed bottom row at the top
+                  _bottomRow(context),
+                  // Scrollable content below
+                  Expanded(
+                    child: SingleChildScrollView(
+                      controller: scrollController,
+                      child: Column(
+                        children: [
+                          // Replace calendar with dummy list
+                          _dummyListWidget(),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ));
-      },
+                ],
+              ));
+        },
+      ),
     );
   }
 
@@ -212,7 +215,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                   ),
                   child: Row(
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.history,
                         color: Colors.pink,
                         size: 20,
@@ -262,6 +265,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
   // Add method to show calendar bottom sheet
   void _showCalendarBottomSheet(BuildContext context) {
     showModalBottomSheet(
+      isDismissible: false,
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -283,30 +287,6 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            // Title
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Select Date',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(
-                      Icons.close,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
-              ),
-            ),
             // Calendar
             Expanded(
               child: Obx(() => TableCalendar(
@@ -319,15 +299,15 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                     onDaySelected: (selected, focused) {
                       controller.updateSelectedDate(selected);
                     },
-                    calendarStyle: CalendarStyle(
-                      defaultTextStyle: const TextStyle(color: Colors.white),
-                      weekendTextStyle: const TextStyle(color: Colors.white),
-                      outsideTextStyle: const TextStyle(color: Colors.grey),
-                      selectedDecoration: const BoxDecoration(
+                    calendarStyle: const CalendarStyle(
+                      defaultTextStyle: TextStyle(color: Colors.white),
+                      weekendTextStyle: TextStyle(color: Colors.white),
+                      outsideTextStyle: TextStyle(color: Colors.grey),
+                      selectedDecoration: BoxDecoration(
                         color: Colors.pink,
                         shape: BoxShape.circle,
                       ),
-                      todayDecoration: const BoxDecoration(
+                      todayDecoration: BoxDecoration(
                         color: Colors.transparent,
                       ),
                     ),
@@ -521,7 +501,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.directions_car, color: Colors.pink, size: 20),
+              const Icon(Icons.directions_car, color: Colors.pink, size: 20),
               const SizedBox(width: 8),
               Text(
                 controller.vehicleName.value,
@@ -553,7 +533,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.speed, color: Colors.pink, size: 20),
+              const Icon(Icons.speed, color: Colors.pink, size: 20),
               const SizedBox(width: 8),
               Text(
                 "Speed:",
