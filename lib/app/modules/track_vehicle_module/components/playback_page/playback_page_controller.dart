@@ -16,6 +16,8 @@ import 'package:shazomgps/app/utils/snackBar.dart';
 import 'dart:isolate';
 import 'dart:convert';
 
+import '../../../../data_models/device_history/device_history_model.dart';
+
 // Data classes for isolate communication
 class ApiRequestData {
   final String token;
@@ -39,12 +41,115 @@ class ApiRequestData {
 
 class ProcessedPlaybackData {
   final List<Map<String, dynamic>> routePointsJson;
+  final Map<String, dynamic>? rawHistoryData; // Add this line
   final String? error;
 
   ProcessedPlaybackData({
     required this.routePointsJson,
+    this.rawHistoryData, // Add this line
     this.error,
   });
+}
+
+class HistoryListItem {
+  final String id;
+  final String date;
+  final String time;
+  final String duration;
+  final String? distance;
+  final String? averageSpeed;
+  final String? maxSpeed;
+  final String? keyDuration; // For parking events
+  final String address;
+  final HistoryEventType eventType;
+  final int status;
+
+  HistoryListItem({
+    required this.id,
+    required this.date,
+    required this.time,
+    required this.duration,
+    this.distance,
+    this.averageSpeed,
+    this.maxSpeed,
+    this.keyDuration,
+    required this.address,
+    required this.eventType,
+    required this.status,
+  });
+
+  factory HistoryListItem.fromOuterItem(OuterItems outerItem, int index) {
+    // Parse date and time from the show field
+    final showTime = outerItem.show;
+    final parts = showTime.split(' ');
+    final datePart = parts.isNotEmpty ? parts[0] : '';
+    final timePart = parts.length > 1 ? parts[1] : '';
+    
+    // Format date as MM/dd
+    String formattedDate = datePart;
+    if (datePart.contains('-')) {
+      final dateParts = datePart.split('-');
+      if (dateParts.length >= 3) {
+        formattedDate = '${dateParts[1]}/${dateParts[0]}';
+      }
+    }
+    
+    // Format time as HH:mm
+    String formattedTime = timePart;
+    if (timePart.contains(':')) {
+      final timeParts = timePart.split(':');
+      if (timeParts.length >= 2) {
+        formattedTime = '${timeParts[0]}:${timeParts[1]}';
+      }
+    }
+
+    // Determine event type based on status
+    HistoryEventType eventType;
+    switch (outerItem.status) {
+      case 2: // Driving
+        eventType = HistoryEventType.driving;
+        break;
+      case 3: // Start
+        eventType = HistoryEventType.start;
+        break;
+      case 4: // End
+        eventType = HistoryEventType.end;
+        break;
+      default:
+        eventType = HistoryEventType.parking;
+    }
+
+    // Get address from the first inner item if available
+    String address = "Unknown Location";
+    if (outerItem.innerItems.isNotEmpty) {
+      // You might want to implement reverse geocoding here
+      // For now, using coordinates as placeholder
+      final lat = outerItem.innerItems.first.latitude;
+      final lng = outerItem.innerItems.first.longitude;
+      address = "Lat: ${lat.toStringAsFixed(4)}, Lng: ${lng.toStringAsFixed(4)}";
+    }
+
+    return HistoryListItem(
+      id: '${outerItem.status}_$index',
+      date: formattedDate,
+      time: formattedTime,
+      duration: outerItem.time ?? '0s',
+      distance: outerItem.distance > 0 ? '${outerItem.distance.toStringAsFixed(2)}km' : null,
+      averageSpeed: outerItem.status == 2 ? '0km/h' : null, // You might need to calculate this
+      maxSpeed: outerItem.topSpeed != null && outerItem.topSpeed! > 0 ? '${outerItem.topSpeed}km/h' : null,
+      keyDuration: outerItem.status != 2 ? '0s' : null, // For parking events
+      address: address,
+      eventType: eventType,
+      status: outerItem.status,
+    );
+  }
+}
+
+enum HistoryEventType {
+  driving,
+  parking,
+  start,
+  end,
 }
 
 class PlaybackPageController extends GetxController {
@@ -88,6 +193,10 @@ class PlaybackPageController extends GetxController {
   
   // Date list state
   final RxList<DateTime> dateList = <DateTime>[].obs;
+
+  // History list data
+  final RxList<HistoryListItem> historyListItems = <HistoryListItem>[].obs;
+  final Rx<Map<String, dynamic>?> rawHistoryData = Rx<Map<String, dynamic>?>(null);
 
   @override
   Future<void> onInit() async {
@@ -176,6 +285,11 @@ class PlaybackPageController extends GetxController {
 
       // Update UI with processed data
       await _updateUIWithRouteData(routePoints);
+      
+      // Process history list items if raw data is available
+      if (processedData.rawHistoryData != null) {
+        _processHistoryListItems(processedData.rawHistoryData!);
+      }
     } on DioException catch (e) {
       DioInterceptor.handleApiError(e);
       errorMessage.value = DioInterceptor.getCustomErrorMessage(e);
@@ -650,6 +764,30 @@ class PlaybackPageController extends GetxController {
     // Don't set any date as selected initially - let the API call determine selection
   }
 
+  void _processHistoryListItems(Map<String, dynamic> rawData) {
+    try {
+      final List<HistoryListItem> items = [];
+      
+      if (rawData["items"] != null && rawData["items"] is List) {
+        for (int i = 0; i < (rawData["items"] as List).length; i++) {
+          final outerItem = OuterItems.fromJson(rawData["items"][i]);
+          final historyItem = HistoryListItem.fromOuterItem(outerItem, i);
+          items.add(historyItem);
+        }
+      }
+      
+      // Sort items by time (most recent first)
+      items.sort((a, b) {
+        final timeA = '${a.date} ${a.time}';
+        final timeB = '${b.date} ${b.time}';
+        return timeB.compareTo(timeA);
+      });
+      
+      historyListItems.assignAll(items);
+    } catch (e) {
+      print("Error processing history list items: $e");
+    }
+  }
 
   // Remove toggleCalendar method as it's no longer needed
 }
@@ -735,10 +873,14 @@ Future<ProcessedPlaybackData> _processApiAndDataInIsolate(
       return timeA.compareTo(timeB);
     });
 
-    return ProcessedPlaybackData(routePointsJson: routePointsJson);
+    return ProcessedPlaybackData(
+      routePointsJson: routePointsJson,
+      rawHistoryData: response, // Add this line
+    );
   } catch (e) {
     return ProcessedPlaybackData(
       routePointsJson: [],
+      rawHistoryData: null, // Add this line
       error: "Error processing data: $e",
     );
   }

@@ -6,6 +6,7 @@ import 'package:shazomgps/app/modules/track_vehicle_module/components/playback_p
 import 'package:table_calendar/table_calendar.dart';
 import 'dart:isolate';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/playback_page/playback_isolate.dart';
+import 'package:shazomgps/app/data_models/device_history/device_history_model.dart';
 
 class PlaybackPageScreen extends StatefulWidget {
   final int? deviceId;
@@ -180,76 +181,65 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
 
   // Simplify dummy list widget - remove all Column constraints
   Widget _dummyListWidget() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min, // Important: prevents overflow
-        children: [
-          const Text(
-            'Recent History',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
+    return Obx(() {
+      if (controller.historyListItems.isEmpty) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Recent History',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.grey[800],
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.grey[600]!, width: 1),
+                ),
+                child: const Center(
+                  child: Text(
+                    'No history data available',
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
-          // Use simple Column instead of ListView to avoid scroll conflicts
-          ...List.generate(5, (index) {
-            return Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.grey[800],
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey[600]!, width: 1),
+        );
+      }
+
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Recent History',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
               ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.history,
-                    color: Colors.pink,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Trip ${index + 1}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          'Duration: ${(index + 1) * 2}h ${(index + 1) * 15}m',
-                          style: TextStyle(
-                            color: Colors.grey[400],
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Text(
-                    '${(index + 1) * 15} km',
-                    style: const TextStyle(
-                      color: Colors.pink,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
+            ),
+            const SizedBox(height: 12),
+            ...controller.historyListItems.map((item) => _buildHistoryItem(item)),
+          ],
+        ),
+      );
+    });
   }
 
   // Add method to show calendar bottom sheet
@@ -828,6 +818,190 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
         return 'Sun';
       default:
         return '';
+    }
+  }
+
+  Widget _buildHistoryItem(HistoryListItem item) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.grey[800],
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey[600]!, width: 1),
+      ),
+      child: Row(
+        children: [
+          // Date and Time on the left
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                item.date,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                item.time,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(width: 12),
+          
+          // Main icon
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: _getEventColor(item.eventType),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              _getEventIcon(item.eventType),
+              color: Colors.white,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          
+          // Event details
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Top row with duration and other metrics
+                Row(
+                  children: [
+                    Icon(Icons.access_time, color: Colors.grey[400], size: 14),
+                    const SizedBox(width: 4),
+                    Text(
+                      item.duration,
+                      style: TextStyle(
+                        color: Colors.grey[300],
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    if (item.keyDuration != null) ...[
+                      Icon(Icons.vpn_key, color: Colors.grey[400], size: 14),
+                      const SizedBox(width: 4),
+                      Text(
+                        item.keyDuration!,
+                        style: TextStyle(
+                          color: Colors.grey[300],
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                    if (item.distance != null) ...[
+                      const SizedBox(width: 12),
+                      Icon(Icons.straighten, color: Colors.grey[400], size: 14),
+                      const SizedBox(width: 4),
+                      Text(
+                        item.distance!,
+                        style: TextStyle(
+                          color: Colors.grey[300],
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 4),
+                
+                // Bottom row with speed info (for driving events)
+                if (item.eventType == HistoryEventType.driving) ...[
+                  Row(
+                    children: [
+                      Icon(Icons.speed, color: Colors.grey[400], size: 14),
+                      const SizedBox(width: 4),
+                      Text(
+                        item.averageSpeed ?? '0km/h',
+                        style: TextStyle(
+                          color: Colors.grey[300],
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Icon(Icons.speed, color: Colors.grey[400], size: 14),
+                      const SizedBox(width: 4),
+                      Text(
+                        'MAX',
+                        style: TextStyle(
+                          color: Colors.grey[300],
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        item.maxSpeed ?? '0km/h',
+                        style: TextStyle(
+                          color: Colors.grey[300],
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                ],
+                
+                // Address
+                Text(
+                  item.address,
+                  style: TextStyle(
+                    color: Colors.grey[400],
+                    fontSize: 11,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          
+          // Expand indicator for driving events
+          if (item.eventType == HistoryEventType.driving)
+            Icon(
+              Icons.keyboard_arrow_down,
+              color: Colors.grey[400],
+              size: 20,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Color _getEventColor(HistoryEventType eventType) {
+    switch (eventType) {
+      case HistoryEventType.driving:
+        return Colors.green;
+      case HistoryEventType.parking:
+        return Colors.blue;
+      case HistoryEventType.start:
+        return Colors.orange;
+      case HistoryEventType.end:
+        return Colors.red;
+    }
+  }
+
+  IconData _getEventIcon(HistoryEventType eventType) {
+    switch (eventType) {
+      case HistoryEventType.driving:
+        return Icons.directions_car;
+      case HistoryEventType.parking:
+        return Icons.local_parking;
+      case HistoryEventType.start:
+        return Icons.play_arrow;
+      case HistoryEventType.end:
+        return Icons.stop;
     }
   }
 }
