@@ -159,48 +159,23 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
               color: Color(0xff28282b),
               borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
             ),
-            child: SingleChildScrollView(
-              controller: scrollController,
-              child: Column(
-                children: [
-                  _bottomRow(context),
-                  // Replace calendar with dummy list
-                  _dummyListWidget(),
-                  // Container(
-                  //   margin: const EdgeInsets.all(8),
-                  //   width: double.infinity,
-                  //   child: ElevatedButton(
-                  //     onPressed: () {
-                  //       if (controller.isPlaying.value) {
-                  //         controller.resetPlayback();
-                  //       } else {
-                  //         controller.getPlayBackHistory(deviceId: controller.deviceId);
-                  //       }
-                  //     },
-                  //     style: ElevatedButton.styleFrom(
-                  //       backgroundColor: Colors.pink,
-                  //       padding: const EdgeInsets.symmetric(
-                  //           vertical: 15, horizontal: 10),
-                  //       shape: RoundedRectangleBorder(
-                  //         borderRadius: BorderRadius.circular(8),
-                  //       ),
-                  //       elevation: 0,
-                  //     ),
-                  //     child: Obx(
-                  //       () => Text(
-                  //         controller.isPlaying.value ? 'STOP' : 'OK',
-                  //         style: const TextStyle(
-                  //           color: Colors.white,
-                  //           fontSize: 16,
-                  //           fontWeight: FontWeight.w600,
-                  //         ),
-                  //       ),
-                  //     ),
-                  //   ),
-                  // ),
-                  // const SizedBox(height: 20),
-                ],
-              ),
+            child: Column(
+              children: [
+                // Fixed bottom row at the top
+                _bottomRow(context),
+                // Scrollable content below
+                Expanded(
+                  child: SingleChildScrollView(
+                    controller: scrollController,
+                    child: Column(
+                      children: [
+                        // Replace calendar with dummy list
+                        _dummyListWidget(),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ));
       },
     );
@@ -376,6 +351,8 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
               child: ElevatedButton(
                 onPressed: () {
                   Navigator.pop(context); // Close the bottom sheet
+                  // Selection is already updated in the calendar
+                  // Then call API
                   controller.getPlayBackHistory(deviceId: controller.deviceId);
                 },
                 style: ElevatedButton.styleFrom(
@@ -756,81 +733,133 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
       () => Container(
         margin: const EdgeInsets.only(top: 16),
         height: 50,
-        child: ListView.builder(
-          scrollDirection: Axis.horizontal,
-          itemCount: controller.dateList.length + 1, // +1 for calendar icon
-          itemBuilder: (context, index) {
-            if (index == controller.dateList.length) {
-              // Calendar icon at the end - now opens bottom sheet
-              return Container(
-                margin: const EdgeInsets.only(left: 8),
-                child: GestureDetector(
-                  onTap: () => _showCalendarBottomSheet(context), // Updated to show bottom sheet
-                  child: Container(
-                    width: 50,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[800],
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.grey[600]!, width: 1),
-                    ),
-                    child: const Icon(
-                      Icons.calendar_today,
-                      color: Colors.white,
-                      size: 24,
-                    ),
-                  ),
-                ),
-              );
-            }
-
-            final date = controller.dateList[index];
-            final isSelected = controller.selectedDateFromList.value.day == date.day &&
-                controller.selectedDateFromList.value.month == date.month &&
-                controller.selectedDateFromList.value.year == date.year;
-
-            return Container(
-              margin: const EdgeInsets.only(right: 8),
-              child: GestureDetector(
-                onTap: () => controller.selectDateFromList(date),
-                child: Container(
-                  width: 60,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: isSelected ? Colors.pink : Colors.grey[800],
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: isSelected ? Colors.pink : Colors.grey[600]!,
-                      width: 1,
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        _getDayAbbreviation(date.weekday),
+        child: controller.dateList.isEmpty
+            ? Row(
+                children: [
+                  // Show message when no dates available
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[800],
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.grey[600]!, width: 1),
+                      ),
+                      child: const Text(
+                        'Select a date from calendar to view history',
                         style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.grey[400],
+                          color: Colors.grey,
                           fontSize: 12,
-                          fontWeight: FontWeight.w500,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  // Calendar icon
+                  GestureDetector(
+                    onTap: () => _showCalendarBottomSheet(context),
+                    child: Container(
+                      width: 50,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[800],
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.grey[600]!, width: 1),
+                      ),
+                      child: const Icon(
+                        Icons.calendar_today,
+                        color: Colors.white,
+                        size: 24,
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: controller.dateList.length + 1, // +1 for calendar icon
+                itemBuilder: (context, index) {
+                  if (index == controller.dateList.length) {
+                    // Calendar icon at the end - now opens bottom sheet
+                    return Container(
+                      margin: const EdgeInsets.only(left: 8),
+                      child: GestureDetector(
+                        onTap: () => _showCalendarBottomSheet(context), // Updated to show bottom sheet
+                        child: Container(
+                          width: 50,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[800],
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.grey[600]!, width: 1),
+                          ),
+                          child: const Icon(
+                            Icons.calendar_today,
+                            color: Colors.white,
+                            size: 24,
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${date.day.toString().padLeft(2, '0')}-${date.month.toString().padLeft(2, '0')}',
-                        style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.grey[400],
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                    );
+                  }
+
+                  final date = controller.dateList[index];
+
+                  return Container(
+                    margin: const EdgeInsets.only(right: 8),
+                    child: GestureDetector(
+                      onTap: () {
+                        // Update selection immediately for instant UI feedback
+                        controller.updateSelectedDate(date);
+                        // Then call API
+                        controller.getPlayBackHistory(deviceId: controller.deviceId);
+                      },
+                      child: Obx(() {
+                        // Check if this date is selected by comparing with selectedDate - now inside Obx
+                        final isSelected = controller.selectedDate.value.day == date.day &&
+                            controller.selectedDate.value.month == date.month &&
+                            controller.selectedDate.value.year == date.year;
+
+                        return Container(
+                          width: 60,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: isSelected ? Colors.pink : Colors.grey[800],
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: isSelected ? Colors.pink : Colors.grey[600]!,
+                              width: 1,
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                _getDayAbbreviation(date.weekday),
+                                style: TextStyle(
+                                  color: isSelected ? Colors.white : Colors.grey[400],
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${date.day.toString().padLeft(2, '0')}-${date.month.toString().padLeft(2, '0')}',
+                                style: TextStyle(
+                                  color: isSelected ? Colors.white : Colors.grey[400],
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                    ),
+                  );
+                },
               ),
-            );
-          },
-        ),
       ),
     );
   }

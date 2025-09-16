@@ -88,14 +88,13 @@ class PlaybackPageController extends GetxController {
   
   // Date list state
   final RxList<DateTime> dateList = <DateTime>[].obs;
-  final selectedDateFromList = DateTime.now().obs;
 
   @override
   Future<void> onInit() async {
     super.onInit();
     await _loadCustomMarkers();
     setTodayTwoHourWindow();
-    generateDateList(); // Initialize date list
+    // Don't generate date list initially - it will be created after first API call
     
     final args = Get.arguments;
     print("PlaybackPageController - Received arguments: $args");
@@ -168,6 +167,11 @@ class PlaybackPageController extends GetxController {
 
       if (kDebugMode) {
         print("Route points created: ${routePoints.length}");
+      }
+
+      // Generate date list after successful API call (only if list is empty)
+      if (dateList.isEmpty) {
+        generateDateList();
       }
 
       // Update UI with processed data
@@ -628,10 +632,6 @@ class PlaybackPageController extends GetxController {
     startTime.value = timeFormatter.format(startDateTime);
     endDate.value = dateFormatter.format(endDateTime);
     endTime.value = timeFormatter.format(endDateTime);
-
-    print("Updated date range for ${dateFormatter.format(date)}:");
-    print("Start: ${startDate.value} ${startTime.value}");
-    print("End: ${endDate.value} ${endTime.value}");
   }
 
   // Generate date list from 1st of month to today
@@ -647,17 +647,9 @@ class PlaybackPageController extends GetxController {
       dateList.add(firstDayOfMonth.add(Duration(days: i)));
     }
     
-    // Set today as selected by default
-    selectedDateFromList.value = today;
+    // Don't set any date as selected initially - let the API call determine selection
   }
 
-  // Handle date selection from the list
-  void selectDateFromList(DateTime date) {
-    selectedDateFromList.value = date;
-    updateSelectedDate(date);
-    // Force UI refresh
-    selectedDateFromList.refresh();
-  }
 
   // Remove toggleCalendar method as it's no longer needed
 }
