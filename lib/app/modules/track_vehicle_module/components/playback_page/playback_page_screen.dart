@@ -12,7 +12,7 @@ class PlaybackPageScreen extends StatefulWidget {
   final int? deviceId;
   final String? vehicleName;
   
-  PlaybackPageScreen({super.key, this.deviceId, this.vehicleName});
+  const PlaybackPageScreen({super.key, this.deviceId, this.vehicleName});
 
   @override
   State<PlaybackPageScreen> createState() => _PlaybackPageScreenState();
@@ -21,10 +21,14 @@ class PlaybackPageScreen extends StatefulWidget {
 class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
   final controller = Get.put(PlaybackPageController());
   bool _hasShownInitialCalendar = false;
+  late ScrollController _dateListScrollController; // Add scroll controller back to UI
 
   @override
   void initState() {
     super.initState();
+    
+    // Initialize scroll controller
+    _dateListScrollController = ScrollController();
     
     // Set deviceId and vehicleName immediately if provided
     if (widget.deviceId != null) {
@@ -43,6 +47,42 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
         _showCalendarBottomSheet(context);
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _dateListScrollController.dispose(); // Dispose scroll controller
+    super.dispose();
+  }
+
+  // Method to scroll to selected date
+  void _scrollToSelectedDate() {
+    if (controller.dateList.isEmpty) return;
+    
+    // Find the index of the selected date
+    int selectedIndex = -1;
+    for (int i = 0; i < controller.dateList.length; i++) {
+      final date = controller.dateList[i];
+      if (date.day == controller.selectedDate.value.day &&
+          date.month == controller.selectedDate.value.month &&
+          date.year == controller.selectedDate.value.year) {
+        selectedIndex = i;
+        break;
+      }
+    }
+    
+    if (selectedIndex != -1 && _dateListScrollController.hasClients) {
+      // Calculate the position to center the selected item
+      final itemWidth = 68.0; // 60 + 8 margin
+      final screenWidth = MediaQuery.of(context).size.width;
+      final targetOffset = (selectedIndex * itemWidth) - (screenWidth / 2) + (itemWidth / 2);
+      
+      _dateListScrollController.animateTo(
+        targetOffset.clamp(0.0, _dateListScrollController.position.maxScrollExtent),
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
   }
 
   @override
@@ -170,7 +210,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                   ),
                   // Scrollable content
                   SliverToBoxAdapter(
-                    child: _dummyListWidget(),
+                    child: _tripHistoryListWidget(),
                   ),
                 ],
               ));
@@ -180,7 +220,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
   }
 
   // Simplify dummy list widget - remove all Column constraints
-  Widget _dummyListWidget() {
+  Widget _tripHistoryListWidget() {
     return Obx(() {
       if (controller.historyListItems.isEmpty) {
         return Padding(
@@ -344,8 +384,6 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
       child: Column(
         children: [
-          // _enhancedInfoSection(),
-          // const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -353,6 +391,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
               // Speed control section
               _speedControlSection(),
               // Play button section
+              _circlePlayButton(),
               _playControlSection(),
             ],
           ),
@@ -363,36 +402,6 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
     );
   }
 
-  Widget _enhancedInfoSection() {
-    return Obx(
-      () => Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            // Time info with bold design
-            _boldInfoItem(
-              icon: Icons.access_time,
-              value: controller.currentTime.value,
-              color: Colors.pink,
-            ),
-            // Divider
-            Container(
-              height: 30,
-              width: 1,
-              color: Colors.pink.withOpacity(0.3),
-            ),
-            // Speed info with bold design
-            _boldInfoItem(
-              icon: Icons.speed,
-              value: "${controller.currentSpeed.value.toStringAsFixed(1)} km/h",
-              color: Colors.pink,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   Widget _boldInfoItem({
     required IconData icon,
@@ -487,7 +496,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                 controller.vehicleName.value,
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 16,
+                  fontSize: 14,
                   fontWeight: FontWeight.bold,
                   shadows: [
                     Shadow(
@@ -501,7 +510,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
               ),
             ],
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 10),
           // Divider
           Container(
             height: 30,
@@ -564,7 +573,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
           icon: Icon(
             controller.isPlaying.value ? Icons.pause : Icons.play_arrow_rounded,
             color: Colors.white,
-            size: 28,
+            size: 20,
           ),
           onPressed: () {
             if (controller.isPlaying.value) {
@@ -624,47 +633,24 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
     );
   }
 
-  Widget _dateTimeWidget(BuildContext context, bool isStart) {
-    return GestureDetector(
-      onTap: () => controller.pickDateTime(context, isStart),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            isStart ? controller.startDate.value : controller.endDate.value,
-            style: const TextStyle(color: Colors.white, fontSize: 11),
-            overflow: TextOverflow.ellipsis,
-          ),
-          Text(
-            isStart ? controller.startTime.value : controller.endTime.value,
-            style: const TextStyle(color: Colors.white, fontSize: 11),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _circlePlayButton() {
     return Obx(
-      () => Container(
-        margin: const EdgeInsets.symmetric(horizontal: 8),
+      () => controller.isPlaying.value ?Container(
+        margin: const EdgeInsets.symmetric(horizontal: 5),
         decoration: const BoxDecoration(
           shape: BoxShape.circle,
           color: Colors.white,
         ),
         child: IconButton(
-          icon: Icon(controller.isPlaying.value ? Icons.stop : Icons.play_arrow,
-              color: controller.isPlaying.value ? Colors.red : Colors.black),
+          icon: const Icon( Icons.stop,
+              color:Colors.red ),
           onPressed: () {
             if (controller.isPlaying.value) {
               controller.resetPlayback();
-            } else {
-              controller.getPlayBackHistory(deviceId: controller.deviceId);
             }
           },
         ),
-      ),
+      ) : const SizedBox.shrink(),
     );
   }
 
@@ -690,14 +676,19 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
 
   Widget _dateListWidget() {
     return Obx(
-      () => Container(
-        margin: const EdgeInsets.only(top: 16),
-        height: 50,
-        child:
-             Row(
-              children: [
-                controller.dateList.isEmpty
-                    ? Expanded(
+      () {
+        // Scroll to selected date when the list changes or selected date changes
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _scrollToSelectedDate();
+        });
+        
+        return Container(
+          margin: const EdgeInsets.only(top: 16),
+          height: 50,
+          child: Row(
+            children: [
+              controller.dateList.isEmpty
+                  ? Expanded(
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
@@ -714,89 +705,94 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                           textAlign: TextAlign.center,
                         ),
                       ),
-                    ):
-                Expanded(
-                  child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: controller.dateList.length, // +1 for calendar icon
-                      itemBuilder: (context, index) {
-                        final date = controller.dateList[index];
+                    )
+                  : Expanded(
+                      child: ListView.builder(
+                        controller: _dateListScrollController, // Use local scroll controller
+                        scrollDirection: Axis.horizontal,
+                        itemCount: controller.dateList.length,
+                        itemBuilder: (context, index) {
+                          final date = controller.dateList[index];
 
-                        return Container(
-                          margin: const EdgeInsets.only(right: 8),
-                          child: GestureDetector(
-                            onTap: () {
-                              // Update selection immediately for instant UI feedback
-                              controller.updateSelectedDate(date);
-                              // Then call API
-                              controller.getPlayBackHistory(deviceId: controller.deviceId);
-                            },
-                            child: Obx(() {
-                              // Check if this date is selected by comparing with selectedDate - now inside Obx
-                              final isSelected = controller.selectedDate.value.day == date.day &&
-                                  controller.selectedDate.value.month == date.month &&
-                                  controller.selectedDate.value.year == date.year;
+                          return Container(
+                            margin: const EdgeInsets.only(right: 8),
+                            child: GestureDetector(
+                              onTap: () {
+                                // Update selection immediately for instant UI feedback
+                                controller.updateSelectedDate(date);
+                                // Then call API
+                                controller.getPlayBackHistory(deviceId: controller.deviceId);
+                                // Scroll to the selected date
+                                _scrollToSelectedDate();
+                              },
+                              child: Obx(() {
+                                // Check if this date is selected by comparing with selectedDate - now inside Obx
+                                final isSelected = controller.selectedDate.value.day == date.day &&
+                                    controller.selectedDate.value.month == date.month &&
+                                    controller.selectedDate.value.year == date.year;
 
-                              return Container(
-                                width: 60,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: isSelected ? Colors.pink : Colors.grey[800],
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: isSelected ? Colors.pink : Colors.grey[600]!,
-                                    width: 1,
+                                return Container(
+                                  width: 60,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: isSelected ? Colors.pink : Colors.grey[800],
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: isSelected ? Colors.pink : Colors.grey[600]!,
+                                      width: 1,
+                                    ),
                                   ),
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      _getDayAbbreviation(date.weekday),
-                                      style: TextStyle(
-                                        color: isSelected ? Colors.white : Colors.grey[400],
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        _getDayAbbreviation(date.weekday),
+                                        style: TextStyle(
+                                          color: isSelected ? Colors.white : Colors.grey[400],
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '${date.day.toString().padLeft(2, '0')}-${date.month.toString().padLeft(2, '0')}',
-                                      style: TextStyle(
-                                        color: isSelected ? Colors.white : Colors.grey[400],
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${date.day.toString().padLeft(2, '0')}-${date.month.toString().padLeft(2, '0')}',
+                                        style: TextStyle(
+                                          color: isSelected ? Colors.white : Colors.grey[400],
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }),
-                          ),
-                        );
-                      },
+                                    ],
+                                  ),
+                                );
+                              }),
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                ),
-                GestureDetector(
-                  onTap: () => _showCalendarBottomSheet(context), // Updated to show bottom sheet
-                  child: Container(
-                    width: 60,
-                    height: 60,margin: const EdgeInsets.only(left: 5),
-                    decoration: BoxDecoration(
-                      color: Colors.grey[800],
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.grey[600]!, width: 1),
-                    ),
-                    child: const Icon(
-                      Icons.calendar_today,
-                      color: Colors.white,
-                      size: 24,
-                    ),
+              GestureDetector(
+                onTap: () => _showCalendarBottomSheet(context),
+                child: Container(
+                  width: 60,
+                  height: 60,
+                  margin: const EdgeInsets.only(left: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[800],
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.grey[600]!, width: 1),
                   ),
-                )
-              ],
-            ),
-      ),
+                  child: const Icon(
+                    Icons.calendar_today,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                ),
+              )
+            ],
+          ),
+        );
+      },
     );
   }
 
