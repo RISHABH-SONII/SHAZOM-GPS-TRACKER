@@ -161,21 +161,15 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                 color: Color(0xff28282b),
                 borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
               ),
-              child: Column(
-                children: [
-                  // Fixed bottom row at the top
-                  _bottomRow(context),
-                  // Scrollable content below
-                  Expanded(
-                    child: SingleChildScrollView(
-                      controller: scrollController,
-                      child: Column(
-                        children: [
-                          // Replace calendar with dummy list
-                          _dummyListWidget(),
-                        ],
-                      ),
-                    ),
+              child: CustomScrollView(
+                controller: scrollController,
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: _bottomRow(context),
+                  ),
+                  // Scrollable content
+                  SliverToBoxAdapter(
+                    child: _dummyListWidget(),
                   ),
                 ],
               ));
@@ -184,12 +178,13 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
     );
   }
 
-  // Add dummy list widget to replace calendar
+  // Simplify dummy list widget - remove all Column constraints
   Widget _dummyListWidget() {
-    return Container(
-      margin: const EdgeInsets.all(16),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min, // Important: prevents overflow
         children: [
           const Text(
             'Recent History',
@@ -200,63 +195,58 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Container(
-            height: 200,
-            child: ListView.builder(
-              itemCount: 5, // Dummy data count
-              itemBuilder: (context, index) {
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[800],
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.grey[600]!, width: 1),
+          // Use simple Column instead of ListView to avoid scroll conflicts
+          ...List.generate(5, (index) {
+            return Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.grey[800],
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey[600]!, width: 1),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.history,
+                    color: Colors.pink,
+                    size: 20,
                   ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.history,
-                        color: Colors.pink,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Trip ${index + 1}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            Text(
-                              'Duration: ${(index + 1) * 2}h ${(index + 1) * 15}m',
-                              style: TextStyle(
-                                color: Colors.grey[400],
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Trip ${index + 1}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      Text(
-                        '${(index + 1) * 15} km',
-                        style: const TextStyle(
-                          color: Colors.pink,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                        Text(
+                          'Duration: ${(index + 1) * 2}h ${(index + 1) * 15}m',
+                          style: TextStyle(
+                            color: Colors.grey[400],
+                            fontSize: 12,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                );
-              },
-            ),
-          ),
+                  Text(
+                    '${(index + 1) * 15} km',
+                    style: const TextStyle(
+                      color: Colors.pink,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
         ],
       ),
     );
@@ -713,133 +703,109 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
       () => Container(
         margin: const EdgeInsets.only(top: 16),
         height: 50,
-        child: controller.dateList.isEmpty
-            ? Row(
-                children: [
-                  // Show message when no dates available
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.grey[800],
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.grey[600]!, width: 1),
-                      ),
-                      child: const Text(
-                        'Select a date from calendar to view history',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 12,
+        child:
+             Row(
+              children: [
+                controller.dateList.isEmpty
+                    ? Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[800],
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.grey[600]!, width: 1),
                         ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  // Calendar icon
-                  GestureDetector(
-                    onTap: () => _showCalendarBottomSheet(context),
-                    child: Container(
-                      width: 50,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[800],
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.grey[600]!, width: 1),
-                      ),
-                      child: const Icon(
-                        Icons.calendar_today,
-                        color: Colors.white,
-                        size: 24,
-                      ),
-                    ),
-                  ),
-                ],
-              )
-            : ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: controller.dateList.length + 1, // +1 for calendar icon
-                itemBuilder: (context, index) {
-                  if (index == controller.dateList.length) {
-                    // Calendar icon at the end - now opens bottom sheet
-                    return Container(
-                      margin: const EdgeInsets.only(left: 8),
-                      child: GestureDetector(
-                        onTap: () => _showCalendarBottomSheet(context), // Updated to show bottom sheet
-                        child: Container(
-                          width: 50,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: Colors.grey[800],
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.grey[600]!, width: 1),
+                        child: const Text(
+                          'Select a date from calendar to view history',
+                          style: TextStyle(
+                            color: Colors.grey,
+                            fontSize: 12,
                           ),
-                          child: const Icon(
-                            Icons.calendar_today,
-                            color: Colors.white,
-                            size: 24,
-                          ),
+                          textAlign: TextAlign.center,
                         ),
                       ),
-                    );
-                  }
-
-                  final date = controller.dateList[index];
-
-                  return Container(
-                    margin: const EdgeInsets.only(right: 8),
-                    child: GestureDetector(
-                      onTap: () {
-                        // Update selection immediately for instant UI feedback
-                        controller.updateSelectedDate(date);
-                        // Then call API
-                        controller.getPlayBackHistory(deviceId: controller.deviceId);
-                      },
-                      child: Obx(() {
-                        // Check if this date is selected by comparing with selectedDate - now inside Obx
-                        final isSelected = controller.selectedDate.value.day == date.day &&
-                            controller.selectedDate.value.month == date.month &&
-                            controller.selectedDate.value.year == date.year;
+                    ):
+                Expanded(
+                  child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: controller.dateList.length, // +1 for calendar icon
+                      itemBuilder: (context, index) {
+                        final date = controller.dateList[index];
 
                         return Container(
-                          width: 60,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: isSelected ? Colors.pink : Colors.grey[800],
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: isSelected ? Colors.pink : Colors.grey[600]!,
-                              width: 1,
-                            ),
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                _getDayAbbreviation(date.weekday),
-                                style: TextStyle(
-                                  color: isSelected ? Colors.white : Colors.grey[400],
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
+                          margin: const EdgeInsets.only(right: 8),
+                          child: GestureDetector(
+                            onTap: () {
+                              // Update selection immediately for instant UI feedback
+                              controller.updateSelectedDate(date);
+                              // Then call API
+                              controller.getPlayBackHistory(deviceId: controller.deviceId);
+                            },
+                            child: Obx(() {
+                              // Check if this date is selected by comparing with selectedDate - now inside Obx
+                              final isSelected = controller.selectedDate.value.day == date.day &&
+                                  controller.selectedDate.value.month == date.month &&
+                                  controller.selectedDate.value.year == date.year;
+
+                              return Container(
+                                width: 60,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: isSelected ? Colors.pink : Colors.grey[800],
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: isSelected ? Colors.pink : Colors.grey[600]!,
+                                    width: 1,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${date.day.toString().padLeft(2, '0')}-${date.month.toString().padLeft(2, '0')}',
-                                style: TextStyle(
-                                  color: isSelected ? Colors.white : Colors.grey[400],
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      _getDayAbbreviation(date.weekday),
+                                      style: TextStyle(
+                                        color: isSelected ? Colors.white : Colors.grey[400],
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${date.day.toString().padLeft(2, '0')}-${date.month.toString().padLeft(2, '0')}',
+                                      style: TextStyle(
+                                        color: isSelected ? Colors.white : Colors.grey[400],
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                            ],
+                              );
+                            }),
                           ),
                         );
-                      }),
+                      },
                     ),
-                  );
-                },
-              ),
+                ),
+                GestureDetector(
+                  onTap: () => _showCalendarBottomSheet(context), // Updated to show bottom sheet
+                  child: Container(
+                    width: 60,
+                    height: 60,margin: const EdgeInsets.only(left: 5),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[800],
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.grey[600]!, width: 1),
+                    ),
+                    child: const Icon(
+                      Icons.calendar_today,
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                  ),
+                )
+              ],
+            ),
       ),
     );
   }
