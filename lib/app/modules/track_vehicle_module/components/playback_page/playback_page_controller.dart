@@ -1,20 +1,20 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart'; // Add this for compute
+import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart'
+    as vehicle_response;
 import 'package:shazomgps/app/networking/api_client.dart';
 import 'package:shazomgps/app/networking/dio_interceptor.dart';
 import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
 import 'package:shazomgps/app/utils/snackBar.dart';
-import 'dart:isolate';
-import 'dart:convert';
 
 import '../../../../data_models/device_history/device_history_model.dart';
 
@@ -84,7 +84,7 @@ class HistoryListItem {
     final parts = showTime.split(' ');
     final datePart = parts.isNotEmpty ? parts[0] : '';
     final timePart = parts.length > 1 ? parts[1] : '';
-    
+
     // Format date as MM/dd
     String formattedDate = datePart;
     if (datePart.contains('-')) {
@@ -93,7 +93,7 @@ class HistoryListItem {
         formattedDate = '${dateParts[1]}/${dateParts[0]}';
       }
     }
-    
+
     // Format time as HH:mm
     String formattedTime = timePart;
     if (timePart.contains(':')) {
@@ -129,14 +129,40 @@ class HistoryListItem {
       address = "Lat: ${lat.toStringAsFixed(4)}, Lng: ${lng.toStringAsFixed(4)}";
     }
 
+    Future<String> getAddressFromLatLng(double lat, double lng) async {
+      try {
+        final placemarks = await placemarkFromCoordinates(lat, lng);
+        if (placemarks.isNotEmpty) {
+          final p = placemarks.first;
+          return [
+            p.name,
+            p.street,
+            p.subLocality,
+            p.locality,
+            p.subAdministrativeArea,
+            p.administrativeArea,
+            p.postalCode,
+            p.country
+          ].where((element) => element != null && element.isNotEmpty).join(', ');
+        }
+        return '';
+      } catch (_) {
+        return '';
+      }
+    }
+
     return HistoryListItem(
       id: '${outerItem.status}_$index',
       date: formattedDate,
       time: formattedTime,
       duration: outerItem.time ?? '0s',
-      distance: outerItem.distance > 0 ? '${outerItem.distance.toStringAsFixed(2)}km' : null,
-      averageSpeed: outerItem.status == 2 ? '0km/h' : null, // You might need to calculate this
-      maxSpeed: outerItem.topSpeed != null && outerItem.topSpeed! > 0 ? '${outerItem.topSpeed}km/h' : null,
+      distance:
+          outerItem.distance > 0 ? '${outerItem.distance.toStringAsFixed(2)}km' : null,
+      averageSpeed:
+          outerItem.status == 2 ? '0km/h' : null, // You might need to calculate this
+      maxSpeed: outerItem.topSpeed != null && outerItem.topSpeed! > 0
+          ? '${outerItem.topSpeed}km/h'
+          : null,
       keyDuration: outerItem.status != 2 ? '0s' : null, // For parking events
       address: address,
       eventType: eventType,
@@ -164,10 +190,12 @@ class PlaybackPageController extends GetxController {
   GoogleMapController? mapController;
 
   final startDate = "2025-08-27".obs;
-  final startTime = "11:59:00".obs;
+  final startTime = "12:00:00".obs;
   final endDate = "2025-08-27".obs;
-  final endTime = "12:00:00".obs;
+  final endTime = "11:59:00".obs;
   final vehicleName = "-".obs;
+
+  Rx<vehicle_response.DeviceData>? info;
 
   // Add calendar state management
   final selectedDate = DateTime.now().obs;
@@ -187,10 +215,10 @@ class PlaybackPageController extends GetxController {
 
   final RxString currentTime = "".obs;
   final RxDouble currentSpeed = 0.0.obs;
-  
+
   // Store device ID for API calls
   int? deviceId;
-  
+
   // Date list state
   final RxList<DateTime> dateList = <DateTime>[].obs;
 
@@ -204,16 +232,16 @@ class PlaybackPageController extends GetxController {
     await _loadCustomMarkers();
     setTodayTwoHourWindow();
     // Don't generate date list initially - it will be created after first API call
-    
+
     final args = Get.arguments;
     print("PlaybackPageController - Received arguments: $args");
-    
+
     if (args != null) {
       vehicleName.value = args['name'] ?? '-';
       deviceId = args['id'];
       print("PlaybackPageController - Device ID from args: $deviceId");
       print("PlaybackPageController - Vehicle name: ${vehicleName.value}");
-      
+
       // Check if the ID is actually null
       if (deviceId == null) {
         print("PlaybackPageController - WARNING: Device ID is null in arguments!");
@@ -222,7 +250,7 @@ class PlaybackPageController extends GetxController {
     } else {
       print("PlaybackPageController - No arguments received");
     }
-    
+
     // Only set fallback if deviceId is actually null
     if (deviceId == null) {
       print("PlaybackPageController - Device ID is null, using fallback: 5513");
@@ -264,8 +292,7 @@ class PlaybackPageController extends GetxController {
       }
 
       // Convert processed data to RoutePoint objects
-      final List<RoutePoint> routePoints =
-          processedData.routePointsJson.map((data) {
+      final List<RoutePoint> routePoints = processedData.routePointsJson.map((data) {
         return RoutePoint(
           position: LatLng(data['lat'] as double, data['lng'] as double),
           time: DateTime.fromMillisecondsSinceEpoch(data['timestamp'] as int),
@@ -285,7 +312,7 @@ class PlaybackPageController extends GetxController {
 
       // Update UI with processed data
       await _updateUIWithRouteData(routePoints);
-      
+
       // Process history list items if raw data is available
       if (processedData.rawHistoryData != null) {
         _processHistoryListItems(processedData.rawHistoryData!);
@@ -294,8 +321,7 @@ class PlaybackPageController extends GetxController {
       DioInterceptor.handleApiError(e);
       errorMessage.value = DioInterceptor.getCustomErrorMessage(e);
     } on TimeoutException {
-      SnackBarHelper.showSnackbar(
-          title: 'Timeout', message: 'Request took too long');
+      SnackBarHelper.showSnackbar(title: 'Timeout', message: 'Request took too long');
     } catch (e) {
       if (kDebugMode) {
         print("Error in getPlayBackHistoryWithIsolate: $e");
@@ -347,8 +373,7 @@ class PlaybackPageController extends GetxController {
   Future<void> _updateUIWithRouteData(List<RoutePoint> routePoints) async {
     if (routePoints.isNotEmpty) {
       // Extract just the LatLng positions for polylines
-      final List<LatLng> positions =
-          routePoints.map((point) => point.position).toList();
+      final List<LatLng> positions = routePoints.map((point) => point.position).toList();
 
       polylines.value = {
         Polyline(
@@ -387,8 +412,7 @@ class PlaybackPageController extends GetxController {
         polylines.add(
           Polyline(
             polylineId: const PolylineId("tail"),
-            points: positions.sublist(
-                positions.length - tailLength, positions.length),
+            points: positions.sublist(positions.length - tailLength, positions.length),
             color: Colors.orange,
             width: 4,
           ),
@@ -448,12 +472,9 @@ class PlaybackPageController extends GetxController {
     } catch (e) {
       print("Error loading custom PNG markers: $e");
       // Fallback to default markers if assets fail to load
-      startMarkerIcon =
-          BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen);
-      endMarkerIcon =
-          BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed);
-      vehicleMarkerIcon =
-          BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue);
+      startMarkerIcon = BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen);
+      endMarkerIcon = BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed);
+      vehicleMarkerIcon = BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue);
     }
   }
 
@@ -462,8 +483,7 @@ class PlaybackPageController extends GetxController {
     int width,
     int height,
   ) async {
-    final ByteData data =
-        await DefaultAssetBundle.of(Get.context!).load(assetPath);
+    final ByteData data = await DefaultAssetBundle.of(Get.context!).load(assetPath);
     final Uint8List bytes = data.buffer.asUint8List();
 
     // Decode and resize the image
@@ -491,9 +511,7 @@ class PlaybackPageController extends GetxController {
     final dLng = (current.longitude - previous.longitude);
     final y = math.sin(dLng) * math.cos(current.latitude);
     final x = math.cos(previous.latitude) * math.sin(current.latitude) -
-        math.sin(previous.latitude) *
-            math.cos(current.latitude) *
-            math.cos(dLng);
+        math.sin(previous.latitude) * math.cos(current.latitude) * math.cos(dLng);
 
     final bearing = math.atan2(y, x);
     return (bearing * 180 / math.pi + 360) % 360;
@@ -550,8 +568,7 @@ class PlaybackPageController extends GetxController {
         position: routePoint.position,
         infoWindow: InfoWindow(
           title: vehicleName.value,
-          snippet:
-              'Point ${currentPlaybackIndex.value + 1}/${playbackPoints.length}\n'
+          snippet: 'Point ${currentPlaybackIndex.value + 1}/${playbackPoints.length}\n'
               'Speed: ${routePoint.speed.toStringAsFixed(1)} km/h\n'
               'Time: ${routePoint.formattedTime}',
         ),
@@ -590,8 +607,7 @@ class PlaybackPageController extends GetxController {
         _updatePlaybackMarker(playbackPoints[currentPlaybackIndex.value]);
       } else {
         stopPlayback(); // Stop when done
-        SnackBarHelper.showSnackbar(
-            title: 'Playback', message: 'Playback finished');
+        SnackBarHelper.showSnackbar(title: 'Playback', message: 'Playback finished');
       }
     });
   }
@@ -673,7 +689,7 @@ class PlaybackPageController extends GetxController {
     final now = DateTime.now();
 
     // Start at 12:01 today
-    final start = DateTime(now.year, now.month, now.day, 12, 1);
+    final start = DateTime(now.year, now.month, now.day, 12, 0);
     // End = 2 hours later
     final end = start.add(const Duration(hours: 2));
 
@@ -736,7 +752,7 @@ class PlaybackPageController extends GetxController {
     focusedDay.value = date;
 
     // Set start time to 12:01:00 and end time to 23:59:00 for the selected date
-    final startDateTime = DateTime(date.year, date.month, date.day, 12, 1, 0);
+    final startDateTime = DateTime(date.year, date.month, date.day, 12, 00, 00);
     final endDateTime = DateTime(date.year, date.month, date.day, 23, 59, 0);
 
     final dateFormatter = DateFormat('yyyy-MM-dd');
@@ -753,21 +769,21 @@ class PlaybackPageController extends GetxController {
     final now = DateTime.now();
     final firstDayOfMonth = DateTime(now.year, now.month, 1);
     final today = DateTime(now.year, now.month, now.day);
-    
+
     dateList.clear();
-    
+
     // Generate dates from 1st of the month to today
     for (int i = 0; i <= today.difference(firstDayOfMonth).inDays; i++) {
       dateList.add(firstDayOfMonth.add(Duration(days: i)));
     }
-    
+
     // Don't set any date as selected initially - let the API call determine selection
   }
 
   void _processHistoryListItems(Map<String, dynamic> rawData) {
     try {
       final List<HistoryListItem> items = [];
-      
+
       if (rawData["items"] != null && rawData["items"] is List) {
         for (int i = 0; i < (rawData["items"] as List).length; i++) {
           final outerItem = OuterItems.fromJson(rawData["items"][i]);
@@ -775,14 +791,14 @@ class PlaybackPageController extends GetxController {
           items.add(historyItem);
         }
       }
-      
+
       // Sort items by time (most recent first)
       items.sort((a, b) {
         final timeA = '${a.date} ${a.time}';
         final timeB = '${b.date} ${b.time}';
         return timeB.compareTo(timeA);
       });
-      
+
       historyListItems.assignAll(items);
     } catch (e) {
       print("Error processing history list items: $e");
@@ -834,10 +850,8 @@ Future<ProcessedPlaybackData> _processApiAndDataInIsolate(
           for (var inner in outer["items"]) {
             final latRaw = inner["lat"] ?? inner["latitude"];
             final lngRaw = inner["lng"] ?? inner["longitude"];
-            final lat =
-                latRaw != null ? double.tryParse(latRaw.toString()) : null;
-            final lng =
-                lngRaw != null ? double.tryParse(lngRaw.toString()) : null;
+            final lat = latRaw != null ? double.tryParse(latRaw.toString()) : null;
+            final lng = lngRaw != null ? double.tryParse(lngRaw.toString()) : null;
             final speed = (inner["speed"] ?? 0).toDouble();
             final timeStr = inner["time"] as String?;
 

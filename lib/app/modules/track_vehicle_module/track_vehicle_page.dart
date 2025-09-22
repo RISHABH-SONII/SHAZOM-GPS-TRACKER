@@ -32,8 +32,7 @@ class TrackPage extends StatelessWidget {
                 zoomControlsEnabled: false,
                 onMapCreated: controller.onMapCreated,
                 polylines: controller.polylines,
-                onCameraMove: (position) =>
-                    controller.zoomLevel.value = position.zoom,
+                onCameraMove: (position) => controller.zoomLevel.value = position.zoom,
                 onCameraMoveStarted: controller.stopFollowing,
                 onTap: (_) {
                   controller.stopFollowing();
@@ -42,18 +41,18 @@ class TrackPage extends StatelessWidget {
                 },
               );
             }),
-      
+
             // Custom App Bar
             _buildAppBar(context),
-      
+
             // Map control buttons
             _buildMapControls(),
-      
+
             // Map options tray (two rows, horizontal scroll)
             Obx(() => controller.showMapOptions.value
                 ? _buildMapOptionsTray(context)
                 : const SizedBox.shrink()),
-      
+
             // Bottom Sheet
             _buildBottomSheet(context),
           ],
@@ -118,8 +117,7 @@ class TrackPage extends StatelessWidget {
                 shape: BoxShape.circle,
                 boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6)],
               ),
-              child:
-                  const Icon(Icons.my_location, color: Colors.blue, size: 22),
+              child: const Icon(Icons.my_location, color: Colors.blue, size: 22),
             ),
           ),
           const SizedBox(height: 12),
@@ -159,12 +157,10 @@ class TrackPage extends StatelessWidget {
               color: Colors.transparent,
               borderRadius: BorderRadius.circular(12),
               boxShadow: const [
-                BoxShadow(
-                    color: Colors.black26, blurRadius: 12, spreadRadius: 1)
+                BoxShadow(color: Colors.black26, blurRadius: 12, spreadRadius: 1)
               ],
             ),
-            child:
-            SizedBox(
+            child: SizedBox(
               height: 88, // enough for two rows of cards
               child: GridView.builder(
                 scrollDirection: Axis.horizontal, // horizontal scroll
@@ -223,8 +219,7 @@ class TrackPage extends StatelessWidget {
             width: selected ? 2 : 1,
           ),
           boxShadow: const [
-            BoxShadow(
-                color: Colors.black12, blurRadius: 6, offset: Offset(0, 2)),
+            BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2)),
           ],
         ),
         child: Column(
@@ -307,16 +302,15 @@ class TrackPage extends StatelessWidget {
                         const SizedBox(height: 20),
                         // Location info
                         Obx(
-                          () => _buildLocationInfo(
-                              controller.currentAddress.value),
+                          () => _buildLocationInfo(controller.currentAddress.value),
                         ),
-                        const SizedBox(height: 4.5),
+                        //  const SizedBox(height: 4.5),
                         const Divider(),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 5),
                         // Time display
                         Obx(
-                          () => _buildTimeDisplay(controller.deviceTime.value,
-                              controller.serverTime.value),
+                          () => _buildTimeDisplay(
+                              controller.deviceTime.value, controller.serverTime.value),
                         ),
                         const SizedBox(height: 6),
                       ],
@@ -327,8 +321,8 @@ class TrackPage extends StatelessWidget {
                     // Position it at the top of bottom sheet minus half height
                     left: MediaQuery.of(context).size.width / 2 - 45,
                     // Center horizontally
-                    child: Obx(() => _buildSpeedometer(
-                        context, controller.currentSpeed.value)),
+                    child: Obx(
+                        () => _buildSpeedometer(context, controller.currentSpeed.value)),
                   ),
                 ],
               ),
@@ -357,15 +351,14 @@ class TrackPage extends StatelessWidget {
                         color: Colors.red[50],
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: const Icon(Icons.directions_car,
-                          color: Colors.red, size: 18),
+                      child:
+                          const Icon(Icons.directions_car, color: Colors.red, size: 18),
                     ),
                     const SizedBox(width: 4),
                     Obx(
                       () => Text(
                         controller.vehicleName.value,
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w600),
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -373,8 +366,7 @@ class TrackPage extends StatelessWidget {
                 const SizedBox(height: 2),
                 Obx(
                   () {
-                    final digits =
-                        controller.odoMeterValue.value.toString().split('');
+                    final digits = controller.odoMeterValue.value.toString().split('');
                     return _odoMeter(digits);
                   },
                 ),
@@ -393,8 +385,7 @@ class TrackPage extends StatelessWidget {
                     Obx(
                       () => Text(
                         '${controller.distanceTraveled.toStringAsFixed(2)} km',
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w600),
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -484,17 +475,19 @@ class TrackPage extends StatelessWidget {
   Widget _buildLocationInfo(String address) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Image.asset("assets/images/current_location.png",
-            height: 10, width: 12),
+        Image.asset("assets/images/current_location.png", height: 15, width: 15),
         const SizedBox(
-          width: 3,
+          width: 8,
         ),
         Expanded(
           child: Text(
             address,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+            style: TextStyle(
+                fontSize: 14, color: Colors.grey[700], fontWeight: FontWeight.w600),
+            maxLines: 3,
             textAlign: TextAlign.start,
           ),
         ),
@@ -514,8 +507,7 @@ class TrackPage extends StatelessWidget {
           return Row(
             children: [
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                 decoration: BoxDecoration(
                   color: Colors.black12,
                   borderRadius: BorderRadius.circular(3),
@@ -557,8 +549,8 @@ class TrackPage extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: controller.actionButtons
-              .map((button) => _buildActionButton(
-                  button['icon'], button['status'], button['label']))
+              .map((button) =>
+                  _buildActionButton(button['icon'], button['status'], button['label']))
               .toList(),
         ),
       ),
@@ -617,34 +609,36 @@ class TrackPage extends StatelessWidget {
               children: [
                 Text(
                   deviceTime,
-                  style: const TextStyle(color: Colors.red, fontSize: 11),
+                  style: const TextStyle(
+                      color: Colors.red, fontSize: 15, fontWeight: FontWeight.w600),
                 ),
-                const Text(
-                  'Device Time',
-                  style: TextStyle(color: Colors.black, fontSize: 10),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(
-            height: 30,
-            width: 10,
-            child: VerticalDivider(),
-          ),
-          Expanded(
-            child: Column(
-              children: [
                 Text(
-                  serverTime,
-                  style: const TextStyle(color: Colors.red, fontSize: 11),
-                ),
-                const Text(
-                  'Server Time',
-                  style: TextStyle(color: Colors.black, fontSize: 10),
+                  'Device Time',
+                  style: TextStyle(
+                      fontSize: 14, color: Colors.grey[700], fontWeight: FontWeight.w600),
                 ),
               ],
             ),
           ),
+          // const SizedBox(
+          //   height: 30,
+          //   width: 10,
+          //   child: VerticalDivider(),
+          // ),
+          // Expanded(
+          //   child: Column(
+          //     children: [
+          //       Text(
+          //         serverTime,
+          //         style: const TextStyle(color: Colors.red, fontSize: 11),
+          //       ),
+          //       const Text(
+          //         'Server Time',
+          //         style: TextStyle(color: Colors.black, fontSize: 10),
+          //       ),
+          //     ],
+          //   ),
+          // ),
         ],
       ),
     );
@@ -913,7 +907,7 @@ class TrackPage extends StatelessWidget {
   Widget _buildBottomNavigationBar() {
     return Container(
       height: 60,
-      padding: const EdgeInsets.only(left: 16,right: 16),
+      padding: const EdgeInsets.only(left: 16, right: 16),
       decoration: const BoxDecoration(
         color: Colors.black,
         boxShadow: [
@@ -934,8 +928,7 @@ class TrackPage extends StatelessWidget {
     );
   }
 
-  Widget _buildBottomNavItem(
-      String image, String label, Color color, bool isSelected) {
+  Widget _buildBottomNavItem(String image, String label, Color color, bool isSelected) {
     return GestureDetector(
       onTap: () => controller.onBottomNavItemPressed(label),
       child: Column(
@@ -943,7 +936,12 @@ class TrackPage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const SizedBox(height: 6),
-          Image.asset(image,height: 20,width: 20,color: Colors.white,),
+          Image.asset(
+            image,
+            height: 20,
+            width: 20,
+            color: Colors.white,
+          ),
           // Icon(icon, color: color, size: 24),
           const SizedBox(height: 6),
           Text(
@@ -1011,8 +1009,7 @@ class TrackPage extends StatelessWidget {
                         maximum: 200,
                         labelOffset: 12,
                         axisLineStyle: const AxisLineStyle(
-                            thicknessUnit: GaugeSizeUnit.factor,
-                            thickness: 0.03),
+                            thicknessUnit: GaugeSizeUnit.factor, thickness: 0.03),
                         majorTickStyle: const MajorTickStyle(
                           length: 3,
                           thickness: 2,

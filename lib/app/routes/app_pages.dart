@@ -1,11 +1,11 @@
 import 'package:get/get.dart';
 import 'package:shazomgps/app/modules/add_alerts_module/add_alerts_module_binding.dart';
 import 'package:shazomgps/app/modules/add_alerts_module/add_alerts_module_page.dart';
-import 'package:shazomgps/app/modules/edit_alerts_module/edit_alerts_module_binding.dart';
-import 'package:shazomgps/app/modules/edit_alerts_module/edit_alerts_module_page.dart';
 import 'package:shazomgps/app/modules/alerts_module/alerts_binding.dart';
 import 'package:shazomgps/app/modules/dash_board_screen_module/dash_board_binding.dart';
 import 'package:shazomgps/app/modules/dash_board_screen_module/dash_board_page.dart';
+import 'package:shazomgps/app/modules/edit_alerts_module/edit_alerts_module_binding.dart';
+import 'package:shazomgps/app/modules/edit_alerts_module/edit_alerts_module_page.dart';
 import 'package:shazomgps/app/modules/report_category_module/report_category_module_binding.dart';
 import 'package:shazomgps/app/modules/report_category_module/report_category_module_screen.dart';
 import 'package:shazomgps/app/modules/report_category_module/report_module/report_module_binding.dart';
@@ -69,9 +69,9 @@ abstract class AppPages {
     GetPage(
       name: Routes.playBackScreen,
       page: () => PlaybackPageScreen(
-        deviceId: Get.arguments?['id'],
-        vehicleName: Get.arguments?['name'],
-      ),
+          deviceId: Get.arguments?['id'],
+          vehicleName: Get.arguments?['name'],
+          info: Get.arguments?['info']),
       binding: PlaybackPageBinding(),
     ),
     GetPage(

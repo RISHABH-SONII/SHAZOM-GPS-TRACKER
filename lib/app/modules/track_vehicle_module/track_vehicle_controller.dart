@@ -1,22 +1,22 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:shazomgps/app/data_models/latestDevice/get_device_latest_model.dart'
+    as latestUpdate;
+import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart'
+    as vehicleResponse;
 import 'package:shazomgps/app/modules/track_vehicle_module/components/fromAssetImage.dart'; // bitmapFromAsset(...)
 import 'package:shazomgps/app/networking/api_client.dart';
 import 'package:shazomgps/app/networking/dio_interceptor.dart';
 import 'package:shazomgps/app/routes/app_pages.dart';
 import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
 import 'package:shazomgps/app/utils/snackBar.dart';
-import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart'
-    as vehicleResponse;
-import 'package:shazomgps/app/data_models/latestDevice/get_device_latest_model.dart'
-    as latestUpdate;
 
 class TrackController extends GetxController {
   // ---------- lifecycle & network ----------
@@ -121,8 +121,6 @@ class TrackController extends GetxController {
     loadData(args);
   }
 
-
-
   Future<void> loadData(Map<String, dynamic>? args) async {
     vehicleResponseModel = args?["vehicle"] as vehicleResponse.Items?;
     groupName = args?["groupName"];
@@ -136,7 +134,7 @@ class TrackController extends GetxController {
           zoom: 17,
         );
       } else {
-        cameraPosition.value =  const CameraPosition(
+        cameraPosition.value = const CameraPosition(
           target: LatLng(20.5937, 78.9629),
           zoom: 4,
         );
@@ -145,13 +143,12 @@ class TrackController extends GetxController {
       if (groupName == "Running") {
         final id = vehicleResponseModel!.id!;
         _fetchLoop(id, groupName!);
-        _timer = Timer.periodic(
-            const Duration(seconds: 2), (_) => _fetchLoop(id, groupName!));
+        _timer =
+            Timer.periodic(const Duration(seconds: 2), (_) => _fetchLoop(id, groupName!));
       } else if (groupName == "All vehicles") {
         final id = vehicleResponseModel!.id!;
         final iconColor = vehicleResponseModel!.iconColor;
-        final filteredGroupNameByIconColor =
-            _getCategoryByColorName(iconColor!);
+        final filteredGroupNameByIconColor = _getCategoryByColorName(iconColor!);
         if (filteredGroupNameByIconColor == "Running") {
           _fetchLoop(id, filteredGroupNameByIconColor);
           _timer = Timer.periodic(
@@ -218,6 +215,7 @@ class TrackController extends GetxController {
       Get.toNamed(Routes.playBackScreen, arguments: {
         'id': vehicleResponseModel?.id,
         'name': vehicleResponseModel?.name,
+        'info': vehicleResponseModel?.deviceData
       });
     }
     if (label == "Events") {
@@ -239,8 +237,7 @@ class TrackController extends GetxController {
   Future<void> _loadCachedData(int vehicleId, String groupName) async {
     final cached = await SharedPrefHelper.getLatestItemForDevice(vehicleId);
     if (cached != null) {
-      await _updateVehicleData(
-          cached, /*updateFromLastRecord*/ true, groupName);
+      await _updateVehicleData(cached, /*updateFromLastRecord*/ true, groupName);
     } else {
       // nothing to show—optional: clear map / show message
       markers.clear();
@@ -257,8 +254,7 @@ class TrackController extends GetxController {
       _setLoadingState(true);
       final token = await _getValidToken();
 
-      final response =
-          await _apiClient.getLatestDevices("en", token, vehicleId);
+      final response = await _apiClient.getLatestDevices("en", token, vehicleId);
       if (response.items != null && response.items!.isNotEmpty) {
         final latest = response.items!.firstWhere(
           (it) => it.id == vehicleId,
@@ -275,8 +271,7 @@ class TrackController extends GetxController {
         await _updateVehicleData(cached, true, groupName);
       }
     } on TimeoutException {
-      SnackBarHelper.showSnackbar(
-          title: 'Timeout', message: 'Request took too long');
+      SnackBarHelper.showSnackbar(title: 'Timeout', message: 'Request took too long');
       final cached = await SharedPrefHelper.getLatestItemForDevice(vehicleId);
       if (cached != null) {
         await _updateVehicleData(cached, true, groupName);
@@ -313,11 +308,9 @@ class TrackController extends GetxController {
     odoMeterValue.value = ((odo?['val'] as num?)?.toInt()) ?? 0;
 
     // numeric fields
-    currentSpeed.value =
-        (updateFromLastRecord ? 0.0 : d.speed?.toDouble()) ?? 0.0;
+    currentSpeed.value = (updateFromLastRecord ? 0.0 : d.speed?.toDouble()) ?? 0.0;
     distanceTraveled.value = d.totalDistance ?? 0.0;
-    engineStatus.value =
-        (updateFromLastRecord ? false : d.engineStatus) ?? false;
+    engineStatus.value = (updateFromLastRecord ? false : d.engineStatus) ?? false;
 
     // times
     deviceTime.value = d.deviceData?.traccar?.deviceTime ?? '';
@@ -361,10 +354,9 @@ class TrackController extends GetxController {
     final tailPoints = _extractTailPoints(d);
 
     // ---- Marker rotation from course ----
-    final rotationDeg = (d.course?.toDouble() ??
-            d.deviceData?.traccar?.course?.toDouble() ??
-            0.0)
-        .clamp(0.0, 360.0);
+    final rotationDeg =
+        (d.course?.toDouble() ?? d.deviceData?.traccar?.course?.toDouble() ?? 0.0)
+            .clamp(0.0, 360.0);
 
     // ---- Marker (custom arrow) ----
     markers.removeWhere((m) => m.markerId.value == 'current_location');
@@ -401,10 +393,7 @@ class TrackController extends GetxController {
 
     final points = tailPoints.length >= 2
         ? tailPoints
-        : <LatLng>[
-            LatLng(lastLat, lastLng),
-            LatLng(lastLat + 0.0006, lastLng + 0.0006)
-          ];
+        : <LatLng>[LatLng(lastLat, lastLng), LatLng(lastLat + 0.0006, lastLng + 0.0006)];
 
     polylines.value = {
       Polyline(
@@ -560,11 +549,9 @@ class TrackController extends GetxController {
 
     // final camPos =
     //     CameraPosition(target: target, zoom: zoom, bearing: bearing, tilt: 0);
-        final camPos =
-        CameraPosition(target: target, zoom: zoom);
+    final camPos = CameraPosition(target: target, zoom: zoom);
     try {
-      await mapController!
-          .animateCamera(CameraUpdate.newCameraPosition(camPos));
+      await mapController!.animateCamera(CameraUpdate.newCameraPosition(camPos));
       cameraPosition.value = camPos;
       _lastAnimatedTarget = target;
       _lastAnimatedBearing = bearing;
@@ -582,10 +569,7 @@ class TrackController extends GetxController {
     final lat1 = _deg2rad(a.latitude);
     final lat2 = _deg2rad(b.latitude);
     final h = math.sin(dLat / 2) * math.sin(dLat / 2) +
-        math.cos(lat1) *
-            math.cos(lat2) *
-            math.sin(dLon / 2) *
-            math.sin(dLon / 2);
+        math.cos(lat1) * math.cos(lat2) * math.sin(dLon / 2) * math.sin(dLon / 2);
     return 2 * R * math.asin(math.sqrt(h));
   }
 
@@ -610,8 +594,7 @@ class TrackController extends GetxController {
       } catch (_) {}
     }
     if (pts.isEmpty) {
-      final lp = d.deviceData?.traccar?.latestPositions ??
-          d.deviceData?.latestPositions;
+      final lp = d.deviceData?.traccar?.latestPositions ?? d.deviceData?.latestPositions;
       if (lp != null && lp.isNotEmpty) {
         for (final pair in lp.split(';')) {
           final parts = pair.split('/');
@@ -636,7 +619,16 @@ class TrackController extends GetxController {
       final placemarks = await placemarkFromCoordinates(lat, lng);
       if (placemarks.isNotEmpty) {
         final p = placemarks.first;
-        return '${p.street}, ${p.subLocality}, ${p.locality}, ${p.administrativeArea}, ${p.country}';
+        return [
+          p.name,
+          p.street,
+          p.subLocality,
+          p.locality,
+          p.subAdministrativeArea,
+          p.administrativeArea,
+          p.postalCode,
+          p.country
+        ].where((element) => element != null && element.isNotEmpty).join(', ');
       }
       return '';
     } catch (_) {

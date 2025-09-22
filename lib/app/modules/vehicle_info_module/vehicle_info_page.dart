@@ -1,8 +1,4 @@
-import 'dart:ui';
-
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:shazomgps/app/modules/vehicle_info_module/components/vehicle_card_widget.dart';
 import 'package:shazomgps/app/modules/vehicle_info_module/vehicle_info_controller.dart';
@@ -18,8 +14,7 @@ class VehicleInfoPage extends StatefulWidget {
   State<VehicleInfoPage> createState() => _VehicleInfoPageState();
 }
 
-class _VehicleInfoPageState extends State<VehicleInfoPage>
-    with WidgetsBindingObserver {
+class _VehicleInfoPageState extends State<VehicleInfoPage> with WidgetsBindingObserver {
   final VehicleInfoController controller = Get.put(VehicleInfoController());
 
   @override
@@ -141,16 +136,15 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
                               Icons.search,
                               color: ApplicationColors.lightRed,
                             ),
-                            suffixIcon: Obx(
-                                () => controller.searchQuery.value.isNotEmpty
-                                    ? IconButton(
-                                        onPressed: controller.clearSearch,
-                                        icon: const Icon(
-                                          Icons.clear,
-                                          color: ApplicationColors.lightRed,
-                                        ),
-                                      )
-                                    : const SizedBox.shrink()),
+                            suffixIcon: Obx(() => controller.searchQuery.value.isNotEmpty
+                                ? IconButton(
+                                    onPressed: controller.clearSearch,
+                                    icon: const Icon(
+                                      Icons.clear,
+                                      color: ApplicationColors.lightRed,
+                                    ),
+                                  )
+                                : const SizedBox.shrink()),
                             border: InputBorder.none,
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 20,
@@ -228,15 +222,15 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
                     return const Center(child: Text("No vehicles found"));
                   }
 
-                  final selectedGroup = controller
-                      .groupedVehicles[controller.selectedGroupIndex.value];
+                  final selectedGroup =
+                      controller.groupedVehicles[controller.selectedGroupIndex.value];
                   final vehicles = selectedGroup.vehicles;
                   final groupName = selectedGroup.groupName;
                   final count = selectedGroup.count;
 
                   return RefreshIndicator(
                     onRefresh: controller.refreshData,
-                    child: ListView.builder(
+                    child: ListView.separated(
                       padding: const EdgeInsets.only(left: 10, right: 10),
                       itemCount: vehicles.length,
                       itemBuilder: (context, index) {
@@ -249,17 +243,13 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
                               "count": count,
                             });
                           },
-                          child: Column(
-                            children: [
-                              VehicleCardWidget(
-                                  vehicle: vehicle,
-                                  groupName: groupName,
-                                  count: count),
-                              const SizedBox(
-                                height: 10,
-                              ),
-                            ],
-                          ),
+                          child: VehicleCardWidget(
+                              vehicle: vehicle, groupName: groupName, count: count),
+                        );
+                      },
+                      separatorBuilder: (BuildContext context, int index) {
+                        return const SizedBox(
+                          height: 8,
                         );
                       },
                     ),

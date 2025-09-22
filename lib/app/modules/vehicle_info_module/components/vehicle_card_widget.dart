@@ -1,10 +1,8 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart';
 import 'package:shazomgps/app/modules/vehicle_info_module/components/dash.dart';
 import 'package:shazomgps/app/theme/app_colors.dart';
-import 'package:shazomgps/app/utils/asset_images.dart';
 import 'package:shazomgps/app/utils/common.dart';
 import 'package:shazomgps/app/utils/utils.dart';
 
@@ -35,9 +33,10 @@ class VehicleCardWidget extends StatelessWidget {
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 10, top: 10, bottom: 10, right: 5),
+            padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5, right: 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -65,7 +64,11 @@ class VehicleCardWidget extends StatelessWidget {
                     children: [
                       Text(
                         speedText,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, fontFamily: "Digital-7-Regular", color: ApplicationColors.blackColor2E),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            fontFamily: "Digital-7-Regular",
+                            color: ApplicationColors.blackColor2E),
                       ),
                       const SizedBox(
                         height: 2,
@@ -73,7 +76,10 @@ class VehicleCardWidget extends StatelessWidget {
                       // SizedBox(width: 5),
                       const Text(
                         "kmph",
-                        style: TextStyle(fontSize: 12, fontFamily: 'Poppins-Regular', color: ApplicationColors.blackColor2E),
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontFamily: 'Poppins-Regular',
+                            color: ApplicationColors.blackColor2E),
                       ),
                     ],
                   ),
@@ -86,142 +92,165 @@ class VehicleCardWidget extends StatelessWidget {
           ),
           Expanded(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 15),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          Image.asset("assets/images/car_icon.png", scale: 6, color: dashImageColor),
-                          const SizedBox(
-                            width: 6,
-                          ),
-                          GestureDetector(
-                            onTap: () {},
-                            child: Text(
-                              "${vehicle.name?.toUpperCase()}",
-                              overflow: TextOverflow.ellipsis,
-                              maxLines: 2,
-                              textAlign: TextAlign.start,
-                              style: const TextStyle(fontSize: 14, color: Colors.black, fontWeight: FontWeight.w700),
-                            ),
-                          ),
-                        ],
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Image.asset("assets/images/car_icon.png",
+                        scale: 6, color: dashImageColor),
+                    const SizedBox(
+                      width: 6,
+                    ),
+                    GestureDetector(
+                      onTap: () {},
+                      child: Text(
+                        "${vehicle.name?.toUpperCase()}",
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 2,
+                        textAlign: TextAlign.start,
+                        style: const TextStyle(
+                            fontSize: 14,
+                            color: Colors.black,
+                            fontWeight: FontWeight.w700),
                       ),
-                      const Padding(
-                        padding: EdgeInsets.only(left: 6),
-                        child: Dash(direction: Axis.vertical, length: 10, dashLength: 2, dashColor: Colors.black),
-                      ),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          CommonWidget().iconsDots(
-                              status: groupName.toLowerCase() == "running"
-                                  ? "RUNNING"
-                                  : groupName.toLowerCase() == "offline"
-                                      ? "OFFLINE"
-                                      : groupName.toLowerCase() == "idle"
-                                          ? "IDLE"
-                                          : groupName.toLowerCase() == "stop"
-                                              ? "STOP"
-                                              : groupName.toLowerCase() == "blocked"
-                                                  ? "NO_DATA"
-                                                  : groupName.toLowerCase() == "all"
-                                                      ? _getIconDots()
-                                                      : "NO_DATA"),
-                          const SizedBox(width: 8),
-                          Text(
-                            groupName.toLowerCase() == "running"
-                                ? "Running since "
-                                : groupName.toLowerCase() == "idle"
-                                    ? "Idle since "
-                                    : groupName.toLowerCase() == "stop"
-                                        ? "Stop since  "
-                                        : groupName.toLowerCase() == "offline"
-                                            ? "Offline since  "
-                                            : groupName.toLowerCase() == "blocked"
-                                                ? "Blocked since  "
-                                                    "${groupName.toLowerCase()} since  "
-                                                : groupName.toLowerCase() == "all"
-                                                    ? _getStatus()
-                                                    : "N/A",
-                            overflow: TextOverflow.visible,
-                            maxLines: 1,
-                            textAlign: TextAlign.start,
-                            style: const TextStyle(fontSize: 10, color: Colors.black, fontWeight: FontWeight.w500),
-                          ),
-                          Text(
-                            // vehicle.time == null
-                            //     ? "date_not_available"
-                            formatVehicleDate(vehicle.time.toString()),
-                            overflow: TextOverflow.visible,
-                            maxLines: 1,
-                            textAlign: TextAlign.start,
-                            style: const TextStyle(fontSize: 10, color: Colors.black, fontWeight: FontWeight.w500),
-                          ),
-                        ],
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.only(left: 6),
-                        child: Dash(direction: Axis.vertical, length: 10, dashLength: 2, dashColor: Colors.black),
-                      ),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Image.asset("assets/images/clock_icon_vehicle_Page.png", height: 12.5, color: dashImageColor),
-                          const SizedBox(
-                            width: 4,
-                          ),
-                          Flexible(
-                            child: Text(
-                              vehicle.time != "" && vehicle.time != null
-                                  ? Utils.timeformat == "12 Hours"
-                                      ? "  ${formatVehicleDate(vehicle.time.toString())}"
-                                      : "  ${formatVehicleDate(vehicle.time.toString())}"
-                                  : " --- ",
-                              overflow: TextOverflow.visible,
-                              maxLines: 2,
-                              textAlign: TextAlign.start,
-                              style: const TextStyle(overflow: TextOverflow.ellipsis, fontSize: 10, color: Colors.black, fontWeight: FontWeight.w400),
-                            ),
-                          ),
-                        ],
-                      ),
-                      /* SizedBox(height: 5),
-                                                                                                                                            SizedBox(height: 0.5,),*/
-                      const Padding(
-                        padding: EdgeInsets.only(left: 6),
-                        child: Dash(direction: Axis.vertical, length: 10, dashLength: 2, dashColor: Colors.black),
-                      ),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(
-                            width: 1,
-                          ),
-                          Image.asset(AppImages.location, height: 12, color: dashImageColor),
-                          const SizedBox(
-                            width: 10,
-                          ),
-                          Flexible(
-                            child: Text(
-                              vehicle.address == '' || vehicle.address == null ? '' : vehicle.address ?? "",
-                              overflow: TextOverflow.visible,
-                              maxLines: 2,
-                              textAlign: TextAlign.start,
-                              style: const TextStyle(overflow: TextOverflow.ellipsis, fontSize: 10, color: Colors.black, fontWeight: FontWeight.w400),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
+                const Padding(
+                  padding: EdgeInsets.only(left: 6),
+                  child: Dash(
+                      direction: Axis.vertical,
+                      length: 10,
+                      dashLength: 2,
+                      dashColor: Colors.black),
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    CommonWidget().iconsDots(
+                        status: groupName.toLowerCase() == "running"
+                            ? "RUNNING"
+                            : groupName.toLowerCase() == "offline"
+                                ? "OFFLINE"
+                                : groupName.toLowerCase() == "idle"
+                                    ? "IDLE"
+                                    : groupName.toLowerCase() == "stop"
+                                        ? "STOP"
+                                        : groupName.toLowerCase() == "blocked"
+                                            ? "NO_DATA"
+                                            : groupName.toLowerCase() == "all"
+                                                ? _getIconDots()
+                                                : "NO_DATA"),
+                    const SizedBox(width: 8),
+                    Text(
+                      groupName.toLowerCase() == "running"
+                          ? "Running since "
+                          : groupName.toLowerCase() == "idle"
+                              ? "Idle since "
+                              : groupName.toLowerCase() == "stop"
+                                  ? "Stop since  "
+                                  : groupName.toLowerCase() == "offline"
+                                      ? "Offline since  "
+                                      : groupName.toLowerCase() == "blocked"
+                                          ? "Blocked since  "
+                                              "${groupName.toLowerCase()} since  "
+                                          : groupName.toLowerCase() == "all"
+                                              ? _getStatus()
+                                              : "N/A",
+                      overflow: TextOverflow.visible,
+                      maxLines: 1,
+                      textAlign: TextAlign.start,
+                      style: const TextStyle(
+                          fontSize: 10, color: Colors.black, fontWeight: FontWeight.w500),
+                    ),
+                    Text(
+                      // vehicle.time == null
+                      //     ? "date_not_available"
+                      formatVehicleDate(vehicle.time.toString()),
+                      overflow: TextOverflow.visible,
+                      maxLines: 1,
+                      textAlign: TextAlign.start,
+                      style: const TextStyle(
+                          fontSize: 10, color: Colors.black, fontWeight: FontWeight.w500),
+                    ),
+                  ],
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(left: 6),
+                  child: Dash(
+                      direction: Axis.vertical,
+                      length: 10,
+                      dashLength: 2,
+                      dashColor: Colors.black),
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Image.asset("assets/images/clock_icon_vehicle_Page.png",
+                        height: 12.5, color: dashImageColor),
+                    const SizedBox(
+                      width: 4,
+                    ),
+                    Flexible(
+                      child: Text(
+                        vehicle.time != "" && vehicle.time != null
+                            ? Utils.timeformat == "12 Hours"
+                                ? "  ${formatVehicleDate(vehicle.time.toString())}"
+                                : "  ${formatVehicleDate(vehicle.time.toString())}"
+                            : " --- ",
+                        overflow: TextOverflow.visible,
+                        maxLines: 2,
+                        textAlign: TextAlign.start,
+                        style: const TextStyle(
+                            overflow: TextOverflow.ellipsis,
+                            fontSize: 10,
+                            color: Colors.black,
+                            fontWeight: FontWeight.w400),
+                      ),
+                    ),
+                  ],
+                ),
+                /* SizedBox(height: 5),
+                                                                                                                                      SizedBox(height: 0.5,),*/
+                /*   const Padding(
+                  padding: EdgeInsets.only(left: 6),
+                  child: Dash(
+                      direction: Axis.vertical,
+                      length: 10,
+                      dashLength: 2,
+                      dashColor: Colors.black),
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(
+                      width: 1,
+                    ),
+                    Image.asset(AppImages.location,
+                        height: 12, color: dashImageColor),
+                    const SizedBox(
+                      width: 10,
+                    ),
+                    Flexible(
+                      child: Text(
+                        vehicle.address == '' || vehicle.address == null
+                            ? ''
+                            : vehicle.address ?? "",
+                        overflow: TextOverflow.visible,
+                        maxLines: 2,
+                        textAlign: TextAlign.start,
+                        style: const TextStyle(
+                            overflow: TextOverflow.ellipsis,
+                            fontSize: 10,
+                            color: Colors.black,
+                            fontWeight: FontWeight.w400),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 5),*/
               ],
             ),
           ),

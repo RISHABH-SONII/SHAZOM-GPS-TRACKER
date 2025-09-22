@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:lottie/lottie.dart' as lottie;
+import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart'
+    as vehicle_response;
 import 'package:shazomgps/app/modules/track_vehicle_module/components/playback_page/playback_page_controller.dart';
 import 'package:table_calendar/table_calendar.dart';
-import 'dart:isolate';
-import 'package:shazomgps/app/modules/track_vehicle_module/components/playback_page/playback_isolate.dart';
-import 'package:shazomgps/app/data_models/device_history/device_history_model.dart';
 
 class PlaybackPageScreen extends StatefulWidget {
   final int? deviceId;
   final String? vehicleName;
-  
-  const PlaybackPageScreen({super.key, this.deviceId, this.vehicleName});
+  final vehicle_response.DeviceData? info;
+
+  const PlaybackPageScreen({super.key, this.deviceId, this.vehicleName, this.info});
 
   @override
   State<PlaybackPageScreen> createState() => _PlaybackPageScreenState();
@@ -26,10 +26,10 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
   @override
   void initState() {
     super.initState();
-    
+
     // Initialize scroll controller
     _dateListScrollController = ScrollController();
-    
+
     // Set deviceId and vehicleName immediately if provided
     if (widget.deviceId != null) {
       controller.deviceId = widget.deviceId;
@@ -39,7 +39,11 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
       controller.vehicleName.value = widget.vehicleName!;
       print("PlaybackPageScreen - Vehicle name set from widget: ${widget.vehicleName}");
     }
-    
+    if (widget.info != null) {
+      controller.info?.value = widget.info!;
+      print("PlaybackPageScreen - Vehicle name set from widget: ${widget.vehicleName}");
+    }
+
     // Show calendar bottom sheet after the widget is built
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_hasShownInitialCalendar) {
@@ -58,7 +62,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
   // Method to scroll to selected date
   void _scrollToSelectedDate() {
     if (controller.dateList.isEmpty) return;
-    
+
     // Find the index of the selected date
     int selectedIndex = -1;
     for (int i = 0; i < controller.dateList.length; i++) {
@@ -70,13 +74,14 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
         break;
       }
     }
-    
+
     if (selectedIndex != -1 && _dateListScrollController.hasClients) {
       // Calculate the position to center the selected item
       final itemWidth = 68.0; // 60 + 8 margin
       final screenWidth = MediaQuery.of(context).size.width;
-      final targetOffset = (selectedIndex * itemWidth) - (screenWidth / 2) + (itemWidth / 2);
-      
+      final targetOffset =
+          (selectedIndex * itemWidth) - (screenWidth / 2) + (itemWidth / 2);
+
       _dateListScrollController.animateTo(
         targetOffset.clamp(0.0, _dateListScrollController.position.maxScrollExtent),
         duration: const Duration(milliseconds: 300),
@@ -105,8 +110,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
           ),
         ),
         bottom: PreferredSize(
-            preferredSize: const Size(double.infinity, 50),
-            child: _timeSpeedInfoBar()),
+            preferredSize: const Size(double.infinity, 50), child: _timeSpeedInfoBar()),
       ),
       body: Stack(children: [
         Obx(
@@ -118,7 +122,6 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                 : _mapWidget(),
           ),
         ),
-
         _sheet()
       ]),
     );
@@ -192,34 +195,37 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
 
   Widget _sheet() {
     return Obx(
-       () => controller.isLoading.value? const SizedBox.shrink(): DraggableScrollableSheet(
-        initialChildSize: 0.5,
-        minChildSize: 0.1,
-        maxChildSize: 0.7,
-        builder: (context, scrollController) {
-          return Container(
-              decoration: const BoxDecoration(
-                color: Color(0xff28282b),
-                borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
-              ),
-              child: CustomScrollView(
-                controller: scrollController,
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: _bottomRow(context),
-                  ),
-                  // Scrollable content
-                  SliverToBoxAdapter(
-                    child: _tripHistoryListWidget(),
-                  ),
-                ],
-              ));
-        },
-      ),
+      () => controller.isLoading.value
+          ? const SizedBox.shrink()
+          : DraggableScrollableSheet(
+              initialChildSize: 0.5,
+              minChildSize: 0.1,
+              maxChildSize: 0.7,
+              builder: (context, scrollController) {
+                return Container(
+                    decoration: const BoxDecoration(
+                      color: Color(0xffffffff),
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+                    ),
+                    child: CustomScrollView(
+                      controller: scrollController,
+                      slivers: [
+                        SliverToBoxAdapter(
+                          child: _infoContainer(),
+                        ),
+                        SliverToBoxAdapter(
+                          child: _bottomRow(context),
+                        ),
+                        SliverToBoxAdapter(
+                          child: _tripHistoryListWidget(),
+                        ),
+                      ],
+                    ));
+              },
+            ),
     );
   }
 
-  // Simplify dummy list widget - remove all Column constraints
   Widget _tripHistoryListWidget() {
     return Obx(() {
       if (controller.historyListItems.isEmpty) {
@@ -232,7 +238,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
               const Text(
                 'Recent History',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: Colors.black,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -241,15 +247,15 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.grey[800],
+                  color: Colors.grey[50],
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.grey[600]!, width: 1),
+                  border: Border.all(color: Colors.grey[100]!, width: 1),
                 ),
                 child: const Center(
                   child: Text(
                     'No history data available',
                     style: TextStyle(
-                      color: Colors.grey,
+                      color: Colors.black87,
                       fontSize: 14,
                     ),
                   ),
@@ -269,7 +275,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
             const Text(
               'Recent History',
               style: TextStyle(
-                color: Colors.white,
+                color: Colors.black,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -290,9 +296,9 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
-        height: MediaQuery.of(context).size.height * 0.7,
+        height: MediaQuery.of(context).size.height * 0.6,
         decoration: const BoxDecoration(
-          color: Color(0xff28282b),
+          color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
         ),
         child: Column(
@@ -320,27 +326,38 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                       controller.updateSelectedDate(selected);
                     },
                     calendarStyle: const CalendarStyle(
-                      defaultTextStyle: TextStyle(color: Colors.white),
-                      weekendTextStyle: TextStyle(color: Colors.white),
-                      outsideTextStyle: TextStyle(color: Colors.grey),
+                      defaultTextStyle:
+                          TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
+                      weekendTextStyle:
+                          TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
+                      outsideTextStyle:
+                          TextStyle(color: Colors.grey, fontWeight: FontWeight.w600),
                       selectedDecoration: BoxDecoration(
-                        color: Colors.pink,
+                        color: Colors.blue,
                         shape: BoxShape.circle,
                       ),
-                      todayDecoration: BoxDecoration(
-                        color: Colors.transparent,
-                      ),
+                      isTodayHighlighted: false,
                     ),
-                    headerStyle: const HeaderStyle(
+                    headerStyle: HeaderStyle(
                       formatButtonVisible: false,
                       titleCentered: true,
-                      titleTextStyle: TextStyle(color: Colors.white, fontSize: 16),
-                      leftChevronIcon: Icon(Icons.chevron_left, color: Colors.white),
-                      rightChevronIcon: Icon(Icons.chevron_right, color: Colors.white),
+                      titleTextStyle: const TextStyle(
+                          color: Colors.black, fontSize: 16, fontWeight: FontWeight.w600),
+                      leftChevronIcon: Container(
+                          decoration: BoxDecoration(
+                              shape: BoxShape.circle, color: Colors.grey.shade100),
+                          child: const Icon(Icons.chevron_left, color: Colors.black)),
+                      rightChevronIcon: Container(
+                          decoration: BoxDecoration(
+                              shape: BoxShape.circle, color: Colors.grey.shade100),
+                          child: const Icon(Icons.chevron_right, color: Colors.black)),
+                      headerMargin: const EdgeInsets.only(bottom: 10),
                     ),
                     daysOfWeekStyle: const DaysOfWeekStyle(
-                      weekdayStyle: TextStyle(color: Colors.white),
-                      weekendStyle: TextStyle(color: Colors.white),
+                      weekdayStyle:
+                          TextStyle(color: Colors.grey, fontWeight: FontWeight.w600),
+                      weekendStyle:
+                          TextStyle(color: Colors.grey, fontWeight: FontWeight.w600),
                     ),
                   )),
             ),
@@ -356,7 +373,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                   controller.getPlayBackHistory(deviceId: controller.deviceId);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.pink,
+                  backgroundColor: Colors.blue,
                   padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -379,103 +396,118 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
     );
   }
 
+  Widget _infoContainer() {
+    return Card(
+      elevation: 0.4,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(15, 8, 15, 15),
+        decoration: const BoxDecoration(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(23)),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter, // Start of the gradient
+            end: Alignment.bottomCenter, // End of the gradient
+            colors: [
+              Color(0xffc5e7fd),
+              Color(0xfff3faff),
+              //Colors.cyan[50]!,
+            ],
+          ),
+        ),
+        child: Obx(
+          () => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  height: 4,
+                  width: 40,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(5),
+                    color: Colors.grey.shade500,
+                  ),
+                ),
+              ),
+              Text(
+                controller.vehicleName.value,
+                style: TextStyle(
+                  color: Colors.black87,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  shadows: [
+                    Shadow(
+                      color: Colors.blue.withOpacity(0.5),
+                      blurRadius: 4,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(
+                height: 5,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  // Current Time
+                  Expanded(
+                    child: Row(
+                      children: [
+                        const Icon(Icons.access_time_outlined,
+                            size: 18, color: Colors.black),
+                        const SizedBox(width: 5),
+                        Text(
+                          controller.currentTime.value,
+                          style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.cyan),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Current Speed
+                  Row(
+                    children: [
+                      const Icon(Icons.speed, size: 18, color: Colors.black),
+                      const SizedBox(width: 4),
+                      Text(
+                        "${controller.currentSpeed.value.toStringAsFixed(1)} km/h",
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Colors.cyan,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _bottomRow(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
       child: Column(
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Speed control section
-              _speedControlSection(),
-              // Play button section
-              _circlePlayButton(),
               _playControlSection(),
+              _circlePlayButton(),
+              _speedControlSection(),
             ],
           ),
           // Date list widget
           _dateListWidget(),
-        ],
-      ),
-    );
-  }
-
-
-  Widget _boldInfoItem({
-    required IconData icon,
-    required String value,
-    required Color color,
-  }) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          icon,
-          color: color,
-          size: 20,
-        ),
-        const SizedBox(width: 8),
-        Text(
-          value,
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            shadows: [
-              Shadow(
-                color: color.withOpacity(0.5),
-                blurRadius: 4,
-                offset: const Offset(0, 1),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _infoCard({
-    required IconData icon,
-    required String title,
-    required String value,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 16, color: color),
-              const SizedBox(width: 6),
-              Text(
-                title,
-                style: TextStyle(
-                  color: Colors.white.withOpacity(0.8),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-            overflow: TextOverflow.ellipsis,
-          ),
         ],
       ),
     );
@@ -486,21 +518,29 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
       () => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Vehicle name with bold design
+          _speedSlider(),
+          const SizedBox(width: 10),
+          // Divider
+          Container(
+            height: 30,
+            width: 1,
+            color: Colors.blue.withOpacity(0.3),
+          ),
+          const SizedBox(width: 16),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.directions_car, color: Colors.pink, size: 20),
+              const Icon(Icons.directions_car, color: Colors.blue, size: 20),
               const SizedBox(width: 8),
               Text(
                 controller.vehicleName.value,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: Colors.black87,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   shadows: [
                     Shadow(
-                      color: Colors.pink.withOpacity(0.5),
+                      color: Colors.blue.withOpacity(0.5),
                       blurRadius: 4,
                       offset: const Offset(0, 1),
                     ),
@@ -511,38 +551,6 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
             ],
           ),
           const SizedBox(width: 10),
-          // Divider
-          Container(
-            height: 30,
-            width: 1,
-            color: Colors.pink.withOpacity(0.3),
-          ),
-          const SizedBox(width: 16),
-          // Speed control with bold design
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.speed, color: Colors.pink, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                "Speed:",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  shadows: [
-                    Shadow(
-                      color: Colors.pink.withOpacity(0.5),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              _speedDropdown(),
-            ],
-          ),
         ],
       ),
     );
@@ -553,16 +561,10 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
       () => Container(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: LinearGradient(
-            colors: controller.isPlaying.value
-                ? [Colors.red, Colors.red.shade700]
-                : [Colors.pink, Colors.pink.shade600],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          color: Colors.black,
           boxShadow: [
             BoxShadow(
-              color: (controller.isPlaying.value ? Colors.red : Colors.pink)
+              color: (controller.isPlaying.value ? Colors.grey : Colors.grey)
                   .withOpacity(0.3),
               blurRadius: 8,
               offset: const Offset(0, 4),
@@ -571,9 +573,9 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
         ),
         child: IconButton(
           icon: Icon(
-            controller.isPlaying.value ? Icons.pause : Icons.play_arrow_rounded,
+            controller.isPlaying.value ? Icons.pause : Icons.play_arrow_outlined,
             color: Colors.white,
-            size: 20,
+            size: 32,
           ),
           onPressed: () {
             if (controller.isPlaying.value) {
@@ -593,7 +595,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
         dropdownColor: Colors.black87,
         value: controller.playbackSpeed.value,
         underline: const SizedBox(),
-        iconEnabledColor: Colors.pink,
+        iconEnabledColor: Colors.blue,
         style: const TextStyle(color: Colors.white, fontSize: 14),
         onChanged: (value) {
           if (value != null) {
@@ -611,7 +613,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: speed == controller.playbackSpeed.value
-                    ? Colors.pink.withOpacity(0.2)
+                    ? Colors.blue.withOpacity(0.2)
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(4),
               ),
@@ -619,7 +621,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                 "${speed}x",
                 style: TextStyle(
                   color: speed == controller.playbackSpeed.value
-                      ? Colors.pink
+                      ? Colors.blue
                       : Colors.white,
                   fontWeight: speed == controller.playbackSpeed.value
                       ? FontWeight.w600
@@ -633,44 +635,64 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
     );
   }
 
-  Widget _circlePlayButton() {
+  Widget _speedSlider() {
     return Obx(
-      () => controller.isPlaying.value ?Container(
-        margin: const EdgeInsets.symmetric(horizontal: 5),
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white,
+      () => SizedBox(
+        width: controller.isPlaying.value ? 150 : 200,
+        child: SliderTheme(
+          data: SliderTheme.of(Get.context!).copyWith(
+            trackHeight: 10,
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
+            overlayShape: const RoundSliderOverlayShape(overlayRadius: 18),
+            activeTrackColor: Colors.blue,
+            inactiveTrackColor: Colors.grey.shade300,
+            thumbColor: Colors.blue,
+            overlayColor: Colors.blue.withOpacity(0.2),
+            valueIndicatorColor: Colors.blue,
+            tickMarkShape: SliderTickMarkShape.noTickMark,
+          ),
+          child: Slider(
+            value: controller.playbackSpeed.value.toDouble(),
+            min: 0,
+            max: 6,
+            divisions: 6,
+            activeColor: Colors.blue,
+            inactiveColor: Colors.blue.shade100,
+            label: "${controller.playbackSpeed.value}x",
+            onChanged: (value) {
+              int newValue = value.round();
+              if (newValue < 1) newValue = 1;
+              controller.playbackSpeed.value = newValue;
+              if (controller.isPlaying.value) {
+                controller.stopPlayback();
+                controller.startPlayback();
+              }
+            },
+          ),
         ),
-        child: IconButton(
-          icon: const Icon( Icons.stop,
-              color:Colors.red ),
-          onPressed: () {
-            if (controller.isPlaying.value) {
-              controller.resetPlayback();
-            }
-          },
-        ),
-      ) : const SizedBox.shrink(),
+      ),
     );
   }
 
-  Widget _rightPlayButton() {
+  Widget _circlePlayButton() {
     return Obx(
-      () => IconButton(
-        icon: Icon(
-            !controller.isPlaying.value
-                ? Icons.play_arrow_rounded
-                : Icons.pause,
-            color: !controller.isPlaying.value ? Colors.white : Colors.white,
-            size: 32),
-        onPressed: () {
-          if (controller.isPlaying.value) {
-            controller.stopPlayback();
-          } else {
-            controller.startPlayback();
-          }
-        },
-      ),
+      () => controller.isPlaying.value
+          ? Container(
+              margin: const EdgeInsets.symmetric(horizontal: 5),
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.black,
+              ),
+              child: IconButton(
+                icon: const Icon(Icons.stop, color: Colors.white, size: 30),
+                onPressed: () {
+                  if (controller.isPlaying.value) {
+                    controller.resetPlayback();
+                  }
+                },
+              ),
+            )
+          : const SizedBox.shrink(),
     );
   }
 
@@ -681,7 +703,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           _scrollToSelectedDate();
         });
-        
+
         return Container(
           margin: const EdgeInsets.only(top: 16),
           height: 50,
@@ -692,14 +714,14 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
-                          color: Colors.grey[800],
+                          color: Colors.grey[50],
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.grey[600]!, width: 1),
+                          border: Border.all(color: Colors.grey[100]!, width: 1),
                         ),
                         child: const Text(
                           'Select a date from calendar to view history',
                           style: TextStyle(
-                            color: Colors.grey,
+                            color: Colors.black87,
                             fontSize: 12,
                           ),
                           textAlign: TextAlign.center,
@@ -708,7 +730,8 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                     )
                   : Expanded(
                       child: ListView.builder(
-                        controller: _dateListScrollController, // Use local scroll controller
+                        controller:
+                            _dateListScrollController, // Use local scroll controller
                         scrollDirection: Axis.horizontal,
                         itemCount: controller.dateList.length,
                         itemBuilder: (context, index) {
@@ -721,25 +744,27 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                                 // Update selection immediately for instant UI feedback
                                 controller.updateSelectedDate(date);
                                 // Then call API
-                                controller.getPlayBackHistory(deviceId: controller.deviceId);
+                                controller.getPlayBackHistory(
+                                    deviceId: controller.deviceId);
                                 // Scroll to the selected date
                                 _scrollToSelectedDate();
                               },
                               child: Obx(() {
                                 // Check if this date is selected by comparing with selectedDate - now inside Obx
-                                final isSelected = controller.selectedDate.value.day == date.day &&
+                                final isSelected = controller.selectedDate.value.day ==
+                                        date.day &&
                                     controller.selectedDate.value.month == date.month &&
                                     controller.selectedDate.value.year == date.year;
-
                                 return Container(
                                   width: 60,
                                   height: 40,
                                   decoration: BoxDecoration(
-                                    color: isSelected ? Colors.pink : Colors.grey[800],
+                                    color: isSelected ? Colors.blue : Colors.grey[90],
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
-                                      color: isSelected ? Colors.pink : Colors.grey[600]!,
-                                      width: 1,
+                                      color: isSelected
+                                          ? Colors.blueAccent
+                                          : Colors.grey[200]!,
                                     ),
                                   ),
                                   child: Column(
@@ -748,18 +773,19 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                                       Text(
                                         _getDayAbbreviation(date.weekday),
                                         style: TextStyle(
-                                          color: isSelected ? Colors.white : Colors.grey[400],
+                                          color: isSelected
+                                              ? Colors.white
+                                              : Colors.grey[600],
                                           fontSize: 12,
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
-                                      const SizedBox(height: 2),
                                       Text(
                                         '${date.day.toString().padLeft(2, '0')}-${date.month.toString().padLeft(2, '0')}',
                                         style: TextStyle(
-                                          color: isSelected ? Colors.white : Colors.grey[400],
+                                          color: isSelected ? Colors.white : Colors.black,
                                           fontSize: 12,
-                                          fontWeight: FontWeight.w600,
+                                          fontWeight: FontWeight.w700,
                                         ),
                                       ),
                                     ],
@@ -777,15 +803,13 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                   width: 60,
                   height: 60,
                   margin: const EdgeInsets.only(left: 5),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[800],
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.grey[600]!, width: 1),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
                   ),
                   child: const Icon(
-                    Icons.calendar_today,
-                    color: Colors.white,
-                    size: 24,
+                    Icons.calendar_month,
+                    color: Colors.black87,
+                    size: 30,
                   ),
                 ),
               )
@@ -822,9 +846,9 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.grey[800],
+        color: const Color(0xfff8f8ff),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey[600]!, width: 1),
+        border: Border.all(color: Colors.grey[200]!, width: 1),
       ),
       child: Row(
         children: [
@@ -835,7 +859,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
               Text(
                 item.date,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: Colors.black87,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -843,14 +867,14 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
               Text(
                 item.time,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: Colors.black54,
                   fontSize: 12,
                 ),
               ),
             ],
           ),
           const SizedBox(width: 12),
-          
+
           // Main icon
           Container(
             width: 40,
@@ -866,7 +890,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
             ),
           ),
           const SizedBox(width: 12),
-          
+
           // Event details
           Expanded(
             child: Column(
@@ -875,35 +899,35 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                 // Top row with duration and other metrics
                 Row(
                   children: [
-                    Icon(Icons.access_time, color: Colors.grey[400], size: 14),
+                    const Icon(Icons.access_time, color: Colors.black, size: 14),
                     const SizedBox(width: 4),
                     Text(
                       item.duration,
-                      style: TextStyle(
-                        color: Colors.grey[300],
+                      style: const TextStyle(
+                        color: Colors.black,
                         fontSize: 12,
                       ),
                     ),
                     const SizedBox(width: 12),
                     if (item.keyDuration != null) ...[
-                      Icon(Icons.vpn_key, color: Colors.grey[400], size: 14),
+                      const Icon(Icons.vpn_key, color: Colors.black, size: 14),
                       const SizedBox(width: 4),
                       Text(
                         item.keyDuration!,
-                        style: TextStyle(
-                          color: Colors.grey[300],
+                        style: const TextStyle(
+                          color: Colors.black,
                           fontSize: 12,
                         ),
                       ),
                     ],
                     if (item.distance != null) ...[
                       const SizedBox(width: 12),
-                      Icon(Icons.straighten, color: Colors.grey[400], size: 14),
+                      const Icon(Icons.straighten, color: Colors.black, size: 14),
                       const SizedBox(width: 4),
                       Text(
                         item.distance!,
-                        style: TextStyle(
-                          color: Colors.grey[300],
+                        style: const TextStyle(
+                          color: Colors.black87,
                           fontSize: 12,
                         ),
                       ),
@@ -911,27 +935,27 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                   ],
                 ),
                 const SizedBox(height: 4),
-                
+
                 // Bottom row with speed info (for driving events)
                 if (item.eventType == HistoryEventType.driving) ...[
                   Row(
                     children: [
-                      Icon(Icons.speed, color: Colors.grey[400], size: 14),
+                      const Icon(Icons.speed, color: Colors.black, size: 14),
                       const SizedBox(width: 4),
                       Text(
                         item.averageSpeed ?? '0km/h',
-                        style: TextStyle(
-                          color: Colors.grey[300],
+                        style: const TextStyle(
+                          color: Colors.black87,
                           fontSize: 12,
                         ),
                       ),
                       const SizedBox(width: 12),
-                      Icon(Icons.speed, color: Colors.grey[400], size: 14),
+                      const Icon(Icons.speed, color: Colors.black, size: 14),
                       const SizedBox(width: 4),
-                      Text(
+                      const Text(
                         'MAX',
                         style: TextStyle(
-                          color: Colors.grey[300],
+                          color: Colors.black87,
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                         ),
@@ -939,8 +963,8 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                       const SizedBox(width: 4),
                       Text(
                         item.maxSpeed ?? '0km/h',
-                        style: TextStyle(
-                          color: Colors.grey[300],
+                        style: const TextStyle(
+                          color: Colors.black87,
                           fontSize: 12,
                         ),
                       ),
@@ -948,12 +972,12 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                   ),
                   const SizedBox(height: 4),
                 ],
-                
+
                 // Address
                 Text(
                   item.address,
-                  style: TextStyle(
-                    color: Colors.grey[400],
+                  style: const TextStyle(
+                    color: Colors.grey,
                     fontSize: 11,
                   ),
                   maxLines: 2,
@@ -962,7 +986,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
               ],
             ),
           ),
-          
+
           // Expand indicator for driving events
           if (item.eventType == HistoryEventType.driving)
             Icon(
@@ -1002,3 +1026,18 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
   }
 }
 
+/*Widget _rightPlayButton() {
+  return Obx(
+        () => IconButton(
+      icon: Icon(!controller.isPlaying.value ? Icons.play_arrow_rounded : Icons.pause,
+          color: !controller.isPlaying.value ? Colors.white : Colors.white, size: 32),
+      onPressed: () {
+        if (controller.isPlaying.value) {
+          controller.stopPlayback();
+        } else {
+          controller.startPlayback();
+        }
+      },
+    ),
+  );
+}*/
