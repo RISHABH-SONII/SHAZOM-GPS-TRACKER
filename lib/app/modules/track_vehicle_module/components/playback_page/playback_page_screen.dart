@@ -109,8 +109,8 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
           ),
         ),
-        bottom: PreferredSize(
-            preferredSize: const Size(double.infinity, 50), child: _timeSpeedInfoBar()),
+        // bottom: PreferredSize(
+        //     preferredSize: const Size(double.infinity, 50), child: _timeSpeedInfoBar()),
       ),
       body: Stack(children: [
         Obx(

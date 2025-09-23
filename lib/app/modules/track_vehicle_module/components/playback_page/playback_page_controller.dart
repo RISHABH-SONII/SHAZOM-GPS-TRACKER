@@ -63,6 +63,7 @@ class HistoryListItem {
   final String address;
   final HistoryEventType eventType;
   final int status;
+  final DateTime? parsedDateTime; // Add for proper sorting
 
   HistoryListItem({
     required this.id,
@@ -76,6 +77,7 @@ class HistoryListItem {
     required this.address,
     required this.eventType,
     required this.status,
+    this.parsedDateTime,
   });
 
   factory HistoryListItem.fromOuterItem(OuterItems outerItem, int index) {
@@ -103,6 +105,35 @@ class HistoryListItem {
       }
     }
 
+    // Parse datetime for proper sorting
+    DateTime? parsedDateTime;
+    try {
+      if (datePart.contains('-') && timePart.contains(':')) {
+        final dateParts = datePart.split('-');
+        final timeParts = timePart.split(':');
+        if (dateParts.length >= 3 && timeParts.length >= 3) {
+          final day = int.parse(dateParts[0]);
+          final month = int.parse(dateParts[1]);
+          final year = int.parse(dateParts[2]);
+
+          int hour = int.parse(timeParts[0]);
+          final minute = int.parse(timeParts[1]);
+          final ampm = timeParts[2].toUpperCase();
+
+          // Convert to 24-hour format for proper sorting
+          if (ampm == 'PM' && hour != 12) {
+            hour += 12;
+          } else if (ampm == 'AM' && hour == 12) {
+            hour = 0;
+          }
+
+          parsedDateTime = DateTime(year, month, day, hour, minute);
+        }
+      }
+    } catch (e) {
+      print("Error parsing datetime: $e");
+    }
+
     // Determine event type based on status
     HistoryEventType eventType;
     switch (outerItem.status) {
@@ -122,33 +153,10 @@ class HistoryListItem {
     // Get address from the first inner item if available
     String address = "Unknown Location";
     if (outerItem.innerItems.isNotEmpty) {
-      // You might want to implement reverse geocoding here
-      // For now, using coordinates as placeholder
+      // Use coordinates as placeholder for now - will be replaced with actual address
       final lat = outerItem.innerItems.first.latitude;
       final lng = outerItem.innerItems.first.longitude;
       address = "Lat: ${lat.toStringAsFixed(4)}, Lng: ${lng.toStringAsFixed(4)}";
-    }
-
-    Future<String> getAddressFromLatLng(double lat, double lng) async {
-      try {
-        final placemarks = await placemarkFromCoordinates(lat, lng);
-        if (placemarks.isNotEmpty) {
-          final p = placemarks.first;
-          return [
-            p.name,
-            p.street,
-            p.subLocality,
-            p.locality,
-            p.subAdministrativeArea,
-            p.administrativeArea,
-            p.postalCode,
-            p.country
-          ].where((element) => element != null && element.isNotEmpty).join(', ');
-        }
-        return '';
-      } catch (_) {
-        return '';
-      }
     }
 
     return HistoryListItem(
@@ -167,6 +175,7 @@ class HistoryListItem {
       address: address,
       eventType: eventType,
       status: outerItem.status,
+      parsedDateTime: parsedDateTime,
     );
   }
 }
@@ -190,7 +199,7 @@ class PlaybackPageController extends GetxController {
   GoogleMapController? mapController;
 
   final startDate = "2025-08-27".obs;
-  final startTime = "12:00:00".obs;
+  final startTime = "00:00:00".obs; // Changed from 12:00:00 to 00:00:00
   final endDate = "2025-08-27".obs;
   final endTime = "11:59:00".obs;
   final vehicleName = "-".obs;
@@ -688,8 +697,8 @@ class PlaybackPageController extends GetxController {
   void setTodayTwoHourWindow() {
     final now = DateTime.now();
 
-    // Start at 12:01 today
-    final start = DateTime(now.year, now.month, now.day, 12, 0);
+    // Start at 00:00 today (changed from 12:00)
+    final start = DateTime(now.year, now.month, now.day, 0, 0);
     // End = 2 hours later
     final end = start.add(const Duration(hours: 2));
 
@@ -746,13 +755,36 @@ class PlaybackPageController extends GetxController {
     }
   }
 
+  Future<String> getAddressFromLatLng(double lat, double lng) async {
+    try {
+      final placemarks = await placemarkFromCoordinates(lat, lng);
+      if (placemarks.isNotEmpty) {
+        final p = placemarks.first;
+        return [
+          p.name,
+          p.street,
+          p.subLocality,
+          p.locality,
+          p.subAdministrativeArea,
+          p.administrativeArea,
+          p.postalCode,
+          p.country
+        ].where((element) => element != null && element.isNotEmpty).join(', ');
+      }
+      return '';
+    } catch (_) {
+      return '';
+    }
+  }
+
   // Add this method to update selected date from calendar
   void updateSelectedDate(DateTime date) {
     selectedDate.value = date;
     focusedDay.value = date;
 
-    // Set start time to 12:01:00 and end time to 23:59:00 for the selected date
-    final startDateTime = DateTime(date.year, date.month, date.day, 12, 00, 00);
+    // Set start time to 00:00:00 and end time to 23:59:00 for the selected date
+    final startDateTime =
+        DateTime(date.year, date.month, date.day, 0, 0, 0); // Changed from 12:00 to 00:00
     final endDateTime = DateTime(date.year, date.month, date.day, 23, 59, 0);
 
     final dateFormatter = DateFormat('yyyy-MM-dd');
@@ -787,21 +819,99 @@ class PlaybackPageController extends GetxController {
       if (rawData["items"] != null && rawData["items"] is List) {
         for (int i = 0; i < (rawData["items"] as List).length; i++) {
           final outerItem = OuterItems.fromJson(rawData["items"][i]);
+
+          // Filter driving events: only show if distance > 100m (0.1km)
+          // if (outerItem.status == 2 && outerItem.distance < 0.1) {
+          //   continue; // Skip this driving event if distance < 100m
+          // }
+
           final historyItem = HistoryListItem.fromOuterItem(outerItem, i);
           items.add(historyItem);
         }
       }
 
-      // Sort items by time (most recent first)
+      // Sort items properly: Start first, then by time, then End last
       items.sort((a, b) {
+        // Start events come first
+        if (a.eventType == HistoryEventType.start &&
+            b.eventType != HistoryEventType.start) {
+          return -1;
+        }
+        if (b.eventType == HistoryEventType.start &&
+            a.eventType != HistoryEventType.start) {
+          return 1;
+        }
+
+        // End events come last
+        if (a.eventType == HistoryEventType.end && b.eventType != HistoryEventType.end) {
+          return 1;
+        }
+        if (b.eventType == HistoryEventType.end && a.eventType != HistoryEventType.end) {
+          return -1;
+        }
+
+        // For other events, sort by time
+        if (a.parsedDateTime != null && b.parsedDateTime != null) {
+          return a.parsedDateTime!.compareTo(b.parsedDateTime!);
+        }
+
+        // Fallback to string comparison if datetime parsing failed
         final timeA = '${a.date} ${a.time}';
         final timeB = '${b.date} ${b.time}';
-        return timeB.compareTo(timeA);
+        return timeA.compareTo(timeB);
       });
+
+      // Process addresses asynchronously
+      _processAddressesAsync(items);
 
       historyListItems.assignAll(items);
     } catch (e) {
       print("Error processing history list items: $e");
+    }
+  }
+
+  // Add this method to process addresses asynchronously
+  Future<void> _processAddressesAsync(List<HistoryListItem> items) async {
+    for (int i = 0; i < items.length; i++) {
+      final item = items[i];
+      if (item.address.startsWith("Lat:") && item.address.contains("Lng:")) {
+        // Extract coordinates from the address string
+        final latMatch = RegExp(r'Lat: ([\d.-]+)').firstMatch(item.address);
+        final lngMatch = RegExp(r'Lng: ([\d.-]+)').firstMatch(item.address);
+
+        if (latMatch != null && lngMatch != null) {
+          final lat = double.tryParse(latMatch.group(1)!);
+          final lng = double.tryParse(lngMatch.group(1)!);
+
+          if (lat != null && lng != null) {
+            final address = await getAddressFromLatLng(lat, lng);
+            if (address.isNotEmpty && address != 'Unknown Location') {
+              // Update the item in the list
+              final updatedItem = HistoryListItem(
+                id: item.id,
+                date: item.date,
+                time: item.time,
+                duration: item.duration,
+                distance: item.distance,
+                averageSpeed: item.averageSpeed,
+                maxSpeed: item.maxSpeed,
+                keyDuration: item.keyDuration,
+                address: address,
+                eventType: item.eventType,
+                status: item.status,
+                parsedDateTime: item.parsedDateTime,
+              );
+
+              // Update the item in the observable list
+              final index =
+                  historyListItems.indexWhere((element) => element.id == item.id);
+              if (index != -1) {
+                historyListItems[index] = updatedItem;
+              }
+            }
+          }
+        }
+      }
     }
   }
 
