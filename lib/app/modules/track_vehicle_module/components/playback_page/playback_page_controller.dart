@@ -235,6 +235,11 @@ class PlaybackPageController extends GetxController {
   final RxList<HistoryListItem> historyListItems = <HistoryListItem>[].obs;
   final Rx<Map<String, dynamic>?> rawHistoryData = Rx<Map<String, dynamic>?>(null);
 
+  RxString distanceSum = '-'.obs;
+  RxString topSpeedDeviceData = '-'.obs;
+  RxString moveDuration = '-'.obs;
+  RxString stopDuration = '-'.obs;
+
   @override
   Future<void> onInit() async {
     super.onInit();
@@ -815,7 +820,18 @@ class PlaybackPageController extends GetxController {
   void _processHistoryListItems(Map<String, dynamic> rawData) {
     try {
       final List<HistoryListItem> items = [];
-
+      distanceSum.value = rawData['distance_sum'] == null
+          ? '-'
+          : distanceSum.value = rawData['distance_sum'].toString();
+      topSpeedDeviceData.value = rawData['top_speed'] == null
+          ? '-'
+          : topSpeedDeviceData.value = rawData['top_speed'].toString();
+      moveDuration.value = rawData['move_duration'] == null
+          ? '-'
+          : moveDuration.value = rawData['move_duration'].toString();
+      stopDuration.value = rawData['stop_duration'] == null
+          ? '-'
+          : stopDuration.value = rawData['stop_duration'].toString();
       if (rawData["items"] != null && rawData["items"] is List) {
         for (int i = 0; i < (rawData["items"] as List).length; i++) {
           final outerItem = OuterItems.fromJson(rawData["items"][i]);

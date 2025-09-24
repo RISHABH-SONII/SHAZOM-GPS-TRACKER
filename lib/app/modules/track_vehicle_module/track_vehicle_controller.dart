@@ -472,6 +472,8 @@ class TrackController extends GetxController {
   ];
 
   void openCloseMapOptions() => showMapOptions.toggle();
+  void switchMapType() =>
+      onMapOptionTap(mapOptionCards[mapType.value == MapType.normal ? 1 : 0]);
 
   void onMapOptionTap(Map<String, dynamic> card) {
     final kind = card['kind'] as String;
@@ -620,7 +622,7 @@ class TrackController extends GetxController {
       if (placemarks.isNotEmpty) {
         final p = placemarks.first;
         return [
-          p.name,
+          // p.name,
           p.street,
           p.subLocality,
           p.locality,

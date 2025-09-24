@@ -198,7 +198,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
       () => controller.isLoading.value
           ? const SizedBox.shrink()
           : DraggableScrollableSheet(
-              initialChildSize: 0.5,
+              initialChildSize: 0.4,
               minChildSize: 0.1,
               maxChildSize: 0.7,
               builder: (context, scrollController) {
@@ -508,6 +508,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
           ),
           // Date list widget
           _dateListWidget(),
+          _todayTripDetails()
         ],
       ),
     );
@@ -818,6 +819,133 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
         );
       },
     );
+  }
+
+  Widget _todayTripDetails() {
+    return Container(
+        margin: const EdgeInsets.only(top: 10),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        decoration: BoxDecoration(
+          color: Colors.grey[90],
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: Colors.grey[200]!,
+          ),
+        ),
+        child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+          Column(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(
+                  color: Colors.blue,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.moving,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(
+                height: 5,
+              ),
+              Text(
+                controller.distanceSum.value,
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              )
+            ],
+          ),
+          Column(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(
+                  color: Colors.orange,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.speed_outlined,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(
+                height: 5,
+              ),
+              Text(
+                controller.topSpeedDeviceData.value,
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              )
+            ],
+          ),
+          Column(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(
+                  color: Colors.red,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.pause_circle_outline,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(
+                height: 5,
+              ),
+              Text(
+                controller.stopDuration.value,
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              )
+            ],
+          ),
+          Column(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(
+                  color: Colors.green,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.directions_car,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(
+                height: 5,
+              ),
+              Text(
+                controller.moveDuration.value,
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              )
+            ],
+          ),
+        ]));
   }
 
   String _getDayAbbreviation(int weekday) {

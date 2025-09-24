@@ -87,7 +87,7 @@ class TrackPage extends StatelessWidget {
       child: Column(
         children: [
           GestureDetector(
-            onTap: controller.openCloseMapOptions,
+            onTap: controller.switchMapType,
             child: Container(
               width: 45,
               height: 45,

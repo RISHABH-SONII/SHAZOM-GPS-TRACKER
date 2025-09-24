@@ -8,7 +8,7 @@ import 'package:shazomgps/app/utils/asset_images.dart';
 import 'package:shazomgps/app/utils/common.dart';
 
 class VehicleInfoPage extends StatefulWidget {
-  VehicleInfoPage({super.key});
+  const VehicleInfoPage({super.key});
 
   @override
   State<VehicleInfoPage> createState() => _VehicleInfoPageState();

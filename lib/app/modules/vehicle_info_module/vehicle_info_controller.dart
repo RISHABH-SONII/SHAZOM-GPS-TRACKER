@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -7,21 +8,19 @@ import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dar
     as vehicle;
 import 'package:shazomgps/app/modules/vehicle_info_module/components/GroupedVehicleModel/grouped_vehicle_model.dart';
 import 'package:shazomgps/app/networking/api_client.dart';
-import 'package:shazomgps/app/theme/app_colors.dart';
 import 'package:shazomgps/app/networking/dio_interceptor.dart';
+import 'package:shazomgps/app/theme/app_colors.dart';
 import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
 import 'package:shazomgps/app/utils/snackBar.dart';
 
 class VehicleInfoController extends GetxController {
   final groupedVehicles = <GroupedVehicles>[].obs;
-  final originalGroupedVehicles =
-      <GroupedVehicles>[].obs; // For search filtering
+  final originalGroupedVehicles = <GroupedVehicles>[].obs; // For search filtering
   final selectedGroupIndex = 0.obs;
   final isLoading = false.obs;
   final errorMessage = RxString('');
   List<vehicle.Items> allVehicles = [];
-  final RefreshController refreshController =
-      RefreshController(initialRefresh: false);
+  final RefreshController refreshController = RefreshController(initialRefresh: false);
 
   // Search functionality
   final TextEditingController searchController = TextEditingController();
@@ -57,8 +56,7 @@ class VehicleInfoController extends GetxController {
 
   /// Call this when screen becomes visible/active
   void onScreenVisible() {
-    print(
-        'VehicleInfoController: Screen became visible - starting background timer');
+    print('VehicleInfoController: Screen became visible - starting background timer');
     _isScreenVisible = true;
     // Restart timer when screen becomes visible again
     if (_backgroundRefreshTimer == null) {
@@ -68,8 +66,7 @@ class VehicleInfoController extends GetxController {
 
   /// Call this when screen becomes hidden/inactive
   void onScreenHidden() {
-    print(
-        'VehicleInfoController: Screen became hidden - stopping background timer');
+    print('VehicleInfoController: Screen became hidden - stopping background timer');
     _isScreenVisible = false;
     // Stop timer completely when screen is hidden to save resources
     _stopBackgroundTimer();
@@ -144,8 +141,7 @@ class VehicleInfoController extends GetxController {
                               ),
                               decoration: BoxDecoration(
                                 color: selectedFilter.value == filterOption
-                                    ? ApplicationColors.lightRed
-                                        .withOpacity(0.1)
+                                    ? ApplicationColors.lightRed.withOpacity(0.1)
                                     : Colors.transparent,
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
@@ -170,14 +166,12 @@ class VehicleInfoController extends GetxController {
                                       filterOption,
                                       style: TextStyle(
                                         fontSize: 15,
-                                        fontWeight:
-                                            selectedFilter.value == filterOption
-                                                ? FontWeight.w600
-                                                : FontWeight.w500,
-                                        color:
-                                            selectedFilter.value == filterOption
-                                                ? ApplicationColors.lightRed
-                                                : Colors.black87,
+                                        fontWeight: selectedFilter.value == filterOption
+                                            ? FontWeight.w600
+                                            : FontWeight.w500,
+                                        color: selectedFilter.value == filterOption
+                                            ? ApplicationColors.lightRed
+                                            : Colors.black87,
                                       ),
                                     ),
                                   ),
@@ -242,8 +236,7 @@ class VehicleInfoController extends GetxController {
     loadVehicleData().then((_) {
       print('VehicleInfoController: Data refreshed with filter applied');
     }).catchError((error) {
-      print(
-          'VehicleInfoController: Error refreshing data with filter - $error');
+      print('VehicleInfoController: Error refreshing data with filter - $error');
     }).whenComplete(() {
       isLoading.value = false;
     });
@@ -334,17 +327,14 @@ class VehicleInfoController extends GetxController {
 
   /// Start background refresh timer
   void _startBackgroundTimer() {
-    print(
-        'VehicleInfoController: Starting background timer (every 10 seconds)');
+    print('VehicleInfoController: Starting background timer (every 10 seconds)');
     _refreshCount = 0;
     _isScreenVisible = true; // Screen is visible when starting
 
-    _backgroundRefreshTimer =
-        Timer.periodic(const Duration(seconds: 10), (timer) {
+    _backgroundRefreshTimer = Timer.periodic(const Duration(seconds: 10), (timer) {
       if (_isScreenVisible) {
         _refreshCount++;
-        print(
-            'VehicleInfoController: Triggering background refresh #$_refreshCount');
+        print('VehicleInfoController: Triggering background refresh #$_refreshCount');
         //_performBackgroundRefresh();
       } else {
         print(
@@ -364,14 +354,12 @@ class VehicleInfoController extends GetxController {
   /// Perform background refresh without showing loader
   Future<void> _performBackgroundRefresh() async {
     try {
-      print(
-          'VehicleInfoController: Starting background refresh #$_refreshCount');
+      print('VehicleInfoController: Starting background refresh #$_refreshCount');
       await refreshDataEvery10Second();
       print(
           'VehicleInfoController: Background refresh #$_refreshCount completed successfully');
     } catch (e) {
-      print(
-          'VehicleInfoController: Background refresh #$_refreshCount failed - $e');
+      print('VehicleInfoController: Background refresh #$_refreshCount failed - $e');
       // Silent error handling - no UI disruption
     }
   }
@@ -406,11 +394,9 @@ class VehicleInfoController extends GetxController {
       groupedVehicles.assignAll(originalGroupedVehicles);
       final totalVehicles =
           originalGroupedVehicles.fold(0, (sum, group) => sum + group.count);
-      print(
-          'VehicleInfoController: Cleared search, restored $totalVehicles vehicles');
+      print('VehicleInfoController: Cleared search, restored $totalVehicles vehicles');
     } else {
-      print(
-          'VehicleInfoController: Clear search failed - no original data available');
+      print('VehicleInfoController: Clear search failed - no original data available');
     }
   }
 
@@ -435,9 +421,8 @@ class VehicleInfoController extends GetxController {
     }
 
     // Use original data for filtering
-    final dataToFilter = originalGroupedVehicles.isNotEmpty
-        ? originalGroupedVehicles
-        : groupedVehicles;
+    final dataToFilter =
+        originalGroupedVehicles.isNotEmpty ? originalGroupedVehicles : groupedVehicles;
     print('VehicleInfoController: Filtering ${dataToFilter.length} groups');
 
     // Filter vehicles in each group
@@ -457,10 +442,8 @@ class VehicleInfoController extends GetxController {
 
     groupedVehicles.assignAll(filteredGroups);
 
-    final totalFiltered =
-        filteredGroups.fold(0, (sum, group) => sum + group.count);
-    print(
-        'VehicleInfoController: Search result: $totalFiltered vehicles found');
+    final totalFiltered = filteredGroups.fold(0, (sum, group) => sum + group.count);
+    print('VehicleInfoController: Search result: $totalFiltered vehicles found');
   }
 
   Future<void> loadVehicleData() async {
@@ -479,8 +462,7 @@ class VehicleInfoController extends GetxController {
       DioInterceptor.handleApiError(e);
       errorMessage.value = DioInterceptor.getCustomErrorMessage(e);
     } on TimeoutException {
-      SnackBarHelper.showSnackbar(
-          title: 'Timeout', message: 'Request took too long');
+      SnackBarHelper.showSnackbar(title: 'Timeout', message: 'Request took too long');
     } catch (e) {
       _handleError(e);
     } finally {
@@ -511,6 +493,13 @@ class VehicleInfoController extends GetxController {
     }
 
     allVehicles = response.items ?? [];
+
+    // Sort vehicles: running (green) first
+    allVehicles.sort((a, b) {
+      final aRunning = a.iconColor?.toLowerCase() == 'green' ? 0 : 1;
+      final bRunning = b.iconColor?.toLowerCase() == 'green' ? 0 : 1;
+      return aRunning.compareTo(bRunning);
+    });
 
     // Initialize groups
     final groups = {
@@ -563,7 +552,6 @@ class VehicleInfoController extends GetxController {
         count: groups['stopped']!.length,
         vehicles: groups['stopped']!,
       ),
-
       GroupedVehicles(
         groupName: 'Idle',
         count: groups['engine']!.length,
@@ -574,7 +562,6 @@ class VehicleInfoController extends GetxController {
         count: groups['offline']!.length,
         vehicles: groups['offline']!,
       ),
-
     ];
 
     // Store original data before applying any filters
@@ -587,8 +574,7 @@ class VehicleInfoController extends GetxController {
       SharedPrefHelper.saveGroupedVehicles(filteredResult);
 
       // Debug: Print filtered vehicles loaded
-      final totalVehicles =
-          filteredResult.fold(0, (sum, group) => sum + group.count);
+      final totalVehicles = filteredResult.fold(0, (sum, group) => sum + group.count);
       print(
           'VehicleInfoController: Loaded $totalVehicles vehicles in ${filteredResult.length} groups (filtered by ${selectedFilter.value})');
     } else {
@@ -630,8 +616,7 @@ class VehicleInfoController extends GetxController {
       }
     } on DioException catch (e) {
       // Silent error handling for background refresh
-      print(
-          'VehicleInfoController: Background refresh DioException - ${e.message}');
+      print('VehicleInfoController: Background refresh DioException - ${e.message}');
     } on TimeoutException {
       // Silent error handling for background refresh
       print('VehicleInfoController: Background refresh timeout');

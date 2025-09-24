@@ -102,18 +102,13 @@ class VehicleCardWidget extends StatelessWidget {
                     const SizedBox(
                       width: 6,
                     ),
-                    GestureDetector(
-                      onTap: () {},
-                      child: Text(
-                        "${vehicle.name?.toUpperCase()}",
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 2,
-                        textAlign: TextAlign.start,
-                        style: const TextStyle(
-                            fontSize: 14,
-                            color: Colors.black,
-                            fontWeight: FontWeight.w700),
-                      ),
+                    Text(
+                      "${vehicle.name?.toUpperCase()}",
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
+                      textAlign: TextAlign.start,
+                      style: const TextStyle(
+                          fontSize: 14, color: Colors.black, fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),
@@ -121,12 +116,12 @@ class VehicleCardWidget extends StatelessWidget {
                   padding: EdgeInsets.only(left: 6),
                   child: Dash(
                       direction: Axis.vertical,
-                      length: 10,
+                      length: 11,
                       dashLength: 2,
                       dashColor: Colors.black),
                 ),
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     CommonWidget().iconsDots(
@@ -163,7 +158,9 @@ class VehicleCardWidget extends StatelessWidget {
                       maxLines: 1,
                       textAlign: TextAlign.start,
                       style: const TextStyle(
-                          fontSize: 10, color: Colors.black, fontWeight: FontWeight.w500),
+                          fontSize: 10.5,
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500),
                     ),
                     Text(
                       // vehicle.time == null
@@ -173,7 +170,9 @@ class VehicleCardWidget extends StatelessWidget {
                       maxLines: 1,
                       textAlign: TextAlign.start,
                       style: const TextStyle(
-                          fontSize: 10, color: Colors.black, fontWeight: FontWeight.w500),
+                          fontSize: 10.5,
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500),
                     ),
                   ],
                 ),
@@ -181,15 +180,16 @@ class VehicleCardWidget extends StatelessWidget {
                   padding: EdgeInsets.only(left: 6),
                   child: Dash(
                       direction: Axis.vertical,
-                      length: 10,
+                      length: 11,
                       dashLength: 2,
                       dashColor: Colors.black),
                 ),
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     Image.asset("assets/images/clock_icon_vehicle_Page.png",
-                        height: 12.5, color: dashImageColor),
+                        scale: 7, color: dashImageColor),
                     const SizedBox(
                       width: 4,
                     ),
