@@ -836,8 +836,36 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
           Column(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 25,
+                height: 25,
+                decoration: const BoxDecoration(
+                  color: Colors.green,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.directions_car,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(
+                height: 5,
+              ),
+              Text(
+                controller.moveDuration.value,
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              )
+            ],
+          ),
+          Column(
+            children: [
+              Container(
+                width: 25,
+                height: 25,
                 decoration: const BoxDecoration(
                   color: Colors.blue,
                   shape: BoxShape.circle,
@@ -864,8 +892,8 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
           Column(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 25,
+                height: 25,
                 decoration: const BoxDecoration(
                   color: Colors.orange,
                   shape: BoxShape.circle,
@@ -892,14 +920,14 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
           Column(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 25,
+                height: 25,
                 decoration: const BoxDecoration(
                   color: Colors.red,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
-                  Icons.pause_circle_outline,
+                  Icons.pause,
                   color: Colors.white,
                   size: 20,
                 ),
@@ -909,34 +937,6 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
               ),
               Text(
                 controller.stopDuration.value,
-                style: const TextStyle(
-                  color: Colors.black,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              )
-            ],
-          ),
-          Column(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: const BoxDecoration(
-                  color: Colors.green,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.directions_car,
-                  color: Colors.white,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(
-                height: 5,
-              ),
-              Text(
-                controller.moveDuration.value,
                 style: const TextStyle(
                   color: Colors.black,
                   fontSize: 12,
