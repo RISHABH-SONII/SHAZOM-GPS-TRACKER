@@ -5,6 +5,8 @@ import 'package:lottie/lottie.dart' as lottie;
 import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart'
     as vehicle_response;
 import 'package:shazomgps/app/modules/track_vehicle_module/components/playback_page/playback_page_controller.dart';
+import 'package:shazomgps/app/routes/app_pages.dart';
+import 'package:shazomgps/app/theme/app_colors.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 class PlaybackPageScreen extends StatefulWidget {
@@ -12,7 +14,8 @@ class PlaybackPageScreen extends StatefulWidget {
   final String? vehicleName;
   final vehicle_response.DeviceData? info;
 
-  const PlaybackPageScreen({super.key, this.deviceId, this.vehicleName, this.info});
+  const PlaybackPageScreen(
+      {super.key, this.deviceId, this.vehicleName, this.info});
 
   @override
   State<PlaybackPageScreen> createState() => _PlaybackPageScreenState();
@@ -21,7 +24,8 @@ class PlaybackPageScreen extends StatefulWidget {
 class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
   final controller = Get.put(PlaybackPageController());
   bool _hasShownInitialCalendar = false;
-  late ScrollController _dateListScrollController; // Add scroll controller back to UI
+  late ScrollController
+      _dateListScrollController; // Add scroll controller back to UI
 
   @override
   void initState() {
@@ -33,15 +37,18 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
     // Set deviceId and vehicleName immediately if provided
     if (widget.deviceId != null) {
       controller.deviceId = widget.deviceId;
-      print("PlaybackPageScreen - Device ID set from widget: ${widget.deviceId}");
+      print(
+          "PlaybackPageScreen - Device ID set from widget: ${widget.deviceId}");
     }
     if (widget.vehicleName != null) {
       controller.vehicleName.value = widget.vehicleName!;
-      print("PlaybackPageScreen - Vehicle name set from widget: ${widget.vehicleName}");
+      print(
+          "PlaybackPageScreen - Vehicle name set from widget: ${widget.vehicleName}");
     }
     if (widget.info != null) {
       controller.info?.value = widget.info!;
-      print("PlaybackPageScreen - Vehicle name set from widget: ${widget.vehicleName}");
+      print(
+          "PlaybackPageScreen - Vehicle name set from widget: ${widget.vehicleName}");
     }
 
     // Show calendar bottom sheet after the widget is built
@@ -83,7 +90,8 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
           (selectedIndex * itemWidth) - (screenWidth / 2) + (itemWidth / 2);
 
       _dateListScrollController.animateTo(
-        targetOffset.clamp(0.0, _dateListScrollController.position.maxScrollExtent),
+        targetOffset.clamp(
+            0.0, _dateListScrollController.position.maxScrollExtent),
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
       );
@@ -142,57 +150,6 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
     );
   }
 
-  Widget _timeSpeedInfoBar() {
-    return Obx(
-      () => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: Colors.grey[100],
-          border: Border(
-            bottom: BorderSide(color: Colors.grey[300]!, width: 1),
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            // Current Time
-            Expanded(
-              child: Row(
-                children: [
-                  const Icon(Icons.access_time, size: 16, color: Colors.grey),
-                  const SizedBox(width: 4),
-                  Text(
-                    "Time: ${controller.currentTime.value}",
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            // Current Speed
-            Row(
-              children: [
-                const Icon(Icons.speed, size: 16, color: Colors.grey),
-                const SizedBox(width: 4),
-                Text(
-                  "Speed: ${controller.currentSpeed.value.toStringAsFixed(1)} km/h",
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _sheet() {
     return Obx(
       () => controller.isLoading.value
@@ -205,7 +162,8 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                 return Container(
                     decoration: const BoxDecoration(
                       color: Color(0xffffffff),
-                      borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+                      borderRadius:
+                          BorderRadius.vertical(top: Radius.circular(25)),
                     ),
                     child: CustomScrollView(
                       controller: scrollController,
@@ -281,7 +239,8 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            ...controller.historyListItems.map((item) => _buildHistoryItem(item)),
+            ...controller.historyListItems
+                .map((item) => _buildHistoryItemWithNavigation(item)),
           ],
         ),
       );
@@ -326,12 +285,12 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                       controller.updateSelectedDate(selected);
                     },
                     calendarStyle: const CalendarStyle(
-                      defaultTextStyle:
-                          TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
-                      weekendTextStyle:
-                          TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
-                      outsideTextStyle:
-                          TextStyle(color: Colors.grey, fontWeight: FontWeight.w600),
+                      defaultTextStyle: TextStyle(
+                          color: Colors.black, fontWeight: FontWeight.w600),
+                      weekendTextStyle: TextStyle(
+                          color: Colors.black, fontWeight: FontWeight.w600),
+                      outsideTextStyle: TextStyle(
+                          color: Colors.grey, fontWeight: FontWeight.w600),
                       selectedDecoration: BoxDecoration(
                         color: Colors.blue,
                         shape: BoxShape.circle,
@@ -342,22 +301,28 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                       formatButtonVisible: false,
                       titleCentered: true,
                       titleTextStyle: const TextStyle(
-                          color: Colors.black, fontSize: 16, fontWeight: FontWeight.w600),
+                          color: Colors.black,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600),
                       leftChevronIcon: Container(
                           decoration: BoxDecoration(
-                              shape: BoxShape.circle, color: Colors.grey.shade100),
-                          child: const Icon(Icons.chevron_left, color: Colors.black)),
+                              shape: BoxShape.circle,
+                              color: Colors.grey.shade100),
+                          child: const Icon(Icons.chevron_left,
+                              color: Colors.black)),
                       rightChevronIcon: Container(
                           decoration: BoxDecoration(
-                              shape: BoxShape.circle, color: Colors.grey.shade100),
-                          child: const Icon(Icons.chevron_right, color: Colors.black)),
+                              shape: BoxShape.circle,
+                              color: Colors.grey.shade100),
+                          child: const Icon(Icons.chevron_right,
+                              color: Colors.black)),
                       headerMargin: const EdgeInsets.only(bottom: 10),
                     ),
                     daysOfWeekStyle: const DaysOfWeekStyle(
-                      weekdayStyle:
-                          TextStyle(color: Colors.grey, fontWeight: FontWeight.w600),
-                      weekendStyle:
-                          TextStyle(color: Colors.grey, fontWeight: FontWeight.w600),
+                      weekdayStyle: TextStyle(
+                          color: Colors.grey, fontWeight: FontWeight.w600),
+                      weekendStyle: TextStyle(
+                          color: Colors.grey, fontWeight: FontWeight.w600),
                     ),
                   )),
             ),
@@ -374,7 +339,8 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.blue,
-                  padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -574,7 +540,9 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
         ),
         child: IconButton(
           icon: Icon(
-            controller.isPlaying.value ? Icons.pause : Icons.play_arrow_outlined,
+            controller.isPlaying.value
+                ? Icons.pause
+                : Icons.play_arrow_outlined,
             color: Colors.white,
             size: 32,
           ),
@@ -586,52 +554,6 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
             }
           },
         ),
-      ),
-    );
-  }
-
-  Widget _speedDropdown() {
-    return Obx(
-      () => DropdownButton<int>(
-        dropdownColor: Colors.black87,
-        value: controller.playbackSpeed.value,
-        underline: const SizedBox(),
-        iconEnabledColor: Colors.blue,
-        style: const TextStyle(color: Colors.white, fontSize: 14),
-        onChanged: (value) {
-          if (value != null) {
-            controller.playbackSpeed.value = value;
-          }
-          if (controller.isPlaying.value) {
-            controller.stopPlayback();
-            controller.startPlayback();
-          }
-        },
-        items: controller.playbackSpeeds.map((speed) {
-          return DropdownMenuItem(
-            value: speed,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: speed == controller.playbackSpeed.value
-                    ? Colors.blue.withOpacity(0.2)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                "${speed}x",
-                style: TextStyle(
-                  color: speed == controller.playbackSpeed.value
-                      ? Colors.blue
-                      : Colors.white,
-                  fontWeight: speed == controller.playbackSpeed.value
-                      ? FontWeight.w600
-                      : FontWeight.normal,
-                ),
-              ),
-            ),
-          );
-        }).toList(),
       ),
     );
   }
@@ -713,11 +635,13 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
               controller.dateList.isEmpty
                   ? Expanded(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
                           color: Colors.grey[50],
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.grey[100]!, width: 1),
+                          border:
+                              Border.all(color: Colors.grey[100]!, width: 1),
                         ),
                         child: const Text(
                           'Select a date from calendar to view history',
@@ -752,15 +676,20 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                               },
                               child: Obx(() {
                                 // Check if this date is selected by comparing with selectedDate - now inside Obx
-                                final isSelected = controller.selectedDate.value.day ==
-                                        date.day &&
-                                    controller.selectedDate.value.month == date.month &&
-                                    controller.selectedDate.value.year == date.year;
+                                final isSelected =
+                                    controller.selectedDate.value.day ==
+                                            date.day &&
+                                        controller.selectedDate.value.month ==
+                                            date.month &&
+                                        controller.selectedDate.value.year ==
+                                            date.year;
                                 return Container(
                                   width: 60,
                                   height: 40,
                                   decoration: BoxDecoration(
-                                    color: isSelected ? Colors.blue : Colors.grey[90],
+                                    color: isSelected
+                                        ? Colors.blue
+                                        : Colors.grey[90],
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
                                       color: isSelected
@@ -784,7 +713,9 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                                       Text(
                                         '${date.day.toString().padLeft(2, '0')}-${date.month.toString().padLeft(2, '0')}',
                                         style: TextStyle(
-                                          color: isSelected ? Colors.white : Colors.black,
+                                          color: isSelected
+                                              ? Colors.white
+                                              : Colors.black,
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -969,187 +900,168 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
     }
   }
 
-  Widget _buildHistoryItem(HistoryListItem item) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xfff8f8ff),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey[200]!, width: 1),
-      ),
-      child: Row(
-        children: [
-          // Date and Time on the left
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                item.date,
-                style: const TextStyle(
-                  color: Colors.black87,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Text(
-                item.time,
-                style: const TextStyle(
-                  color: Colors.black54,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(width: 12),
+  Widget _buildHistoryItemWithNavigation(HistoryListItem item) {
+    return InkWell(
+      onTap: () {
+        print('Tapped ${item.eventType} ${item.status}');
 
-          // Main icon
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: _getEventColor(item.eventType),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              _getEventIcon(item.eventType),
-              color: Colors.white,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 12),
+        // Find the corresponding OuterItems from the historyData (like history page)
+        if (controller.historyData.isNotEmpty) {
+          final history = controller.historyData.first;
+          for (final outerItem in history.items) {
+            // Match by status and check if it has inner items (same as history page)
+            if (outerItem.status == item.status &&
+                outerItem.innerItems.isNotEmpty) {
+              print(
+                  'Route tapped ${outerItem.status} with ${outerItem.innerItems.length} inner items');
 
-          // Event details
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              // Navigate to history route record screen with the same arguments as history page
+              Get.toNamed(Routes.historyRouteRecordScreen, arguments: {
+                'id': controller.deviceId,
+                'name': controller.vehicleName.value,
+                'innerItems': outerItem.innerItems,
+                'topSpeed': outerItem.topSpeed,
+                'fuelConsumption': outerItem.fuelConsumption,
+                'startTime': outerItem.show,
+                'stopTime': outerItem.left,
+                'routeLength': outerItem.distance,
+                'duration': outerItem.time,
+                'status': outerItem.status,
+                'distanceSum': history.deviceData.distanceSum,
+                'topSpeedDeviceData': history.deviceData.topSpeed,
+                'moveDuration': history.deviceData.moveDuration,
+                'stopDuration': history.deviceData.stopDuration,
+                'engineHours': history.deviceData.engineHours,
+                'engineIdle': history.deviceData.engineIdle,
+                'engineWork': history.deviceData.engineWork,
+                'fuelConsumptionDeviceData': history.deviceData.fuelConsumption,
+              });
+              return;
+            }
+          }
+        }
+        print(
+            'Navigation blocked - no matching outerItem with innerItems for status: ${item.status}');
+      },
+      child: Container(
+        margin: EdgeInsets.only(
+          left: 8,
+          right: 8,
+          top: 6,
+          bottom: 6,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
+        width: double.infinity,
+        decoration: BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withValues(alpha: 0.15),
+              blurRadius: 0.5,
+              spreadRadius: 0.5,
+            )
+          ],
+          border: Border.all(color: Colors.grey.withValues(alpha: 0.10)),
+          borderRadius: BorderRadius.circular(5),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
               children: [
-                // Top row with duration and other metrics
-                Row(
-                  children: [
-                    const Icon(Icons.access_time, color: Colors.black, size: 14),
-                    const SizedBox(width: 4),
-                    Text(
-                      item.duration,
-                      style: const TextStyle(
-                        color: Colors.black,
-                        fontSize: 12,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    if (item.keyDuration != null) ...[
-                      const Icon(Icons.vpn_key, color: Colors.black, size: 14),
-                      const SizedBox(width: 4),
-                      Text(
-                        item.keyDuration!,
-                        style: const TextStyle(
-                          color: Colors.black,
-                          fontSize: 12,
+                item.status == 3 || item.status == 4
+                    ? Padding(
+                        padding: const EdgeInsets.only(left: 4.0),
+                        child: Image.asset(
+                          _getImage(item.status),
+                          height: 20,
+                          width: 20,
                         ),
+                      )
+                    : _getContainer(item.status),
+                const SizedBox(width: 12),
+                item.duration.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 4.0, bottom: 4.0),
+                        child: Text('${item.date} ${item.time}'),
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${item.date} ${item.time}',
+                            style: const TextStyle(fontSize: 14),
+                          ),
+                          const SizedBox(height: 0.5),
+                          Text(
+                            "Duration : ${item.duration}",
+                            style: const TextStyle(fontSize: 10),
+                          ),
+                        ],
                       ),
-                    ],
-                    if (item.distance != null) ...[
-                      const SizedBox(width: 12),
-                      const Icon(Icons.straighten, color: Colors.black, size: 14),
-                      const SizedBox(width: 4),
-                      Text(
-                        item.distance!,
-                        style: const TextStyle(
-                          color: Colors.black87,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 4),
-
-                // Bottom row with speed info (for driving events)
-                if (item.eventType == HistoryEventType.driving) ...[
-                  Row(
-                    children: [
-                      const Icon(Icons.speed, color: Colors.black, size: 14),
-                      const SizedBox(width: 4),
-                      Text(
-                        item.averageSpeed ?? '0km/h',
-                        style: const TextStyle(
-                          color: Colors.black87,
-                          fontSize: 12,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      const Icon(Icons.speed, color: Colors.black, size: 14),
-                      const SizedBox(width: 4),
-                      const Text(
-                        'MAX',
-                        style: TextStyle(
-                          color: Colors.black87,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        item.maxSpeed ?? '0km/h',
-                        style: const TextStyle(
-                          color: Colors.black87,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                ],
-
-                // Address
-                Text(
-                  item.address,
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 11,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
               ],
             ),
-          ),
-
-          // Expand indicator for driving events
-          if (item.eventType == HistoryEventType.driving)
-            Icon(
-              Icons.keyboard_arrow_down,
-              color: Colors.grey[400],
-              size: 20,
+            Text(
+              _getButtonName(item.status),
+              style: const TextStyle(
+                color: ApplicationColors.lightRed,
+                fontSize: 10,
+                fontFamily: "Poppins-Bold",
+              ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Color _getEventColor(HistoryEventType eventType) {
-    switch (eventType) {
-      case HistoryEventType.driving:
-        return Colors.green;
-      case HistoryEventType.parking:
-        return Colors.blue;
-      case HistoryEventType.start:
-        return Colors.orange;
-      case HistoryEventType.end:
-        return Colors.red;
+  Widget _getContainer(int status) {
+    return Container(
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: status == 1
+            ? ApplicationColors.lightRed
+            : ApplicationColors.darkgreyColor1E,
+        borderRadius: BorderRadius.circular(50),
+      ),
+      width: 25,
+      height: 25,
+      child: status == 1
+          ? const Text(
+              "D",
+              style: TextStyle(color: Colors.white),
+              textAlign: TextAlign.center,
+            )
+          : const Text(
+              "P",
+              style: TextStyle(color: Colors.white),
+              textAlign: TextAlign.center,
+            ),
+    );
+  }
+
+  String _getImage(int status) {
+    switch (status) {
+      case 3:
+        return "assets/images/green-flag.png";
+      default:
+        return "assets/images/red-flag.png";
     }
   }
 
-  IconData _getEventIcon(HistoryEventType eventType) {
-    switch (eventType) {
-      case HistoryEventType.driving:
-        return Icons.directions_car;
-      case HistoryEventType.parking:
-        return Icons.local_parking;
-      case HistoryEventType.start:
-        return Icons.play_arrow;
-      case HistoryEventType.end:
-        return Icons.stop;
+  String _getButtonName(int status) {
+    switch (status) {
+      case 1:
+        return "DRIVE";
+      case 2:
+        return "STOP";
+      case 3:
+        return "START";
+      case 4:
+        return "END";
+      case 5:
+        return "EVENT";
+      default:
+        return '';
     }
   }
 }
