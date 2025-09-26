@@ -264,8 +264,17 @@ class TrackController extends GetxController {
         await SharedPrefHelper.saveLatestItemForDevice(vehicleId, latest);
       }
     } on DioException catch (e) {
-      DioInterceptor.handleApiError(e);
-      errorMessage.value = DioInterceptor.getCustomErrorMessage(e);
+      // Handle connectivity errors silently to avoid repeated snackbars
+      var errorMessage = DioInterceptor.getCustomErrorMessage(e);
+      print('TrackController: API Error - $errorMessage');
+      
+      // Only show snackbar for non-connectivity errors
+      if (!errorMessage.toLowerCase().contains('network') && 
+          !errorMessage.toLowerCase().contains('connection')) {
+        DioInterceptor.handleApiError(e);
+      }
+      
+      errorMessage = errorMessage;
       final cached = await SharedPrefHelper.getLatestItemForDevice(vehicleId);
       if (cached != null) {
         await _updateVehicleData(cached, true, groupName);

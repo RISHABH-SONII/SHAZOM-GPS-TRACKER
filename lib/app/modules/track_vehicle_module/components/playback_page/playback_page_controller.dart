@@ -826,9 +826,9 @@ class PlaybackPageController extends GetxController {
               'Processing outerItem: status=${outerItem.status}, innerItems.length=${outerItem.innerItems.length}');
 
           // Filter driving events: only show if distance > 100m (0.1km)
-          // if (outerItem.status == 2 && outerItem.distance < 0.1) {
-          //   continue; // Skip this driving event if distance < 100m
-          // }
+          if (outerItem.status == 2 && outerItem.distance < 0.1) {
+            continue; // Skip this driving event if distance < 100m
+          }
 
           final historyItem = HistoryListItem.fromOuterItem(outerItem, i);
           print(
