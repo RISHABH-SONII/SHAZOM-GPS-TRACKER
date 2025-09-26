@@ -6,6 +6,7 @@ import 'package:shazomgps/app/routes/app_pages.dart';
 import 'package:shazomgps/app/theme/app_colors.dart';
 import 'package:shazomgps/app/utils/asset_images.dart';
 import 'package:shazomgps/app/utils/common.dart';
+import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
 
 class VehicleInfoPage extends StatefulWidget {
   const VehicleInfoPage({super.key});
@@ -236,7 +237,10 @@ class _VehicleInfoPageState extends State<VehicleInfoPage> with WidgetsBindingOb
                       itemBuilder: (context, index) {
                         final vehicle = vehicles[index];
                         return GestureDetector(
-                          onTap: () {
+                          onTap: () async {
+                            // Cache vehicle data before navigating
+                            await SharedPrefHelper.cacheVehicleDataForTracking(vehicle);
+                            
                             Get.toNamed(Routes.trackVehicleScreen, arguments: {
                               "vehicle": vehicle,
                               "groupName": groupName,
