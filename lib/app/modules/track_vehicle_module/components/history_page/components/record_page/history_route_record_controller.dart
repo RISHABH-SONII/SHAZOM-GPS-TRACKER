@@ -108,12 +108,21 @@ class HistoryRouteRecordController extends GetxController {
           // Last item
           endLocation = getEndLocation();
         }
-        // Use the first point as initial camera position
-        cameraPosition.value = CameraPosition(
-          target: startLocation!,
-          zoom: 14,
-        );
-        await _geoCodeAddresses();
+        
+        // Use the first point as initial camera position - with null check
+        if (startLocation != null) {
+          cameraPosition.value = CameraPosition(
+            target: startLocation!,
+            zoom: 14,
+          );
+          await _geoCodeAddresses();
+        } else {
+          // Fallback to first item coordinates if startLocation is null
+          cameraPosition.value = CameraPosition(
+            target: LatLng(firstLatitude, firstLongitude),
+            zoom: 14,
+          );
+        }
       } else {
         // Fallback position
         cameraPosition.value = const CameraPosition(

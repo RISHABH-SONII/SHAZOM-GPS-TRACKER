@@ -545,7 +545,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
   Widget _speedSlider() {
     return Obx(
       () => SizedBox(
-        width: controller.isPlaying.value ? 150 : 200,
+        width: controller.isPlaying.value ? 140 : 180,
         child: SliderTheme(
           data: SliderTheme.of(Get.context!).copyWith(
             trackHeight: 10,
