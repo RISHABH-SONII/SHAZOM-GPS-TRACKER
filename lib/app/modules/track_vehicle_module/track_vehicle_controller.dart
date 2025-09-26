@@ -145,7 +145,7 @@ class TrackController extends GetxController {
         _fetchLoop(id, groupName!);
         _timer =
             Timer.periodic(const Duration(seconds: 2), (_) => _fetchLoop(id, groupName!));
-      } else if (groupName == "All vehicles") {
+      } else if (groupName == "All") {
         final id = vehicleResponseModel!.id!;
         final iconColor = vehicleResponseModel!.iconColor;
         final filteredGroupNameByIconColor = _getCategoryByColorName(iconColor!);
