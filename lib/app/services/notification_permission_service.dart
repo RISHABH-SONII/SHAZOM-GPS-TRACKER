@@ -221,8 +221,15 @@ class NotificationPermissionService extends GetxController {
         await _submitFcmToken();
       }
     } else {
-      // Permission not granted - show appropriate snackbar
-      _showPermissionSnackbar();
+      // Only show snackbar if user hasn't permanently denied permission
+      // and hasn't denied more than 3 times
+      if (!status.isPermanentlyDenied && _denialCount.value <= 3) {
+        _showPermissionSnackbar();
+      } else {
+        // User has made their choice clear - stop showing snackbars
+        debugPrint('NotificationPermissionService: User has permanently denied permission, stopping service');
+        stopService();
+      }
     }
   }
 
@@ -266,13 +273,13 @@ class NotificationPermissionService extends GetxController {
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           ElevatedButton(
             onPressed: _onEnablePressed,
             style: ElevatedButton.styleFrom(
               backgroundColor: ApplicationColors.lightRed,
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -285,16 +292,30 @@ class NotificationPermissionService extends GetxController {
               ),
             ),
           ),
+          const SizedBox(width: 8),
+          TextButton(
+            onPressed: _onDontAskAgainPressed,
+            style: TextButton.styleFrom(
+              foregroundColor: Colors.white70,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            ),
+            child: const Text(
+              'Don\'t ask',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
         ],
       ),
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: Colors.black87,
       colorText: Colors.white,
-      duration: const Duration(days: 1), // Persistent until manually closed
-      isDismissible: false,
+      duration: const Duration(seconds: 10), // Auto-dismiss after 10 seconds
+      isDismissible: true, // Allow dismissing by swiping
       margin: const EdgeInsets.all(16),
       borderRadius: 12,
-      onTap: (_) {}, // Prevent dismissing on tap
     );
   }
 
@@ -382,6 +403,18 @@ class NotificationPermissionService extends GetxController {
 
     // Continue checking permission status
     // User might return from settings with permission enabled
+  }
+
+  /// Handle "Don't ask again" button press
+  Future<void> _onDontAskAgainPressed() async {
+    debugPrint('NotificationPermissionService: Don\'t ask again pressed');
+    
+    // Close current snackbar
+    _safeCloseAllSnackbars();
+    _isSnackbarShowing.value = false;
+    
+    // Stop the service to prevent further permission requests
+    stopService();
   }
 
   /// Submit FCM token to the API when notification permission is granted
