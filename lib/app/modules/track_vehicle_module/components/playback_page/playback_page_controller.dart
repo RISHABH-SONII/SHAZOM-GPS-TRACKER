@@ -139,23 +139,25 @@ class HistoryListItem {
     // Determine event type based on status
     HistoryEventType eventType;
     switch (outerItem.status) {
-      case 2: // Driving
-        eventType = HistoryEventType.driving;
+      case 1: // Driving
+        eventType = HistoryEventType.drive;
         break;
-      case 3: // Start
+      case 2: // Start
+        eventType = HistoryEventType.stop;
+        break;
+      case 3: // End
         eventType = HistoryEventType.start;
-        break;
       case 4: // End
         eventType = HistoryEventType.end;
         break;
       default:
-        eventType = HistoryEventType.parking;
+        eventType = HistoryEventType.event;
     }
 
     // Get address information based on event type
     String address = "Unknown Location";
     if (outerItem.innerItems.isNotEmpty) {
-      if (outerItem.status == 2) {
+      if (outerItem.status == 1) {
         // For driving events, show start and end coordinates
         final startLat = outerItem.innerItems.first.latitude;
         final startLng = outerItem.innerItems.first.longitude;
@@ -177,16 +179,16 @@ class HistoryListItem {
       date: formattedDate,
       time: formattedTime,
       duration: outerItem.time ?? '0s',
-      distance: outerItem.distance > 0
+      distance: outerItem.distance > 0.0
           ? '${outerItem.distance.toStringAsFixed(2)}km'
           : null,
-      averageSpeed: outerItem.status == 2
+      averageSpeed: outerItem.status == 1
           ? '0km/h'
           : null, // You might need to calculate this
       maxSpeed: outerItem.topSpeed != null && outerItem.topSpeed! > 0
           ? '${outerItem.topSpeed}km/h'
           : null,
-      keyDuration: outerItem.status != 2 ? '0s' : null, // For parking events
+      keyDuration: outerItem.status != 1 ? '0s' : null, // For parking events
       address: address,
       eventType: eventType,
       status: outerItem.status,
@@ -196,12 +198,7 @@ class HistoryListItem {
   }
 }
 
-enum HistoryEventType {
-  driving,
-  parking,
-  start,
-  end,
-}
+enum HistoryEventType { drive, stop, start, end, event }
 
 class PlaybackPageController extends GetxController {
   // Custom marker icons

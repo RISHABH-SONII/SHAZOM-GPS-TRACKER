@@ -7,7 +7,6 @@ import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dar
     as vehicle_response;
 import 'package:shazomgps/app/modules/track_vehicle_module/components/playback_page/playback_page_controller.dart';
 import 'package:shazomgps/app/routes/app_pages.dart';
-import 'package:shazomgps/app/theme/app_colors.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 class PlaybackPageScreen extends StatefulWidget {
@@ -1065,11 +1064,12 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (item.eventType == HistoryEventType.driving) ...[
+                  if (item.eventType == HistoryEventType.drive) ...[
                     // DRIVE CARD: datetime icon + time + distance
                     Row(
                       children: [
-                        const Icon(Icons.access_time, color: Colors.black, size: 14),
+                        const Icon(Icons.access_time,
+                            color: Colors.black, size: 14),
                         const SizedBox(width: 4),
                         Text(
                           item.duration,
@@ -1081,7 +1081,8 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                         ),
                         if (item.distance != null) ...[
                           const SizedBox(width: 12),
-                          const Icon(Icons.straighten, color: Colors.black, size: 14),
+                          const Icon(Icons.straighten,
+                              color: Colors.black, size: 14),
                           const SizedBox(width: 4),
                           Text(
                             item.distance!,
@@ -1095,12 +1096,13 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    
+
                     // Top speed for drive events
                     if (item.maxSpeed != null) ...[
                       Row(
                         children: [
-                          const Icon(Icons.speed, color: Colors.black, size: 14),
+                          const Icon(Icons.speed,
+                              color: Colors.black, size: 14),
                           const SizedBox(width: 4),
                           const Text(
                             'Top Speed: ',
@@ -1121,11 +1123,12 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                       ),
                       const SizedBox(height: 4),
                     ],
-                    
+
                     // Route information
                     Row(
                       children: [
-                        const Icon(Icons.location_on, color: Colors.grey, size: 12),
+                        const Icon(Icons.location_on,
+                            color: Colors.grey, size: 12),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
@@ -1140,11 +1143,13 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                         ),
                       ],
                     ),
-                  ] else if (item.eventType == HistoryEventType.start || item.eventType == HistoryEventType.end) ...[
+                  ] else if (item.eventType == HistoryEventType.start ||
+                      item.eventType == HistoryEventType.end) ...[
                     // START/END CARD: datetime icon + address only
                     Row(
                       children: [
-                        const Icon(Icons.access_time, color: Colors.black, size: 14),
+                        const Icon(Icons.access_time,
+                            color: Colors.black, size: 14),
                         const SizedBox(width: 4),
                         Text(
                           '${item.date} ${item.time}',
@@ -1157,11 +1162,12 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    
+
                     // Address only
                     Row(
                       children: [
-                        const Icon(Icons.location_on, color: Colors.grey, size: 12),
+                        const Icon(Icons.location_on,
+                            color: Colors.grey, size: 12),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
@@ -1177,27 +1183,11 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                       ],
                     ),
                   ] else ...[
-                    // EVENT CARD: separate layout
-                    Row(
-                      children: [
-                        const Icon(Icons.event, color: Colors.black, size: 14),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Event',
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    
                     // Event time and address
                     Row(
                       children: [
-                        const Icon(Icons.access_time, color: Colors.grey, size: 12),
+                        const Icon(Icons.access_time,
+                            color: Colors.grey, size: 12),
                         const SizedBox(width: 4),
                         Text(
                           '${item.date} ${item.time}',
@@ -1209,10 +1199,11 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                       ],
                     ),
                     const SizedBox(height: 2),
-                    
+
                     Row(
                       children: [
-                        const Icon(Icons.location_on, color: Colors.grey, size: 12),
+                        const Icon(Icons.location_on,
+                            color: Colors.grey, size: 12),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
@@ -1231,16 +1222,6 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                 ],
               ),
             ),
-
-            // Status label (like history page)
-            Text(
-              _getButtonName(item.status),
-              style: const TextStyle(
-                color: ApplicationColors.lightRed,
-                fontSize: 10,
-                fontFamily: "Poppins-Bold",
-              ),
-            ),
           ],
         ),
       ),
@@ -1252,23 +1233,46 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: status == 1
-            ? ApplicationColors.lightRed
-            : ApplicationColors.darkgreyColor1E,
+            ? const Color(0xFF4CAF50) // Green for drive
+            : status == 2
+                ? const Color(0xFFF44336) // Red for stop
+                : status == 5
+                    ? const Color(0xFF9C27B0) // Purple for event
+                    : const Color(0xFF607D8B), // Blue-grey for default
         borderRadius: BorderRadius.circular(50),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       width: 25,
       height: 25,
       child: status == 1
-          ? const Text(
-              "D",
-              style: TextStyle(color: Colors.white),
-              textAlign: TextAlign.center,
+          ? const Icon(
+              Icons.directions_car,
+              color: Colors.white,
+              size: 16,
             )
-          : const Text(
-              "P",
-              style: TextStyle(color: Colors.white),
-              textAlign: TextAlign.center,
-            ),
+          : status == 2
+              ? const Icon(
+                  Icons.stop,
+                  color: Colors.white,
+                  size: 16,
+                )
+              : status == 5
+                  ? const Icon(
+                      Icons.notifications_active,
+                      color: Colors.white,
+                      size: 16,
+                    )
+                  : const Icon(
+                      Icons.info_outline,
+                      color: Colors.white,
+                      size: 16,
+                    ),
     );
   }
 
