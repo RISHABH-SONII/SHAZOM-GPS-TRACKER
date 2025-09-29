@@ -1143,6 +1143,137 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                         ),
                       ],
                     ),
+                  ] else if (item.eventType == HistoryEventType.stop) ...[
+                    // STOP CARD: time + top speed + average speed
+                    Row(
+                      children: [
+                        const Icon(Icons.access_time,
+                            color: Colors.black, size: 14),
+                        const SizedBox(width: 4),
+                        Text(
+                          item.duration,
+                          style: const TextStyle(
+                            color: Colors.black,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+
+                    // Top speed and average speed for stop events
+                    Row(
+                      children: [
+                        if (item.maxSpeed != null) ...[
+                          const Icon(Icons.speed,
+                              color: Colors.black, size: 14),
+                          const SizedBox(width: 4),
+                          const Text(
+                            'Top Speed: ',
+                            style: TextStyle(
+                              color: Colors.black87,
+                              fontSize: 12,
+                            ),
+                          ),
+                          Text(
+                            item.maxSpeed!,
+                            style: const TextStyle(
+                              color: Colors.black87,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                        if (item.maxSpeed != null && item.averageSpeed != null)
+                          const SizedBox(width: 12),
+                        if (item.averageSpeed != null) ...[
+                          const Icon(Icons.trending_up,
+                              color: Colors.black, size: 14),
+                          const SizedBox(width: 4),
+                          const Text(
+                            'Avg Speed: ',
+                            style: TextStyle(
+                              color: Colors.black87,
+                              fontSize: 12,
+                            ),
+                          ),
+                          Text(
+                            item.averageSpeed!,
+                            style: const TextStyle(
+                              color: Colors.black87,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+
+                    // Address information
+                    Row(
+                      children: [
+                        const Icon(Icons.location_on,
+                            color: Colors.grey, size: 12),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            item.address,
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 11,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ] else if (item.eventType == HistoryEventType.event) ...[
+                    // EVENT CARD: message
+                    if (item.message != null && item.message!.isNotEmpty) ...[
+                      Row(
+                        children: [
+                          const Icon(Icons.info_outline,
+                              color: Colors.black, size: 14),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              item.message!,
+                              style: const TextStyle(
+                                color: Colors.black,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                    ],
+
+                    // Address information
+                    Row(
+                      children: [
+                        const Icon(Icons.location_on,
+                            color: Colors.grey, size: 12),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            item.address,
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 11,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
                   ] else if (item.eventType == HistoryEventType.start ||
                       item.eventType == HistoryEventType.end) ...[
                     // START/END CARD: datetime icon + address only

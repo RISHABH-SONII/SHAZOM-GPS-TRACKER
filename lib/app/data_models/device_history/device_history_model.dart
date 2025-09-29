@@ -59,6 +59,8 @@ class OuterItems {
   final String? left;
   final double distance;
   final int? topSpeed;
+  final int? averageSpeed;
+  final String? message;
   final dynamic driver;
   final dynamic fuelConsumption;
   final List<InnerItems> innerItems;
@@ -70,6 +72,8 @@ class OuterItems {
     required this.left,
     required this.distance,
     required this.topSpeed,
+    this.averageSpeed,
+    this.message,
     required this.driver,
     required this.fuelConsumption,
     required this.innerItems,
@@ -83,6 +87,8 @@ class OuterItems {
       left: json["left"] ?? "",
       distance: (json["distance"] ?? 0).toDouble(),
       topSpeed: (json["top_speed"] ?? 0),
+      averageSpeed: json["average_speed"],
+      message: json["message"],
       driver: json["driver"],
       fuelConsumption: json["fuel_consumption"],
       innerItems: (json["items"] as List? ?? [])

@@ -65,6 +65,7 @@ class HistoryListItem {
   final int status;
   final DateTime? parsedDateTime; // Add for proper sorting
   final OuterItems? originalOuterItem; // Store reference to original OuterItems
+  final String? message; // For event messages
 
   HistoryListItem({
     required this.id,
@@ -80,6 +81,7 @@ class HistoryListItem {
     required this.status,
     this.parsedDateTime,
     this.originalOuterItem,
+    this.message,
   });
 
   factory HistoryListItem.fromOuterItem(OuterItems outerItem, int index) {
@@ -182,9 +184,10 @@ class HistoryListItem {
       distance: outerItem.distance > 0.0
           ? '${outerItem.distance.toStringAsFixed(2)}km'
           : null,
-      averageSpeed: outerItem.status == 1
-          ? '0km/h'
-          : null, // You might need to calculate this
+      averageSpeed:
+          outerItem.averageSpeed != null && outerItem.averageSpeed! > 0
+              ? '${outerItem.averageSpeed}km/h'
+              : null,
       maxSpeed: outerItem.topSpeed != null && outerItem.topSpeed! > 0
           ? '${outerItem.topSpeed}km/h'
           : null,
@@ -194,6 +197,7 @@ class HistoryListItem {
       status: outerItem.status,
       parsedDateTime: parsedDateTime,
       originalOuterItem: outerItem, // Store the original OuterItems reference
+      message: outerItem.message, // Store the message for events
     );
   }
 }
@@ -891,7 +895,7 @@ class PlaybackPageController extends GetxController {
     for (int i = 0; i < items.length; i++) {
       final item = items[i];
 
-      if (item.status == 2) {
+      if (item.status == 1) {
         // For driving events, process start and end addresses
         if (item.address.contains("Start:") && item.address.contains("End:")) {
           final startMatch =
