@@ -152,14 +152,24 @@ class HistoryListItem {
         eventType = HistoryEventType.parking;
     }
 
-    // Get address from the first inner item if available
+    // Get address information based on event type
     String address = "Unknown Location";
     if (outerItem.innerItems.isNotEmpty) {
-      // Use coordinates as placeholder for now - will be replaced with actual address
-      final lat = outerItem.innerItems.first.latitude;
-      final lng = outerItem.innerItems.first.longitude;
-      address =
-          "Lat: ${lat.toStringAsFixed(4)}, Lng: ${lng.toStringAsFixed(4)}";
+      if (outerItem.status == 2) {
+        // For driving events, show start and end coordinates
+        final startLat = outerItem.innerItems.first.latitude;
+        final startLng = outerItem.innerItems.first.longitude;
+        final endLat = outerItem.innerItems.last.latitude;
+        final endLng = outerItem.innerItems.last.longitude;
+        address =
+            "Start: ${startLat.toStringAsFixed(4)}, ${startLng.toStringAsFixed(4)} → End: ${endLat.toStringAsFixed(4)}, ${endLng.toStringAsFixed(4)}";
+      } else {
+        // For other events, use coordinates as placeholder
+        final lat = outerItem.innerItems.first.latitude;
+        final lng = outerItem.innerItems.first.longitude;
+        address =
+            "Lat: ${lat.toStringAsFixed(4)}, Lng: ${lng.toStringAsFixed(4)}";
+      }
     }
 
     return HistoryListItem(
@@ -825,10 +835,10 @@ class PlaybackPageController extends GetxController {
           print(
               'Processing outerItem: status=${outerItem.status}, innerItems.length=${outerItem.innerItems.length}');
 
-          // Filter driving events: only show if distance > 100m (0.1km)
-          if (outerItem.status == 2 && outerItem.distance < 0.1) {
-            continue; // Skip this driving event if distance < 100m
-          }
+          // Show all driving events regardless of distance
+          // if (outerItem.status == 2 && outerItem.distance < 0.1) {
+          //   continue; // Skip this driving event if distance < 100m
+          // }
 
           final historyItem = HistoryListItem.fromOuterItem(outerItem, i);
           print(
@@ -883,18 +893,37 @@ class PlaybackPageController extends GetxController {
   Future<void> _processAddressesAsync(List<HistoryListItem> items) async {
     for (int i = 0; i < items.length; i++) {
       final item = items[i];
-      if (item.address.startsWith("Lat:") && item.address.contains("Lng:")) {
-        // Extract coordinates from the address string
-        final latMatch = RegExp(r'Lat: ([\d.-]+)').firstMatch(item.address);
-        final lngMatch = RegExp(r'Lng: ([\d.-]+)').firstMatch(item.address);
 
-        if (latMatch != null && lngMatch != null) {
-          final lat = double.tryParse(latMatch.group(1)!);
-          final lng = double.tryParse(lngMatch.group(1)!);
+      if (item.status == 2) {
+        // For driving events, process start and end addresses
+        if (item.address.contains("Start:") && item.address.contains("End:")) {
+          final startMatch =
+              RegExp(r'Start: ([\d.-]+), ([\d.-]+)').firstMatch(item.address);
+          final endMatch =
+              RegExp(r'End: ([\d.-]+), ([\d.-]+)').firstMatch(item.address);
 
-          if (lat != null && lng != null) {
-            final address = await getAddressFromLatLng(lat, lng);
-            if (address.isNotEmpty && address != 'Unknown Location') {
+          if (startMatch != null && endMatch != null) {
+            final startLat = double.tryParse(startMatch.group(1)!);
+            final startLng = double.tryParse(startMatch.group(2)!);
+            final endLat = double.tryParse(endMatch.group(1)!);
+            final endLng = double.tryParse(endMatch.group(2)!);
+
+            if (startLat != null &&
+                startLng != null &&
+                endLat != null &&
+                endLng != null) {
+              final startAddress =
+                  await getAddressFromLatLng(startLat, startLng);
+              final endAddress = await getAddressFromLatLng(endLat, endLng);
+
+              String finalAddress =
+                  "Start: ${startAddress.isNotEmpty ? startAddress : 'Unknown'}";
+              if (endAddress.isNotEmpty) {
+                finalAddress += " → End: $endAddress";
+              } else {
+                finalAddress += " → End: Unknown";
+              }
+
               // Update the item in the list
               final updatedItem = HistoryListItem(
                 id: item.id,
@@ -905,10 +934,11 @@ class PlaybackPageController extends GetxController {
                 averageSpeed: item.averageSpeed,
                 maxSpeed: item.maxSpeed,
                 keyDuration: item.keyDuration,
-                address: address,
+                address: finalAddress,
                 eventType: item.eventType,
                 status: item.status,
                 parsedDateTime: item.parsedDateTime,
+                originalOuterItem: item.originalOuterItem,
               );
 
               // Update the item in the observable list
@@ -916,6 +946,46 @@ class PlaybackPageController extends GetxController {
                   .indexWhere((element) => element.id == item.id);
               if (index != -1) {
                 historyListItems[index] = updatedItem;
+              }
+            }
+          }
+        }
+      } else {
+        // For other events, process single address
+        if (item.address.startsWith("Lat:") && item.address.contains("Lng:")) {
+          final latMatch = RegExp(r'Lat: ([\d.-]+)').firstMatch(item.address);
+          final lngMatch = RegExp(r'Lng: ([\d.-]+)').firstMatch(item.address);
+
+          if (latMatch != null && lngMatch != null) {
+            final lat = double.tryParse(latMatch.group(1)!);
+            final lng = double.tryParse(lngMatch.group(1)!);
+
+            if (lat != null && lng != null) {
+              final address = await getAddressFromLatLng(lat, lng);
+              if (address.isNotEmpty && address != 'Unknown Location') {
+                // Update the item in the list
+                final updatedItem = HistoryListItem(
+                  id: item.id,
+                  date: item.date,
+                  time: item.time,
+                  duration: item.duration,
+                  distance: item.distance,
+                  averageSpeed: item.averageSpeed,
+                  maxSpeed: item.maxSpeed,
+                  keyDuration: item.keyDuration,
+                  address: address,
+                  eventType: item.eventType,
+                  status: item.status,
+                  parsedDateTime: item.parsedDateTime,
+                  originalOuterItem: item.originalOuterItem,
+                );
+
+                // Update the item in the observable list
+                final index = historyListItems
+                    .indexWhere((element) => element.id == item.id);
+                if (index != -1) {
+                  historyListItems[index] = updatedItem;
+                }
               }
             }
           }

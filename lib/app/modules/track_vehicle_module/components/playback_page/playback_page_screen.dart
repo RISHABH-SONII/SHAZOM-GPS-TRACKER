@@ -1065,83 +1065,169 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Top row with duration and other metrics
-                  Row(
-                    children: [
-                      const Icon(Icons.access_time,
-                          color: Colors.black, size: 14),
-                      const SizedBox(width: 4),
-                      Text(
-                        item.duration,
-                        style: const TextStyle(
-                          color: Colors.black,
-                          fontSize: 12,
-                        ),
-                      ),
-                      if (item.distance != null) ...[
-                        const SizedBox(width: 12),
-                        const Icon(Icons.straighten,
-                            color: Colors.black, size: 14),
+                  if (item.eventType == HistoryEventType.driving) ...[
+                    // DRIVE CARD: datetime icon + time + distance
+                    Row(
+                      children: [
+                        const Icon(Icons.access_time, color: Colors.black, size: 14),
                         const SizedBox(width: 4),
                         Text(
-                          item.distance!,
+                          item.duration,
                           style: const TextStyle(
-                            color: Colors.black87,
+                            color: Colors.black,
                             fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        if (item.distance != null) ...[
+                          const SizedBox(width: 12),
+                          const Icon(Icons.straighten, color: Colors.black, size: 14),
+                          const SizedBox(width: 4),
+                          Text(
+                            item.distance!,
+                            style: const TextStyle(
+                              color: Colors.black87,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    
+                    // Top speed for drive events
+                    if (item.maxSpeed != null) ...[
+                      Row(
+                        children: [
+                          const Icon(Icons.speed, color: Colors.black, size: 14),
+                          const SizedBox(width: 4),
+                          const Text(
+                            'Top Speed: ',
+                            style: TextStyle(
+                              color: Colors.black87,
+                              fontSize: 12,
+                            ),
+                          ),
+                          Text(
+                            item.maxSpeed!,
+                            style: const TextStyle(
+                              color: Colors.black87,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                    ],
+                    
+                    // Route information
+                    Row(
+                      children: [
+                        const Icon(Icons.location_on, color: Colors.grey, size: 12),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            'Route: ${item.address}',
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 11,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-
-                  // Bottom row with speed info (for driving events)
-                  if (item.eventType == HistoryEventType.driving) ...[
+                    ),
+                  ] else if (item.eventType == HistoryEventType.start || item.eventType == HistoryEventType.end) ...[
+                    // START/END CARD: datetime icon + address only
                     Row(
                       children: [
-                        const Icon(Icons.speed, color: Colors.black, size: 14),
+                        const Icon(Icons.access_time, color: Colors.black, size: 14),
                         const SizedBox(width: 4),
                         Text(
-                          item.averageSpeed ?? '0km/h',
+                          '${item.date} ${item.time}',
                           style: const TextStyle(
-                            color: Colors.black87,
+                            color: Colors.black,
                             fontSize: 12,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        const Icon(Icons.speed, color: Colors.black, size: 14),
-                        const SizedBox(width: 4),
-                        const Text(
-                          'MAX',
-                          style: TextStyle(
-                            color: Colors.black87,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          item.maxSpeed ?? '0km/h',
-                          style: const TextStyle(
-                            color: Colors.black87,
-                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 4),
-                  ],
-
-                  // Address
-                  Text(
-                    item.address,
-                    style: const TextStyle(
-                      color: Colors.grey,
-                      fontSize: 11,
+                    
+                    // Address only
+                    Row(
+                      children: [
+                        const Icon(Icons.location_on, color: Colors.grey, size: 12),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            item.address,
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 11,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  ] else ...[
+                    // EVENT CARD: separate layout
+                    Row(
+                      children: [
+                        const Icon(Icons.event, color: Colors.black, size: 14),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Event',
+                          style: const TextStyle(
+                            color: Colors.black,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    
+                    // Event time and address
+                    Row(
+                      children: [
+                        const Icon(Icons.access_time, color: Colors.grey, size: 12),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${item.date} ${item.time}',
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    
+                    Row(
+                      children: [
+                        const Icon(Icons.location_on, color: Colors.grey, size: 12),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            item.address,
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 11,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),

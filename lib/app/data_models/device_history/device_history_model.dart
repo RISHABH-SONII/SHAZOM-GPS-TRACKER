@@ -5,7 +5,7 @@ class HistoryModel {
   HistoryModel({
     required this.items,
     required this.deviceData,
-});
+  });
 
   factory HistoryModel.fromJson(Map<String, dynamic> json) {
     return HistoryModel(
@@ -28,15 +28,15 @@ class Device {
   final dynamic? fuelConsumption;
 
   Device({
-   required this.distanceSum,
-   required this.topSpeed,
-   required this.moveDuration,
-   required this.stopDuration,
-   required this.engineHours,
-   required this.engineIdle,
-   required this.engineWork,
-   required this.fuelConsumption,
-});
+    required this.distanceSum,
+    required this.topSpeed,
+    required this.moveDuration,
+    required this.stopDuration,
+    required this.engineHours,
+    required this.engineIdle,
+    required this.engineWork,
+    required this.fuelConsumption,
+  });
 
   factory Device.fromJson(Map<String, dynamic> json) {
     return Device(
@@ -51,6 +51,7 @@ class Device {
     );
   }
 }
+
 class OuterItems {
   final int status;
   final String? time;
@@ -69,7 +70,7 @@ class OuterItems {
     required this.left,
     required this.distance,
     required this.topSpeed,
-    required this. driver,
+    required this.driver,
     required this.fuelConsumption,
     required this.innerItems,
   });
@@ -109,12 +110,21 @@ class InnerItems {
   });
 
   factory InnerItems.fromJson(Map<String, dynamic> json) {
+    // Helper function to safely convert to double
+    double safeToDouble(dynamic value) {
+      if (value == null) return 0.0;
+      if (value is double) return value;
+      if (value is int) return value.toDouble();
+      if (value is String) return double.tryParse(value) ?? 0.0;
+      return 0.0;
+    }
+
     return InnerItems(
       altitude: json["altitude"] ?? 0,
       course: json["course"] ?? 0,
       speed: json["speed"] ?? 0,
-      latitude: (json["latitude"] ?? 0).toDouble(),
-      longitude: (json["longitude"] ?? 0).toDouble(),
+      latitude: safeToDouble(json["latitude"] ?? json["lat"]),
+      longitude: safeToDouble(json["longitude"] ?? json["lng"]),
       sensors: (json["sensors_data"] as List? ?? [])
           .map((e) => Sensors.fromJson(e))
           .toList(),
