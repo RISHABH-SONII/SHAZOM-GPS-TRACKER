@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:lottie/lottie.dart' as lottie;
+import 'package:shazomgps/app/data_models/device_history/device_history_model.dart';
 import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart'
     as vehicle_response;
 import 'package:shazomgps/app/modules/track_vehicle_module/components/playback_page/playback_page_controller.dart';
@@ -14,7 +15,8 @@ class PlaybackPageScreen extends StatefulWidget {
   final String? vehicleName;
   final vehicle_response.DeviceData? info;
 
-  const PlaybackPageScreen({super.key, this.deviceId, this.vehicleName, this.info});
+  const PlaybackPageScreen(
+      {super.key, this.deviceId, this.vehicleName, this.info});
 
   @override
   State<PlaybackPageScreen> createState() => _PlaybackPageScreenState();
@@ -23,7 +25,8 @@ class PlaybackPageScreen extends StatefulWidget {
 class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
   final controller = Get.put(PlaybackPageController());
   bool _hasShownInitialCalendar = false;
-  late ScrollController _dateListScrollController; // Add scroll controller back to UI
+  late ScrollController
+      _dateListScrollController; // Add scroll controller back to UI
 
   @override
   void initState() {
@@ -35,15 +38,18 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
     // Set deviceId and vehicleName immediately if provided
     if (widget.deviceId != null) {
       controller.deviceId = widget.deviceId;
-      print("PlaybackPageScreen - Device ID set from widget: ${widget.deviceId}");
+      print(
+          "PlaybackPageScreen - Device ID set from widget: ${widget.deviceId}");
     }
     if (widget.vehicleName != null) {
       controller.vehicleName.value = widget.vehicleName!;
-      print("PlaybackPageScreen - Vehicle name set from widget: ${widget.vehicleName}");
+      print(
+          "PlaybackPageScreen - Vehicle name set from widget: ${widget.vehicleName}");
     }
     if (widget.info != null) {
       controller.info?.value = widget.info!;
-      print("PlaybackPageScreen - Vehicle name set from widget: ${widget.vehicleName}");
+      print(
+          "PlaybackPageScreen - Vehicle name set from widget: ${widget.vehicleName}");
     }
 
     // Show calendar bottom sheet after the widget is built
@@ -85,7 +91,8 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
           (selectedIndex * itemWidth) - (screenWidth / 2) + (itemWidth / 2);
 
       _dateListScrollController.animateTo(
-        targetOffset.clamp(0.0, _dateListScrollController.position.maxScrollExtent),
+        targetOffset.clamp(
+            0.0, _dateListScrollController.position.maxScrollExtent),
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
       );
@@ -94,38 +101,40 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        centerTitle: true,
-        leading: InkWell(
-          onTap: Get.back,
-          child: const Icon(
-            Icons.arrow_back_ios,
-            size: 24,
+    return SafeArea(
+      child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          centerTitle: true,
+          leading: InkWell(
+            onTap: Get.back,
+            child: const Icon(
+              Icons.arrow_back_ios,
+              size: 24,
+            ),
           ),
-        ),
-        title: Obx(
-          () => Text(
-            controller.vehicleName.value,
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+          title: Obx(
+            () => Text(
+              controller.vehicleName.value,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+            ),
           ),
+          // bottom: PreferredSize(
+          //     preferredSize: const Size(double.infinity, 50), child: _timeSpeedInfoBar()),
         ),
-        // bottom: PreferredSize(
-        //     preferredSize: const Size(double.infinity, 50), child: _timeSpeedInfoBar()),
+        body: Stack(children: [
+          Obx(
+            () => Center(
+              child: controller.isLoading.value
+                  ? lottie.Lottie.asset(
+                      'assets/images/map_search.json',
+                    )
+                  : _mapWidget(),
+            ),
+          ),
+          _sheet()
+        ]),
       ),
-      body: Stack(children: [
-        Obx(
-          () => Center(
-            child: controller.isLoading.value
-                ? lottie.Lottie.asset(
-                    'assets/images/map_search.json',
-                  )
-                : _mapWidget(),
-          ),
-        ),
-        _sheet()
-      ]),
     );
   }
 
@@ -156,7 +165,8 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                 return Container(
                     decoration: const BoxDecoration(
                       color: Color(0xffffffff),
-                      borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+                      borderRadius:
+                          BorderRadius.vertical(top: Radius.circular(25)),
                     ),
                     child: CustomScrollView(
                       controller: scrollController,
@@ -278,12 +288,12 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                       controller.updateSelectedDate(selected);
                     },
                     calendarStyle: const CalendarStyle(
-                      defaultTextStyle:
-                          TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
-                      weekendTextStyle:
-                          TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
-                      outsideTextStyle:
-                          TextStyle(color: Colors.grey, fontWeight: FontWeight.w600),
+                      defaultTextStyle: TextStyle(
+                          color: Colors.black, fontWeight: FontWeight.w600),
+                      weekendTextStyle: TextStyle(
+                          color: Colors.black, fontWeight: FontWeight.w600),
+                      outsideTextStyle: TextStyle(
+                          color: Colors.grey, fontWeight: FontWeight.w600),
                       selectedDecoration: BoxDecoration(
                         color: Colors.blue,
                         shape: BoxShape.circle,
@@ -294,22 +304,28 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                       formatButtonVisible: false,
                       titleCentered: true,
                       titleTextStyle: const TextStyle(
-                          color: Colors.black, fontSize: 16, fontWeight: FontWeight.w600),
+                          color: Colors.black,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600),
                       leftChevronIcon: Container(
                           decoration: BoxDecoration(
-                              shape: BoxShape.circle, color: Colors.grey.shade100),
-                          child: const Icon(Icons.chevron_left, color: Colors.black)),
+                              shape: BoxShape.circle,
+                              color: Colors.grey.shade100),
+                          child: const Icon(Icons.chevron_left,
+                              color: Colors.black)),
                       rightChevronIcon: Container(
                           decoration: BoxDecoration(
-                              shape: BoxShape.circle, color: Colors.grey.shade100),
-                          child: const Icon(Icons.chevron_right, color: Colors.black)),
+                              shape: BoxShape.circle,
+                              color: Colors.grey.shade100),
+                          child: const Icon(Icons.chevron_right,
+                              color: Colors.black)),
                       headerMargin: const EdgeInsets.only(bottom: 10),
                     ),
                     daysOfWeekStyle: const DaysOfWeekStyle(
-                      weekdayStyle:
-                          TextStyle(color: Colors.grey, fontWeight: FontWeight.w600),
-                      weekendStyle:
-                          TextStyle(color: Colors.grey, fontWeight: FontWeight.w600),
+                      weekdayStyle: TextStyle(
+                          color: Colors.grey, fontWeight: FontWeight.w600),
+                      weekendStyle: TextStyle(
+                          color: Colors.grey, fontWeight: FontWeight.w600),
                     ),
                   )),
             ),
@@ -326,7 +342,8 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.blue,
-                  padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -526,7 +543,9 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
         ),
         child: IconButton(
           icon: Icon(
-            controller.isPlaying.value ? Icons.pause : Icons.play_arrow_outlined,
+            controller.isPlaying.value
+                ? Icons.pause
+                : Icons.play_arrow_outlined,
             color: Colors.white,
             size: 32,
           ),
@@ -619,11 +638,13 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
               controller.dateList.isEmpty
                   ? Expanded(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
                           color: Colors.grey[50],
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.grey[100]!, width: 1),
+                          border:
+                              Border.all(color: Colors.grey[100]!, width: 1),
                         ),
                         child: const Text(
                           'Select a date from calendar to view history',
@@ -658,15 +679,20 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                               },
                               child: Obx(() {
                                 // Check if this date is selected by comparing with selectedDate - now inside Obx
-                                final isSelected = controller.selectedDate.value.day ==
-                                        date.day &&
-                                    controller.selectedDate.value.month == date.month &&
-                                    controller.selectedDate.value.year == date.year;
+                                final isSelected =
+                                    controller.selectedDate.value.day ==
+                                            date.day &&
+                                        controller.selectedDate.value.month ==
+                                            date.month &&
+                                        controller.selectedDate.value.year ==
+                                            date.year;
                                 return Container(
                                   width: 60,
                                   height: 40,
                                   decoration: BoxDecoration(
-                                    color: isSelected ? Colors.blue : Colors.grey[90],
+                                    color: isSelected
+                                        ? Colors.blue
+                                        : Colors.grey[90],
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
                                       color: isSelected
@@ -690,7 +716,9 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                                       Text(
                                         '${date.day.toString().padLeft(2, '0')}-${date.month.toString().padLeft(2, '0')}',
                                         style: TextStyle(
-                                          color: isSelected ? Colors.white : Colors.black,
+                                          color: isSelected
+                                              ? Colors.white
+                                              : Colors.black,
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -880,27 +908,95 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
       onTap: () {
         print('Tapped ${item.eventType} ${item.status}');
 
-        // Find the corresponding OuterItems from the historyData (like history page)
-        if (controller.historyData.isNotEmpty) {
-          final history = controller.historyData.first;
-          for (final outerItem in history.items) {
-            // Match by status and check if it has inner items (same as history page)
-            if (outerItem.status == item.status && outerItem.innerItems.isNotEmpty) {
-              print(
-                  'Route tapped ${outerItem.status} with ${outerItem.innerItems.length} inner items');
+        // Use the originalOuterItem reference directly instead of searching by status
+        if (item.originalOuterItem != null &&
+            item.originalOuterItem!.innerItems.isNotEmpty) {
+          final outerItem = item.originalOuterItem!;
+          print(
+              'Route tapped ${outerItem.status} with ${outerItem.innerItems.length} inner items');
 
-              // Navigate to history route record screen with the same arguments as history page
+          // Get device data from historyData if available
+          final history = controller.historyData.isNotEmpty
+              ? controller.historyData.first
+              : null;
+
+          // Navigate to history route record screen with the specific OuterItem data
+          Get.toNamed(Routes.historyRouteRecordScreen, arguments: {
+            'id': controller.deviceId,
+            'name': controller.vehicleName.value,
+            'innerItems': outerItem.innerItems,
+            'topSpeed': outerItem.topSpeed,
+            'fuelConsumption': outerItem.fuelConsumption,
+            'startTime': outerItem.show,
+            'stopTime': outerItem.left,
+            'routeLength': outerItem.distance,
+            'duration': outerItem.time,
+            'status': outerItem.status,
+            'distanceSum':
+                history?.deviceData.distanceSum ?? controller.distanceSum.value,
+            'topSpeedDeviceData': history?.deviceData.topSpeed ??
+                controller.topSpeedDeviceData.value,
+            'moveDuration': history?.deviceData.moveDuration ??
+                controller.moveDuration.value,
+            'stopDuration': history?.deviceData.stopDuration ??
+                controller.stopDuration.value,
+            'engineHours': history?.deviceData.engineHours ?? '-',
+            'engineIdle': history?.deviceData.engineIdle ?? '-',
+            'engineWork': history?.deviceData.engineWork ?? '-',
+            'fuelConsumptionDeviceData':
+                history?.deviceData.fuelConsumption ?? '-',
+          });
+        } else {
+          // Add debugging information
+          print('originalOuterItem: ${item.originalOuterItem != null}');
+          if (item.originalOuterItem != null) {
+            print(
+                'innerItems.length: ${item.originalOuterItem!.innerItems.length}');
+          }
+
+          // Fallback: Find the corresponding OuterItems from the historyData
+          print(
+              'Falling back to status-based matching for status: ${item.status}');
+          if (controller.historyData.isNotEmpty) {
+            final history = controller.historyData.first;
+            OuterItems? matchedOuterItem;
+
+            // Try to find a more specific match first by looking at the item's unique properties
+            for (final outerItem in history.items) {
+              // Match by status and check if it has inner items
+              if (outerItem.status == item.status &&
+                  outerItem.innerItems.isNotEmpty) {
+                // Additional check: try to match by time or other unique properties
+                if (outerItem.show == '${item.date} ${item.time}' ||
+                    outerItem.show.contains(item.time) ||
+                    outerItem.show.contains(item.date)) {
+                  matchedOuterItem = outerItem;
+                  print(
+                      'Found specific match by time/date for status: ${item.status}');
+                  break;
+                } else if (matchedOuterItem == null) {
+                  // Keep the first match as fallback
+                  matchedOuterItem = outerItem;
+                }
+              }
+            }
+
+            if (matchedOuterItem != null) {
+              print(
+                  'Fallback match found: ${matchedOuterItem.status} with ${matchedOuterItem.innerItems.length} inner items');
+
+              // Navigate to history route record screen with the matched OuterItem data
               Get.toNamed(Routes.historyRouteRecordScreen, arguments: {
                 'id': controller.deviceId,
                 'name': controller.vehicleName.value,
-                'innerItems': outerItem.innerItems,
-                'topSpeed': outerItem.topSpeed,
-                'fuelConsumption': outerItem.fuelConsumption,
-                'startTime': outerItem.show,
-                'stopTime': outerItem.left,
-                'routeLength': outerItem.distance,
-                'duration': outerItem.time,
-                'status': outerItem.status,
+                'innerItems': matchedOuterItem.innerItems,
+                'topSpeed': matchedOuterItem.topSpeed,
+                'fuelConsumption': matchedOuterItem.fuelConsumption,
+                'startTime': matchedOuterItem.show,
+                'stopTime': matchedOuterItem.left,
+                'routeLength': matchedOuterItem.distance,
+                'duration': matchedOuterItem.time,
+                'status': matchedOuterItem.status,
                 'distanceSum': history.deviceData.distanceSum,
                 'topSpeedDeviceData': history.deviceData.topSpeed,
                 'moveDuration': history.deviceData.moveDuration,
@@ -910,12 +1006,13 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                 'engineWork': history.deviceData.engineWork,
                 'fuelConsumptionDeviceData': history.deviceData.fuelConsumption,
               });
-              return;
+            } else {
+              print('No matching outerItem found for status: ${item.status}');
             }
+          } else {
+            print('No historyData available for fallback matching');
           }
         }
-        print(
-            'Navigation blocked - no matching outerItem with innerItems for status: ${item.status}');
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
@@ -971,7 +1068,8 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                   // Top row with duration and other metrics
                   Row(
                     children: [
-                      const Icon(Icons.access_time, color: Colors.black, size: 14),
+                      const Icon(Icons.access_time,
+                          color: Colors.black, size: 14),
                       const SizedBox(width: 4),
                       Text(
                         item.duration,
@@ -982,7 +1080,8 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                       ),
                       if (item.distance != null) ...[
                         const SizedBox(width: 12),
-                        const Icon(Icons.straighten, color: Colors.black, size: 14),
+                        const Icon(Icons.straighten,
+                            color: Colors.black, size: 14),
                         const SizedBox(width: 4),
                         Text(
                           item.distance!,
@@ -1066,8 +1165,9 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
     return Container(
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color:
-            status == 1 ? ApplicationColors.lightRed : ApplicationColors.darkgreyColor1E,
+        color: status == 1
+            ? ApplicationColors.lightRed
+            : ApplicationColors.darkgreyColor1E,
         borderRadius: BorderRadius.circular(50),
       ),
       width: 25,
