@@ -903,6 +903,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
   }
 
   Widget _buildHistoryItemWithNavigation(HistoryListItem item) {
+    print('ITEM MESSAGE : ${item.message ?? "nulll"} ${item.eventType}');
     return InkWell(
       onTap: () {
         print('Tapped ${item.eventType} ${item.status}');

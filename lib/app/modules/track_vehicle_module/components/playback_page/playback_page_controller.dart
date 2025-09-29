@@ -144,13 +144,17 @@ class HistoryListItem {
       case 1: // Driving
         eventType = HistoryEventType.drive;
         break;
-      case 2: // Start
+      case 2: // Stop
         eventType = HistoryEventType.stop;
         break;
-      case 3: // End
+      case 3: // Start
         eventType = HistoryEventType.start;
+        break;
       case 4: // End
         eventType = HistoryEventType.end;
+        break;
+      case 5: // Event
+        eventType = HistoryEventType.event;
         break;
       default:
         eventType = HistoryEventType.event;
