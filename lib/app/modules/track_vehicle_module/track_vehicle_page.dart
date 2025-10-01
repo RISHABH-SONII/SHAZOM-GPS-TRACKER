@@ -919,7 +919,7 @@ class TrackPage extends StatelessWidget {
         ],
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: controller.bottomNavItems
             .map((item) => _buildBottomNavItem(
                 item['icon'], item['label'], item['color'], item['isSelected']))

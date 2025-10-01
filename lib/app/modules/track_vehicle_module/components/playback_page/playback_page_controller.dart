@@ -175,7 +175,8 @@ class HistoryListItem {
         // For other events, use coordinates as placeholder
         final lat = outerItem.innerItems.first.latitude;
         final lng = outerItem.innerItems.first.longitude;
-        address = "Lat: ${lat.toStringAsFixed(4)}, Lng: ${lng.toStringAsFixed(4)}";
+        address =
+            "Lat: ${lat.toStringAsFixed(4)}, Lng: ${lng.toStringAsFixed(4)}";
       }
     }
 
@@ -184,11 +185,13 @@ class HistoryListItem {
       date: formattedDate,
       time: formattedTime,
       duration: outerItem.time ?? '0s',
-      distance:
-          outerItem.distance > 0.0 ? '${outerItem.distance.toStringAsFixed(2)}km' : null,
-      averageSpeed: outerItem.averageSpeed != null && outerItem.averageSpeed! > 0
-          ? '${outerItem.averageSpeed}km/h'
+      distance: outerItem.distance > 0.0
+          ? '${outerItem.distance.toStringAsFixed(2)}km'
           : null,
+      averageSpeed:
+          outerItem.averageSpeed != null && outerItem.averageSpeed! > 0
+              ? '${outerItem.averageSpeed}km/h'
+              : null,
       maxSpeed: outerItem.topSpeed != null && outerItem.topSpeed! > 0
           ? '${outerItem.topSpeed}km/h'
           : null,
@@ -252,7 +255,8 @@ class PlaybackPageController extends GetxController {
 
   // History list data
   final RxList<HistoryListItem> historyListItems = <HistoryListItem>[].obs;
-  final Rx<Map<String, dynamic>?> rawHistoryData = Rx<Map<String, dynamic>?>(null);
+  final Rx<Map<String, dynamic>?> rawHistoryData =
+      Rx<Map<String, dynamic>?>(null);
   final RxList<HistoryModel> historyData =
       <HistoryModel>[].obs; // Store HistoryModel like history page
 
@@ -281,7 +285,8 @@ class PlaybackPageController extends GetxController {
 
       // Check if the ID is actually null
       if (deviceId == null) {
-        print("PlaybackPageController - WARNING: Device ID is null in arguments!");
+        print(
+            "PlaybackPageController - WARNING: Device ID is null in arguments!");
         print("PlaybackPageController - Full arguments: $args");
       }
     } else {
@@ -369,7 +374,8 @@ class PlaybackPageController extends GetxController {
       }
 
       // Convert processed data to RoutePoint objects
-      final List<RoutePoint> routePoints = processedData.routePointsJson.map((data) {
+      final List<RoutePoint> routePoints =
+          processedData.routePointsJson.map((data) {
         return RoutePoint(
           position: LatLng(data['lat'] as double, data['lng'] as double),
           time: DateTime.fromMillisecondsSinceEpoch(data['timestamp'] as int),
@@ -398,7 +404,8 @@ class PlaybackPageController extends GetxController {
       DioInterceptor.handleApiError(e);
       errorMessage.value = DioInterceptor.getCustomErrorMessage(e);
     } on TimeoutException {
-      SnackBarHelper.showSnackbar(title: 'Timeout', message: 'Request took too long');
+      SnackBarHelper.showSnackbar(
+          title: 'Timeout', message: 'Request took too long');
     } catch (e) {
       if (kDebugMode) {
         print("Error in getPlayBackHistoryWithIsolate: $e");
@@ -450,7 +457,8 @@ class PlaybackPageController extends GetxController {
   Future<void> _updateUIWithRouteData(List<RoutePoint> routePoints) async {
     if (routePoints.isNotEmpty) {
       // Extract just the LatLng positions for polylines
-      final List<LatLng> positions = routePoints.map((point) => point.position).toList();
+      final List<LatLng> positions =
+          routePoints.map((point) => point.position).toList();
 
       polylines.assignAll({
         Polyline(
@@ -489,7 +497,8 @@ class PlaybackPageController extends GetxController {
         polylines.add(
           Polyline(
             polylineId: const PolylineId("tail"),
-            points: positions.sublist(positions.length - tailLength, positions.length),
+            points: positions.sublist(
+                positions.length - tailLength, positions.length),
             color: Colors.orange,
             width: 4,
           ),
@@ -549,9 +558,12 @@ class PlaybackPageController extends GetxController {
     } catch (e) {
       print("Error loading custom PNG markers: $e");
       // Fallback to default markers if assets fail to load
-      startMarkerIcon = BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen);
-      endMarkerIcon = BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed);
-      vehicleMarkerIcon = BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue);
+      startMarkerIcon =
+          BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen);
+      endMarkerIcon =
+          BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed);
+      vehicleMarkerIcon =
+          BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue);
     }
   }
 
@@ -560,7 +572,8 @@ class PlaybackPageController extends GetxController {
     int width,
     int height,
   ) async {
-    final ByteData data = await DefaultAssetBundle.of(Get.context!).load(assetPath);
+    final ByteData data =
+        await DefaultAssetBundle.of(Get.context!).load(assetPath);
     final Uint8List bytes = data.buffer.asUint8List();
 
     // Decode and resize the image
@@ -588,7 +601,9 @@ class PlaybackPageController extends GetxController {
     final dLng = (current.longitude - previous.longitude);
     final y = math.sin(dLng) * math.cos(current.latitude);
     final x = math.cos(previous.latitude) * math.sin(current.latitude) -
-        math.sin(previous.latitude) * math.cos(current.latitude) * math.cos(dLng);
+        math.sin(previous.latitude) *
+            math.cos(current.latitude) *
+            math.cos(dLng);
 
     final bearing = math.atan2(y, x);
     return (bearing * 180 / math.pi + 360) % 360;
@@ -605,7 +620,8 @@ class PlaybackPageController extends GetxController {
         position: routePoint.position,
         infoWindow: InfoWindow(
           title: vehicleName.value,
-          snippet: 'Point ${currentPlaybackIndex.value + 1}/${playbackPoints.length}\n'
+          snippet:
+              'Point ${currentPlaybackIndex.value + 1}/${playbackPoints.length}\n'
               'Speed: ${routePoint.speed.toStringAsFixed(1)} km/h\n'
               'Time: ${routePoint.formattedTime}',
         ),
@@ -644,7 +660,8 @@ class PlaybackPageController extends GetxController {
         _updatePlaybackMarker(playbackPoints[currentPlaybackIndex.value]);
       } else {
         stopPlayback(); // Stop when done
-        SnackBarHelper.showSnackbar(title: 'Playback', message: 'Playback finished');
+        SnackBarHelper.showSnackbar(
+            title: 'Playback', message: 'Playback finished');
       }
     });
   }
@@ -804,8 +821,8 @@ class PlaybackPageController extends GetxController {
     focusedDay.value = date;
 
     // Set start time to 00:00:00 and end time to 23:59:00 for the selected date
-    final startDateTime =
-        DateTime(date.year, date.month, date.day, 0, 0, 0); // Changed from 12:00 to 00:00
+    final startDateTime = DateTime(date.year, date.month, date.day, 0, 0,
+        0); // Changed from 12:00 to 00:00
     final endDateTime = DateTime(date.year, date.month, date.day, 23, 59, 0);
 
     final dateFormatter = DateFormat('yyyy-MM-dd');
@@ -849,10 +866,12 @@ class PlaybackPageController extends GetxController {
           : topSpeedDeviceData.value = rawData['top_speed'].toString();
       moveDuration.value = rawData['move_duration'] == null
           ? '-'
-          : moveDuration.value = splitValues(rawData['move_duration'].toString());
+          : moveDuration.value =
+              splitValues(rawData['move_duration'].toString());
       stopDuration.value = rawData['stop_duration'] == null
           ? '-'
-          : stopDuration.value = splitValues(rawData['stop_duration'].toString());
+          : stopDuration.value =
+              splitValues(rawData['stop_duration'].toString());
       // Store HistoryModel like history page
       final historyModel = HistoryModel.fromJson(rawData);
       historyData.assign(historyModel);
@@ -884,10 +903,12 @@ class PlaybackPageController extends GetxController {
         }
 
         // End events come last
-        if (a.eventType == HistoryEventType.end && b.eventType != HistoryEventType.end) {
+        if (a.eventType == HistoryEventType.end &&
+            b.eventType != HistoryEventType.end) {
           return 1;
         }
-        if (b.eventType == HistoryEventType.end && a.eventType != HistoryEventType.end) {
+        if (b.eventType == HistoryEventType.end &&
+            a.eventType != HistoryEventType.end) {
           return -1;
         }
 
@@ -921,7 +942,8 @@ class PlaybackPageController extends GetxController {
         if (item.address.contains("Start:") && item.address.contains("End:")) {
           final startMatch =
               RegExp(r'Start: ([\d.-]+), ([\d.-]+)').firstMatch(item.address);
-          final endMatch = RegExp(r'End: ([\d.-]+), ([\d.-]+)').firstMatch(item.address);
+          final endMatch =
+              RegExp(r'End: ([\d.-]+), ([\d.-]+)').firstMatch(item.address);
 
           if (startMatch != null && endMatch != null) {
             final startLat = double.tryParse(startMatch.group(1)!);
@@ -933,7 +955,8 @@ class PlaybackPageController extends GetxController {
                 startLng != null &&
                 endLat != null &&
                 endLng != null) {
-              final startAddress = await getAddressFromLatLng(startLat, startLng);
+              final startAddress =
+                  await getAddressFromLatLng(startLat, startLng);
               final endAddress = await getAddressFromLatLng(endLat, endLng);
 
               String finalAddress =
@@ -959,11 +982,12 @@ class PlaybackPageController extends GetxController {
                 status: item.status,
                 parsedDateTime: item.parsedDateTime,
                 originalOuterItem: item.originalOuterItem,
+                message: item.message, // Preserve the message field
               );
 
               // Update the item in the observable list
-              final index =
-                  historyListItems.indexWhere((element) => element.id == item.id);
+              final index = historyListItems
+                  .indexWhere((element) => element.id == item.id);
               if (index != -1) {
                 historyListItems[index] = updatedItem;
               }
@@ -998,11 +1022,12 @@ class PlaybackPageController extends GetxController {
                   status: item.status,
                   parsedDateTime: item.parsedDateTime,
                   originalOuterItem: item.originalOuterItem,
+                  message: item.message, // Preserve the message field
                 );
 
                 // Update the item in the observable list
-                final index =
-                    historyListItems.indexWhere((element) => element.id == item.id);
+                final index = historyListItems
+                    .indexWhere((element) => element.id == item.id);
                 if (index != -1) {
                   historyListItems[index] = updatedItem;
                 }
@@ -1059,8 +1084,10 @@ Future<ProcessedPlaybackData> _processApiAndDataInIsolate(
           for (var inner in outer["items"]) {
             final latRaw = inner["lat"] ?? inner["latitude"];
             final lngRaw = inner["lng"] ?? inner["longitude"];
-            final lat = latRaw != null ? double.tryParse(latRaw.toString()) : null;
-            final lng = lngRaw != null ? double.tryParse(lngRaw.toString()) : null;
+            final lat =
+                latRaw != null ? double.tryParse(latRaw.toString()) : null;
+            final lng =
+                lngRaw != null ? double.tryParse(lngRaw.toString()) : null;
             final speed = (inner["speed"] ?? 0).toDouble();
             final timeStr = inner["time"] as String?;
 

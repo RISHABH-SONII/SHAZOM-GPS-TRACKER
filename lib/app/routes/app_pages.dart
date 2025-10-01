@@ -18,8 +18,8 @@ import 'package:shazomgps/app/modules/track_vehicle_module/components/history_pa
 import 'package:shazomgps/app/modules/track_vehicle_module/components/history_page/history_page_screen.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/playback_page/playback_page_binding.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/playback_page/playback_page_screen.dart';
-import 'package:shazomgps/app/modules/track_vehicle_module/components/services_page/service_page_binding.dart';
-import 'package:shazomgps/app/modules/track_vehicle_module/components/services_page/service_page_screen.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/components/services_page/more_page_binding.dart';
+import 'package:shazomgps/app/modules/track_vehicle_module/components/services_page/more_page_screen.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/summary_page/summary_page_binding.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/summary_page/summary_page_screen.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/track_vehicle_binding.dart';
@@ -90,8 +90,8 @@ abstract class AppPages {
       binding: SummaryPageBinding(),
     ),
     GetPage(
-      name: Routes.servicePageScreen,
-      page: () => const ServicePageScreen(),
+      name: Routes.morePageScreen,
+      page: () => const MorePageScreen(),
       binding: ServicePageBinding(),
     ),
     GetPage(

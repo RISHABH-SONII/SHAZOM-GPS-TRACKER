@@ -580,37 +580,61 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
   Widget _speedSlider() {
     return Obx(
       () => SizedBox(
-        width: controller.isPlaying.value ? 140 : 180,
-        child: SliderTheme(
-          data: SliderTheme.of(Get.context!).copyWith(
-            trackHeight: 10,
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
-            overlayShape: const RoundSliderOverlayShape(overlayRadius: 18),
-            activeTrackColor: Colors.blue,
-            inactiveTrackColor: Colors.grey.shade300,
-            thumbColor: Colors.blue,
-            overlayColor: Colors.blue.withOpacity(0.2),
-            valueIndicatorColor: Colors.blue,
-            tickMarkShape: SliderTickMarkShape.noTickMark,
-          ),
-          child: Slider(
-            value: controller.playbackSpeed.value.toDouble(),
-            min: 0,
-            max: 6,
-            divisions: 6,
-            activeColor: Colors.blue,
-            inactiveColor: Colors.blue.shade100,
-            label: "${controller.playbackSpeed.value}x",
-            onChanged: (value) {
-              int newValue = value.round();
-              if (newValue < 1) newValue = 1;
-              controller.playbackSpeed.value = newValue;
-              if (controller.isPlaying.value) {
-                controller.stopPlayback();
-                controller.startPlayback();
-              }
-            },
-          ),
+        width: controller.isPlaying.value ? 140 : 190,
+        child: Column(
+          // crossAxisAlignment: CrossAxisAlignment.start,
+          // mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            SliderTheme(
+              data: SliderTheme.of(Get.context!).copyWith(
+                trackHeight: 10,
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
+                overlayShape: const RoundSliderOverlayShape(overlayRadius: 18),
+                activeTrackColor: Colors.blue,
+                inactiveTrackColor: Colors.grey.shade300,
+                thumbColor: Colors.blue,
+                overlayColor: Colors.blue.withOpacity(0.2),
+                valueIndicatorColor: Colors.blue,
+                tickMarkShape: SliderTickMarkShape.noTickMark,
+              ),
+              child: Slider(
+                value: controller.playbackSpeed.value.toDouble(),
+                min: 0,
+                max: 6,
+                divisions: 6,
+                activeColor: Colors.blue,
+                inactiveColor: Colors.blue.shade100,
+                label: "${controller.playbackSpeed.value}x",
+                onChanged: (value) {
+                  int newValue = value.round();
+                  if (newValue < 1) newValue = 1;
+                  controller.playbackSpeed.value = newValue;
+                  if (controller.isPlaying.value) {
+                    controller.stopPlayback();
+                    controller.startPlayback();
+                  }
+                },
+              ),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: List.generate(6, (i) {
+                final speed = i + 1;
+                return Text(
+                  "${speed}x",
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: controller.playbackSpeed.value == speed
+                        ? FontWeight.bold
+                        : FontWeight.normal,
+                    color: controller.playbackSpeed.value == speed
+                        ? Colors.blue
+                        : Colors.grey,
+                  ),
+                );
+              }),
+            )
+          ],
         ),
       ),
     );

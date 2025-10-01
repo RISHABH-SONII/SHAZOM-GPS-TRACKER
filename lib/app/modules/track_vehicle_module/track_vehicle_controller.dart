@@ -76,12 +76,12 @@ class TrackController extends GetxController {
 
   // Bottom navigation items
   final List<Map<String, dynamic>> bottomNavItems = [
-    {
-      'icon': "assets/images/history_icon.png",
-      'label': 'History',
-      'color': Colors.white,
-      'isSelected': true
-    },
+    // {
+    //   'icon': "assets/images/history_icon.png",
+    //   'label': 'History',
+    //   'color': Colors.white,
+    //   'isSelected': true
+    // },
     {
       'icon': "assets/images/summary_icon.png",
       'label': 'Summary',
@@ -102,7 +102,7 @@ class TrackController extends GetxController {
     },
     {
       'icon': "assets/images/services_icon.png",
-      'label': 'Services',
+      'label': 'More',
       'color': Colors.white,
       'isSelected': false
     },
@@ -199,12 +199,12 @@ class TrackController extends GetxController {
   }
 
   void onBottomNavItemPressed(String label) {
-    if (label == "History") {
-      Get.toNamed(Routes.historyPageScreen, arguments: {
-        'id': vehicleResponseModel?.id,
-        'name': vehicleResponseModel?.name,
-      });
-    }
+    // if (label == "History") {
+    //   Get.toNamed(Routes.historyPageScreen, arguments: {
+    //     'id': vehicleResponseModel?.id,
+    //     'name': vehicleResponseModel?.name,
+    //   });
+    // }
     if (label == "Summary") {
       Get.toNamed(Routes.summaryPageScreen, arguments: {
         'id': vehicleResponseModel?.id,
@@ -224,8 +224,8 @@ class TrackController extends GetxController {
         'name': vehicleResponseModel?.name,
       });
     }
-    if (label == "Services") {
-      Get.toNamed(Routes.servicePageScreen, arguments: {
+    if (label == "More") {
+      Get.toNamed(Routes.morePageScreen, arguments: {
         'id': vehicleResponseModel?.id,
         'name': vehicleResponseModel?.name,
       });
@@ -267,13 +267,13 @@ class TrackController extends GetxController {
       // Handle connectivity errors silently to avoid repeated snackbars
       var errorMessage = DioInterceptor.getCustomErrorMessage(e);
       print('TrackController: API Error - $errorMessage');
-      
+
       // Only show snackbar for non-connectivity errors
-      if (!errorMessage.toLowerCase().contains('network') && 
+      if (!errorMessage.toLowerCase().contains('network') &&
           !errorMessage.toLowerCase().contains('connection')) {
         DioInterceptor.handleApiError(e);
       }
-      
+
       errorMessage = errorMessage;
       final cached = await SharedPrefHelper.getLatestItemForDevice(vehicleId);
       if (cached != null) {
@@ -374,7 +374,7 @@ class TrackController extends GetxController {
         updateFromLastRecord ? getColor(groupName) : d.iconColor,
         engineOn: d.engineStatus == true);
     final arrowIcon = await bitmapFromAsset(assetPath,
-        targetWidth: 48); // your helper (cached internally)
+        targetWidth: 52); // your helper (cached internally)
 
     markers.add(
       Marker(
@@ -408,7 +408,7 @@ class TrackController extends GetxController {
       Polyline(
         polylineId: polyId,
         points: points,
-        width: 4,
+        width: 5,
         color: polyColor,
         geodesic: true,
         startCap: Cap.roundCap,
