@@ -96,7 +96,7 @@ abstract class AppPages {
     ),
     GetPage(
       name: Routes.eventsPageScreen,
-      page: () => const EventsPageScreen(),
+      page: () => EventsPageScreen(),
       binding: EventsPageBinding(),
     ),
     GetPage(

@@ -22,7 +22,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
         title: Text(
           controller.deviceName ?? '',
           style: const TextStyle(
-              fontWeight: FontWeight.w700, fontSize: 16, color: Colors.white),
+              fontWeight: FontWeight.w600, fontSize: 16, color: Colors.white),
         ),
       ),
       body: Stack(
@@ -93,7 +93,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
                 style: const TextStyle(
                     color: Colors.black,
                     fontSize: 12,
-                    fontFamily: "Poppins-Regular"),
+                    fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -194,7 +194,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
                 style: const TextStyle(
                     color: Colors.black,
                     fontSize: 12,
-                    fontFamily: "Poppins-Regular"),
+                    fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -325,7 +325,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
             style: TextStyle(
                 color: Colors.black.withValues(alpha: 0.65),
                 fontSize: 10,
-                fontFamily: "Poppins-Regular"),
+                fontWeight: FontWeight.w500),
           ),
           const SizedBox(
             height: 2,
@@ -335,9 +335,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
                 ? '-'
                 : controller.fuelConsumption.toString(),
             style: const TextStyle(
-                color: Colors.black,
-                fontSize: 10,
-                fontFamily: "Poppins-Regular"),
+                color: Colors.black, fontSize: 10, fontWeight: FontWeight.w600),
           ),
           const SizedBox(
             height: 6,
@@ -428,7 +426,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
                 style: const TextStyle(
                     color: Colors.black,
                     fontSize: 12,
-                    fontFamily: "Poppins-Regular"),
+                    fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -507,7 +505,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
           style: TextStyle(
               color: Colors.black.withValues(alpha: 0.65),
               fontSize: 10,
-              fontFamily: "Poppins-Regular"),
+              fontWeight: FontWeight.w500),
         ),
         const SizedBox(
           height: 2,
@@ -515,7 +513,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-              color: Colors.black, fontSize: 10, fontFamily: "Poppins-Regular"),
+              color: Colors.black, fontSize: 10, fontWeight: FontWeight.w600),
         ),
       ],
     );
@@ -530,7 +528,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
           style: TextStyle(
               color: Colors.black.withValues(alpha: 0.65),
               fontSize: 10,
-              fontFamily: "Poppins-Regular"),
+              fontWeight: FontWeight.w500),
         ),
         const SizedBox(
           height: 2,
@@ -538,7 +536,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-              color: Colors.black, fontSize: 10, fontFamily: "Poppins-Regular"),
+              color: Colors.black, fontSize: 10, fontWeight: FontWeight.w600),
         ),
       ],
     );
@@ -557,7 +555,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
           style: TextStyle(
               color: Colors.black.withValues(alpha: 0.65),
               fontSize: 10,
-              fontFamily: "Poppins-Regular"),
+              fontWeight: FontWeight.w500),
         ),
         const SizedBox(
           height: 6,
@@ -565,7 +563,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
         Text(
           startTime,
           style: const TextStyle(
-              color: Colors.black, fontSize: 10, fontFamily: "Poppins-Regular"),
+              color: Colors.black, fontSize: 10, fontWeight: FontWeight.w600),
         ),
         const SizedBox(
           height: 10,
@@ -574,7 +572,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
           startLocation,
           overflow: TextOverflow.clip,
           style: const TextStyle(
-              color: Colors.black, fontSize: 10, fontFamily: "Poppins-Regular"),
+              color: Colors.black, fontSize: 10, fontWeight: FontWeight.w600),
         ),
       ],
     );
@@ -593,7 +591,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
           style: TextStyle(
               color: Colors.black.withValues(alpha: 0.65),
               fontSize: 10,
-              fontFamily: "Poppins-Regular"),
+              fontWeight: FontWeight.w500),
         ),
         const SizedBox(
           height: 6,
@@ -601,7 +599,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
         Text(
           endTime,
           style: const TextStyle(
-              color: Colors.black, fontSize: 10, fontFamily: "Poppins-Regular"),
+              color: Colors.black, fontSize: 10, fontWeight: FontWeight.w600),
         ),
         const SizedBox(
           height: 10,
@@ -610,7 +608,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
           endLocation,
           overflow: TextOverflow.clip,
           style: const TextStyle(
-              color: Colors.black, fontSize: 10, fontFamily: "Poppins-Regular"),
+              color: Colors.black, fontSize: 10, fontWeight: FontWeight.w600),
         ),
       ],
     );

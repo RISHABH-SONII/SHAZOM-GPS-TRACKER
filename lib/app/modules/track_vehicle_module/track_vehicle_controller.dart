@@ -28,6 +28,7 @@ class TrackController extends GetxController {
   GoogleMapController? mapController;
 
   final Rx<MapType> mapType = MapType.normal.obs;
+  final RxBool trafficEnabled = false.obs;
 
   final RxDouble zoomLevel = 17.0.obs;
 
@@ -483,6 +484,10 @@ class TrackController extends GetxController {
   void openCloseMapOptions() => showMapOptions.toggle();
   void switchMapType() =>
       onMapOptionTap(mapOptionCards[mapType.value == MapType.normal ? 1 : 0]);
+
+  void toggleTraffic() {
+    trafficEnabled.value = !trafficEnabled.value;
+  }
 
   void onMapOptionTap(Map<String, dynamic> card) {
     final kind = card['kind'] as String;

@@ -21,7 +21,7 @@ class TrackPage extends StatelessWidget {
               return GoogleMap(
                 buildingsEnabled: true,
                 indoorViewEnabled: true,
-                trafficEnabled: true,
+                trafficEnabled: controller.trafficEnabled.value,
                 compassEnabled: true,
                 mapToolbarEnabled: true,
                 mapType: controller.mapType.value,
@@ -29,16 +29,19 @@ class TrackPage extends StatelessWidget {
                 markers: controller.markers.toSet(),
                 myLocationEnabled: true,
                 myLocationButtonEnabled: false,
-                zoomControlsEnabled: false,
+                zoomControlsEnabled: true,
+                zoomGesturesEnabled: true,
                 onMapCreated: controller.onMapCreated,
                 polylines: controller.polylines,
                 onCameraMove: (position) => controller.zoomLevel.value = position.zoom,
                 onCameraMoveStarted: controller.stopFollowing,
                 onTap: (_) {
                   controller.stopFollowing();
-                  if (controller.showMapOptions.value)
+                  if (controller.showMapOptions.value) {
                     controller.showMapOptions.value = false;
+                  }
                 },
+                padding: const EdgeInsets.only(bottom: 250, right: 10),
               );
             }),
 
@@ -108,16 +111,24 @@ class TrackPage extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           GestureDetector(
-            onTap: () => controller.recenterOnCurrent(),
+            onTap: controller.toggleTraffic,
             child: Container(
               width: 45,
               height: 45,
+              padding: const EdgeInsets.all(8),
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
                 boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6)],
               ),
-              child: const Icon(Icons.my_location, color: Colors.blue, size: 22),
+              child: Obx(
+                () => Image.asset(
+                  controller.trafficEnabled.value
+                      ? 'assets/images/colorful_icon/traffic-light (2).png'
+                      : 'assets/images/colorful_icon/traffic-light (1).png',
+                  height: 22,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 12),

@@ -368,8 +368,7 @@ class HistoryPageController extends GetxController {
     if (t == null) return fallback;
     final h = t.hour.toString().padLeft(2, '0');
     final m = t.minute.toString().padLeft(2, '0');
-    if (h == "00" && m == "00")
-      return "00:00:01"; // enforce your 1-second offset
+    if (h == "00" && m == "00") return "00:00:01"; // enforce your 1-second offset
     if (h == "23" && m == "59") return "23:59:59"; // enforce your 59s offset
     return '$h:$m:00';
   }
@@ -390,13 +389,11 @@ class HistoryPageController extends GetxController {
       return;
     }
     if (deviceId == null) {
-      SnackBarHelper.showSnackbar(
-          title: "Oops", message: "Device Id is not provided");
+      SnackBarHelper.showSnackbar(title: "Oops", message: "Device Id is not provided");
       return;
     }
 
-    final fromDT =
-        DateTime.parse('$fromDateStr ${fromTimeStr.substring(0, 5)}:00');
+    final fromDT = DateTime.parse('$fromDateStr ${fromTimeStr.substring(0, 5)}:00');
     final toDT = DateTime.parse('$toDateStr ${toTimeStr.substring(0, 5)}:00');
 
     if (fromDT.isAfter(toDT)) {
@@ -420,11 +417,11 @@ class HistoryPageController extends GetxController {
     String fromTime,
     String toTime,
     int deviceId, {
-    bool? snapToRoad = true,}) async {
+    bool? snapToRoad = true,
+  }) async {
     final userApiHash = await SharedPrefHelper.getToken();
     if (userApiHash == null || userApiHash.isEmpty) {
-      SnackBarHelper.showSnackbar(
-          title: 'Session', message: 'Please login again.');
+      SnackBarHelper.showSnackbar(title: 'Session', message: 'Please login again.');
       return;
     }
     try {
@@ -450,8 +447,7 @@ class HistoryPageController extends GetxController {
       }
     } catch (e) {
       print("error ::: $e");
-      SnackBarHelper.showSnackbar(
-          title: "Error", message: "Failed to fetch history");
+      SnackBarHelper.showSnackbar(title: "Error", message: "Failed to fetch history");
       data.clear();
     } finally {
       isLoading.value = false;

@@ -142,8 +142,9 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
         polylines: controller.polylines.value,
         myLocationEnabled: true,
         myLocationButtonEnabled: false,
-        zoomControlsEnabled: false,
+        zoomControlsEnabled: true,
         mapToolbarEnabled: false,
+        padding: const EdgeInsets.only(bottom: 250, right: 10),
       ),
     );
   }
