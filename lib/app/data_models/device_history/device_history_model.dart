@@ -9,9 +9,7 @@ class HistoryModel {
 
   factory HistoryModel.fromJson(Map<String, dynamic> json) {
     return HistoryModel(
-      items: (json["items"] as List? ?? [])
-          .map((e) => OuterItems.fromJson(e))
-          .toList(),
+      items: (json["items"] as List? ?? []).map((e) => OuterItems.fromJson(e)).toList(),
       deviceData: Device.fromJson(json),
     );
   }
@@ -91,9 +89,8 @@ class OuterItems {
       message: json["message"],
       driver: json["driver"],
       fuelConsumption: json["fuel_consumption"],
-      innerItems: (json["items"] as List? ?? [])
-          .map((e) => InnerItems.fromJson(e))
-          .toList(),
+      innerItems:
+          (json["items"] as List? ?? []).map((e) => InnerItems.fromJson(e)).toList(),
     );
   }
 }
@@ -131,9 +128,8 @@ class InnerItems {
       speed: json["speed"] ?? 0,
       latitude: safeToDouble(json["latitude"] ?? json["lat"]),
       longitude: safeToDouble(json["longitude"] ?? json["lng"]),
-      sensors: (json["sensors_data"] as List? ?? [])
-          .map((e) => Sensors.fromJson(e))
-          .toList(),
+      sensors:
+          (json["sensors_data"] as List? ?? []).map((e) => Sensors.fromJson(e)).toList(),
     );
   }
 }
