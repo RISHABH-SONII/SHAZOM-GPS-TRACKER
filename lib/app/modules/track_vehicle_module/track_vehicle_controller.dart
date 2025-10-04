@@ -151,6 +151,7 @@ class TrackController extends GetxController {
         final iconColor = vehicleResponseModel!.iconColor;
         final filteredGroupNameByIconColor = _getCategoryByColorName(iconColor!);
         if (filteredGroupNameByIconColor == "Running") {
+        _loadCachedData(id, filteredGroupNameByIconColor);
           _fetchLoop(id, filteredGroupNameByIconColor);
           _timer = Timer.periodic(
             const Duration(seconds: 2),

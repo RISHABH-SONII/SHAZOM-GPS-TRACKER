@@ -14,6 +14,10 @@ class AwesomeNotificationService {
       _instance ??= AwesomeNotificationService._();
   AwesomeNotificationService._();
 
+  // Track recent notifications to prevent spam
+  static final Map<String, DateTime> _recentNotifications = {};
+  static const Duration _duplicateThreshold = Duration(minutes: 1);
+
   /// Initialize awesome notifications
   static Future<void> initialize() async {
     await AwesomeNotifications().initialize(
@@ -95,6 +99,45 @@ class AwesomeNotificationService {
     // Just let the user see that notification was tapped in logs
   }
 
+  /// Check if this notification is a duplicate within the threshold time
+  static bool _isDuplicateNotification(String title, String body) {
+    final content = '$title|$body';
+    final now = DateTime.now();
+
+    // Clean up old entries
+    _recentNotifications.removeWhere(
+        (key, timestamp) => now.difference(timestamp) > _duplicateThreshold);
+
+    // Check if we've seen this notification recently
+    if (_recentNotifications.containsKey(content)) {
+      final lastSeen = _recentNotifications[content]!;
+      if (now.difference(lastSeen) < _duplicateThreshold) {
+        debugPrint(
+            'AwesomeNotificationService: Duplicate notification detected - $title');
+        return true;
+      }
+    }
+
+    // Record this notification
+    _recentNotifications[content] = now;
+    return false;
+  }
+
+  /// Generate a consistent notification ID based on content to prevent duplicates
+  static int _generateNotificationId(String title, String body) {
+    // Create a simple hash from title and body to ensure same content gets same ID
+    final content = '$title|$body';
+    int hash = 0;
+
+    // Simple hash function
+    for (int i = 0; i < content.length; i++) {
+      hash = ((hash << 5) - hash + content.codeUnitAt(i)) & 0x7FFFFFFF;
+    }
+
+    // Ensure ID is within valid range (1-2147483647 for Android)
+    return (hash % 2147483647) + 1;
+  }
+
   /// Show notification from FCM data - ONLY TITLE AND BODY
   static Future<void> showNotificationFromFCM({
     required String title,
@@ -103,10 +146,23 @@ class AwesomeNotificationService {
   }) async {
     debugPrint('AwesomeNotificationService: Showing notification - $title');
 
+    // Check for duplicates first
+    if (_isDuplicateNotification(title, body)) {
+      debugPrint(
+          'AwesomeNotificationService: Skipping duplicate notification - $title');
+      return;
+    }
+
     try {
+      // Generate consistent ID based on content to prevent duplicates
+      final notificationId = _generateNotificationId(title, body);
+
+      // Cancel any existing notification with the same ID first
+      await AwesomeNotifications().cancel(notificationId);
+
       await AwesomeNotifications().createNotification(
         content: NotificationContent(
-          id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
+          id: notificationId,
           channelKey: 'shazcom_gps_channel',
           title: title,
           body: body,
@@ -117,11 +173,12 @@ class AwesomeNotificationService {
           criticalAlert: false,
           wakeUpScreen: true,
           category: NotificationCategory.Message,
+          groupKey: 'shazcom_gps_group', // Group similar notifications
         ),
       );
 
       debugPrint(
-          'AwesomeNotificationService: Notification created successfully - DISPLAY ONLY');
+          'AwesomeNotificationService: Notification created successfully with ID: $notificationId - DISPLAY ONLY');
     } catch (e) {
       debugPrint('AwesomeNotificationService: Error creating notification: $e');
     }
@@ -130,6 +187,7 @@ class AwesomeNotificationService {
   /// Clear all notifications
   static Future<void> clearAllNotifications() async {
     await AwesomeNotifications().cancelAll();
+    _recentNotifications.clear(); // Also clear the duplicate tracking cache
     debugPrint('AwesomeNotificationService: All notifications cleared');
   }
 

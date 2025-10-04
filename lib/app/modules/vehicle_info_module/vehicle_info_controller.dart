@@ -4,8 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
-import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart'
-    as vehicle;
+import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart' as vehicle;
 import 'package:shazomgps/app/modules/vehicle_info_module/components/GroupedVehicleModel/grouped_vehicle_model.dart';
 import 'package:shazomgps/app/networking/api_client.dart';
 import 'package:shazomgps/app/networking/dio_interceptor.dart';
@@ -29,15 +28,7 @@ class VehicleInfoController extends GetxController {
 
   // Filter functionality
   final RxString selectedFilter = 'All Vehicle'.obs;
-  final List<String> filterOptions = [
-    'All Vehicle',
-    'Running',
-    'Idle',
-    'Offline',
-    'Engine On',
-    'Blocked',
-    'Clear Filter'
-  ];
+  final List<String> filterOptions = ['All Vehicle', 'Running', 'Idle', 'Offline', 'Engine On', 'Blocked', 'Clear Filter'];
 
   // Background refresh timer (simplified approach)
   Timer? _backgroundRefreshTimer;
@@ -50,6 +41,7 @@ class VehicleInfoController extends GetxController {
   void onInit() async {
     super.onInit();
     groupedVehicles.value = await SharedPrefHelper.getGroupedVehicles();
+    print('Grouped Vehicles length');
     loadVehicleData();
     _startBackgroundTimer();
   }
@@ -140,14 +132,10 @@ class VehicleInfoController extends GetxController {
                                 vertical: 12,
                               ),
                               decoration: BoxDecoration(
-                                color: selectedFilter.value == filterOption
-                                    ? ApplicationColors.lightRed.withOpacity(0.1)
-                                    : Colors.transparent,
+                                color: selectedFilter.value == filterOption ? ApplicationColors.lightRed.withOpacity(0.1) : Colors.transparent,
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: selectedFilter.value == filterOption
-                                      ? ApplicationColors.lightRed
-                                      : Colors.grey.withOpacity(0.3),
+                                  color: selectedFilter.value == filterOption ? ApplicationColors.lightRed : Colors.grey.withOpacity(0.3),
                                   width: 1,
                                 ),
                               ),
@@ -155,9 +143,7 @@ class VehicleInfoController extends GetxController {
                                 children: [
                                   Icon(
                                     _getFilterIcon(filterOption),
-                                    color: selectedFilter.value == filterOption
-                                        ? ApplicationColors.lightRed
-                                        : Colors.grey[600],
+                                    color: selectedFilter.value == filterOption ? ApplicationColors.lightRed : Colors.grey[600],
                                     size: 20,
                                   ),
                                   const SizedBox(width: 12),
@@ -166,12 +152,8 @@ class VehicleInfoController extends GetxController {
                                       filterOption,
                                       style: TextStyle(
                                         fontSize: 15,
-                                        fontWeight: selectedFilter.value == filterOption
-                                            ? FontWeight.w600
-                                            : FontWeight.w500,
-                                        color: selectedFilter.value == filterOption
-                                            ? ApplicationColors.lightRed
-                                            : Colors.black87,
+                                        fontWeight: selectedFilter.value == filterOption ? FontWeight.w600 : FontWeight.w500,
+                                        color: selectedFilter.value == filterOption ? ApplicationColors.lightRed : Colors.black87,
                                       ),
                                     ),
                                   ),
@@ -244,8 +226,7 @@ class VehicleInfoController extends GetxController {
 
   /// Apply filter to grouped vehicle data
   List<GroupedVehicles> _applyFilterToGroups(List<GroupedVehicles> groups) {
-    print(
-        'VehicleInfoController: Applying filter "${selectedFilter.value}" to ${groups.length} groups');
+    print('VehicleInfoController: Applying filter "${selectedFilter.value}" to ${groups.length} groups');
 
     final filteredGroups = <GroupedVehicles>[];
 
@@ -269,8 +250,7 @@ class VehicleInfoController extends GetxController {
       }
     }
 
-    print(
-        'VehicleInfoController: Filter applied - ${filteredGroups.length} groups remaining');
+    print('VehicleInfoController: Filter applied - ${filteredGroups.length} groups remaining');
     return filteredGroups;
   }
 
@@ -311,8 +291,7 @@ class VehicleInfoController extends GetxController {
     loadVehicleData().then((_) {
       print('VehicleInfoController: Data refreshed with filter cleared');
     }).catchError((error) {
-      print(
-          'VehicleInfoController: Error refreshing data after clearing filter - $error');
+      print('VehicleInfoController: Error refreshing data after clearing filter - $error');
     }).whenComplete(() {
       isLoading.value = false;
     });
@@ -337,8 +316,7 @@ class VehicleInfoController extends GetxController {
         print('VehicleInfoController: Triggering background refresh #$_refreshCount');
         //_performBackgroundRefresh();
       } else {
-        print(
-            'VehicleInfoController: Skipping refresh #${_refreshCount + 1} - screen not visible');
+        print('VehicleInfoController: Skipping refresh #${_refreshCount + 1} - screen not visible');
       }
     });
   }
@@ -356,8 +334,7 @@ class VehicleInfoController extends GetxController {
     try {
       print('VehicleInfoController: Starting background refresh #$_refreshCount');
       await refreshDataEvery10Second();
-      print(
-          'VehicleInfoController: Background refresh #$_refreshCount completed successfully');
+      print('VehicleInfoController: Background refresh #$_refreshCount completed successfully');
     } catch (e) {
       print('VehicleInfoController: Background refresh #$_refreshCount failed - $e');
       // Silent error handling - no UI disruption
@@ -387,13 +364,11 @@ class VehicleInfoController extends GetxController {
 
     // If there's an active filter, reapply it; otherwise restore all data
     if (selectedFilter.value != 'All Vehicle') {
-      print(
-          'VehicleInfoController: Clearing search but preserving filter: ${selectedFilter.value}');
+      print('VehicleInfoController: Clearing search but preserving filter: ${selectedFilter.value}');
       applyFilter(selectedFilter.value);
     } else if (originalGroupedVehicles.isNotEmpty) {
       groupedVehicles.assignAll(originalGroupedVehicles);
-      final totalVehicles =
-          originalGroupedVehicles.fold(0, (sum, group) => sum + group.count);
+      final totalVehicles = originalGroupedVehicles.fold(0, (sum, group) => sum + group.count);
       print('VehicleInfoController: Cleared search, restored $totalVehicles vehicles');
     } else {
       print('VehicleInfoController: Clear search failed - no original data available');
@@ -421,8 +396,7 @@ class VehicleInfoController extends GetxController {
     }
 
     // Use original data for filtering
-    final dataToFilter =
-        originalGroupedVehicles.isNotEmpty ? originalGroupedVehicles : groupedVehicles;
+    final dataToFilter = originalGroupedVehicles.isNotEmpty ? originalGroupedVehicles : groupedVehicles;
     print('VehicleInfoController: Filtering ${dataToFilter.length} groups');
 
     // Filter vehicles in each group
@@ -575,16 +549,14 @@ class VehicleInfoController extends GetxController {
 
       // Debug: Print filtered vehicles loaded
       final totalVehicles = filteredResult.fold(0, (sum, group) => sum + group.count);
-      print(
-          'VehicleInfoController: Loaded $totalVehicles vehicles in ${filteredResult.length} groups (filtered by ${selectedFilter.value})');
+      print('VehicleInfoController: Loaded $totalVehicles vehicles in ${filteredResult.length} groups (filtered by ${selectedFilter.value})');
     } else {
       groupedVehicles.value = result;
       SharedPrefHelper.saveGroupedVehicles(result);
 
       // Debug: Print total vehicles loaded
       final totalVehicles = result.fold(0, (sum, group) => sum + group.count);
-      print(
-          'VehicleInfoController: Loaded $totalVehicles vehicles in ${result.length} groups (no filter)');
+      print('VehicleInfoController: Loaded $totalVehicles vehicles in ${result.length} groups (no filter)');
     }
   }
 

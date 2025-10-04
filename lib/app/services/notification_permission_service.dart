@@ -128,15 +128,13 @@ class NotificationPermissionService extends GetxController {
       status = PermissionStatus.granted;
     }
 
-    debugPrint(
-        'NotificationPermissionService: Current permission status: $status');
+    debugPrint('NotificationPermissionService: Current permission status: $status');
     return status;
   }
 
   /// Request notification permission from user
   Future<PermissionStatus> requestPermission() async {
-    debugPrint(
-        'NotificationPermissionService: Requesting notification permission...');
+    debugPrint('NotificationPermissionService: Requesting notification permission...');
 
     PermissionStatus status;
 
@@ -211,13 +209,11 @@ class NotificationPermissionService extends GetxController {
       if (_isSnackbarShowing.value) {
         _safeCloseAllSnackbars();
         _isSnackbarShowing.value = false;
-        debugPrint(
-            'NotificationPermissionService: Permission granted, hiding snackbar');
+        debugPrint('NotificationPermissionService: Permission granted, hiding snackbar');
       }
 
       // Submit FCM token if permission was just granted and token not yet submitted
-      if (previousStatus != PermissionStatus.granted &&
-          !_fcmTokenSubmitted.value) {
+      if (previousStatus != PermissionStatus.granted && !_fcmTokenSubmitted.value) {
         await _submitFcmToken();
       }
     } else {
@@ -227,7 +223,8 @@ class NotificationPermissionService extends GetxController {
         _showPermissionSnackbar();
       } else {
         // User has made their choice clear - stop showing snackbars
-        debugPrint('NotificationPermissionService: User has permanently denied permission, stopping service');
+        debugPrint(
+            'NotificationPermissionService: User has permanently denied permission, stopping service');
         stopService();
       }
     }
@@ -240,9 +237,8 @@ class NotificationPermissionService extends GetxController {
       return;
     }
 
-    final bool shouldShowSettings =
-        _denialCount.value >= _maxDenialBeforeSettings ||
-            _currentPermissionStatus.value.isPermanentlyDenied;
+    final bool shouldShowSettings = _denialCount.value >= _maxDenialBeforeSettings ||
+        _currentPermissionStatus.value.isPermanentlyDenied;
 
     if (shouldShowSettings) {
       _showSettingsSnackbar();
@@ -253,8 +249,7 @@ class NotificationPermissionService extends GetxController {
 
   /// Show snackbar with "Enable" button to request permission
   void _showRequestSnackbar() {
-    debugPrint(
-        'NotificationPermissionService: Showing request permission snackbar');
+    debugPrint('NotificationPermissionService: Showing request permission snackbar');
     _isSnackbarShowing.value = true;
 
     Get.snackbar(
@@ -408,11 +403,11 @@ class NotificationPermissionService extends GetxController {
   /// Handle "Don't ask again" button press
   Future<void> _onDontAskAgainPressed() async {
     debugPrint('NotificationPermissionService: Don\'t ask again pressed');
-    
+
     // Close current snackbar
     _safeCloseAllSnackbars();
     _isSnackbarShowing.value = false;
-    
+
     // Stop the service to prevent further permission requests
     stopService();
   }
@@ -431,6 +426,7 @@ class NotificationPermissionService extends GetxController {
 
       debugPrint(
           'NotificationPermissionService: FCM token obtained: ${fcmToken.substring(0, 20)}...');
+      debugPrint('NotificationPermissionService: FCM token obtained: ${fcmToken}');
 
       // Get user auth token
       final userToken = SharedPrefHelper.getToken();
@@ -448,8 +444,7 @@ class NotificationPermissionService extends GetxController {
       debugPrint('NotificationPermissionService: Calling FCM token API...');
 
       // Submit to API
-      final response =
-          await _apiClient.submitFcmToken('en', userToken, requestBody);
+      final response = await _apiClient.submitFcmToken('en', userToken, requestBody);
 
       // Check response
       final httpStatusCode = response.response.statusCode ?? 0;
@@ -461,18 +456,15 @@ class NotificationPermissionService extends GetxController {
           if (apiStatus == 1) {
             // Success
             _fcmTokenSubmitted.value = true;
-            debugPrint(
-                'NotificationPermissionService: FCM token submitted successfully');
+            debugPrint('NotificationPermissionService: FCM token submitted successfully');
             //
             // // Show success message
             // SnackBarHelper.showSuccessSnackbar(
             //     'Notifications enabled successfully!');
           } else {
             // API error
-            final errorMessage =
-                responseData['message'] ?? 'Failed to submit FCM token';
-            debugPrint(
-                'NotificationPermissionService: API error: $errorMessage');
+            final errorMessage = responseData['message'] ?? 'Failed to submit FCM token';
+            debugPrint('NotificationPermissionService: API error: $errorMessage');
             SnackBarHelper.showErrorSnackbar(
                 'Failed to enable notifications: $errorMessage');
           }
@@ -481,19 +473,16 @@ class NotificationPermissionService extends GetxController {
           _fcmTokenSubmitted.value = true;
           debugPrint(
               'NotificationPermissionService: FCM token submitted (unexpected response format)');
-          SnackBarHelper.showSuccessSnackbar(
-              'Notifications enabled successfully!');
+          SnackBarHelper.showSuccessSnackbar('Notifications enabled successfully!');
         }
       } else {
         // HTTP error
-        debugPrint(
-            'NotificationPermissionService: HTTP error: $httpStatusCode');
+        debugPrint('NotificationPermissionService: HTTP error: $httpStatusCode');
         SnackBarHelper.showErrorSnackbar(
             'Failed to enable notifications (HTTP: $httpStatusCode)');
       }
     } catch (e) {
-      debugPrint(
-          'NotificationPermissionService: Error submitting FCM token: $e');
+      debugPrint('NotificationPermissionService: Error submitting FCM token: $e');
       SnackBarHelper.showErrorSnackbar('Failed to enable notifications');
     }
   }
