@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:shazomgps/app/services/awesome_notification_service.dart';
 
 import '../networking/api_client.dart';
 import '../theme/app_colors.dart';
@@ -120,7 +121,9 @@ class NotificationPermissionService extends GetxController {
     PermissionStatus status;
 
     if (Platform.isAndroid) {
-      status = await Permission.notification.status;
+      final allowed = await AwesomeNotificationService.isNotificationAllowed();
+      status = allowed ? PermissionStatus.granted : PermissionStatus.denied;
+      // status = await Permission.notification.status;
     } else if (Platform.isIOS) {
       status = await Permission.notification.status;
     } else {
@@ -139,7 +142,10 @@ class NotificationPermissionService extends GetxController {
     PermissionStatus status;
 
     if (Platform.isAndroid) {
-      status = await Permission.notification.request();
+      final granted =
+      await AwesomeNotificationService.requestNotificationPermissions();
+      status = granted ? PermissionStatus.granted : PermissionStatus.denied;
+      // status = await Permission.notification.request();
     } else if (Platform.isIOS) {
       status = await Permission.notification.request();
     } else {
@@ -204,6 +210,10 @@ class NotificationPermissionService extends GetxController {
     final previousStatus = _currentPermissionStatus.value;
     _currentPermissionStatus.value = status;
 
+    final bool isPermanentlyDenied = Platform.isAndroid
+        ? _denialCount.value >= _maxDenialBeforeSettings
+        : status.isPermanentlyDenied;
+
     if (status.isGranted) {
       // Permission granted - hide snackbar if showing
       if (_isSnackbarShowing.value) {
@@ -237,8 +247,17 @@ class NotificationPermissionService extends GetxController {
       return;
     }
 
-    final bool shouldShowSettings = _denialCount.value >= _maxDenialBeforeSettings ||
-        _currentPermissionStatus.value.isPermanentlyDenied;
+    final status = _currentPermissionStatus.value;
+    final bool isPermanentlyDenied = Platform.isAndroid
+        ? _denialCount.value >= _maxDenialBeforeSettings
+        : status.isPermanentlyDenied;
+
+
+    final bool shouldShowSettings =
+        isPermanentlyDenied || _denialCount.value >= _maxDenialBeforeSettings;
+
+    // final bool shouldShowSettings = _denialCount.value >= _maxDenialBeforeSettings ||
+    //     _currentPermissionStatus.value.isPermanentlyDenied;
 
     if (shouldShowSettings) {
       _showSettingsSnackbar();

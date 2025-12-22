@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -29,12 +31,13 @@ class TrackPage extends StatelessWidget {
                 markers: controller.markers.toSet(),
                 myLocationEnabled: true,
                 myLocationButtonEnabled: false,
-                zoomControlsEnabled: true,
+                zoomControlsEnabled: false,
                 zoomGesturesEnabled: true,
                 onMapCreated: controller.onMapCreated,
                 polylines: controller.polylines,
-                onCameraMove: (position) => controller.zoomLevel.value = position.zoom,
-                onCameraMoveStarted: controller.stopFollowing,
+                onCameraMove: (position) =>
+                    controller.zoomLevel.value = position.zoom,
+                onCameraMoveStarted: controller.onCameraMoveStartedHandler,
                 onTap: (_) {
                   controller.stopFollowing();
                   if (controller.showMapOptions.value) {
@@ -84,73 +87,219 @@ class TrackPage extends StatelessWidget {
   }
 
   Widget _buildMapControls() {
-    return Positioned(
-      top: 60,
-      right: 20,
-      child: Column(
-        children: [
-          GestureDetector(
-            onTap: controller.switchMapType,
-            child: Container(
-              width: 45,
-              height: 45,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6)],
-              ),
-              child: Obx(
-                () => Icon(
-                    controller.mapType.value == MapType.normal
-                        ? Icons.layers_outlined
-                        : Icons.map,
-                    color: Colors.grey[700],
-                    size: 22),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          GestureDetector(
-            onTap: controller.toggleTraffic,
-            child: Container(
-              width: 45,
-              height: 45,
-              padding: const EdgeInsets.all(8),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6)],
-              ),
-              child: Obx(
-                () => Image.asset(
-                  controller.trafficEnabled.value
-                      ? 'assets/images/colorful_icon/traffic-light (2).png'
-                      : 'assets/images/colorful_icon/traffic-light (1).png',
-                  height: 22,
+    return Stack(children: [
+      Positioned(
+        top: 60,
+        right: 20,
+        child: Column(
+          children: [
+            GestureDetector(
+              onTap: controller.switchMapType,
+              child: Container(
+                width: 45,
+                height: 45,
+                decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey,
+                        offset: Offset(0, 0),
+                        spreadRadius: 1,
+                        blurRadius: 1,
+                      )
+                    ]),
+                child: Obx(
+                  () => Icon(
+                      controller.mapType.value == MapType.normal
+                          ? Icons.layers_outlined
+                          : Icons.map,
+                      color: Colors.grey[700],
+                      size: 22),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            width: 45,
-            height: 45,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6)],
+            const SizedBox(height: 12),
+            GestureDetector(
+              onTap: controller.toggleTraffic,
+              child: Container(
+                width: 45,
+                height: 45,
+                padding: const EdgeInsets.all(8),
+                decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey,
+                        offset: Offset(0, 0),
+                        spreadRadius: 1,
+                        blurRadius: 1,
+                      )
+                    ]),
+                child: Obx(
+                  () => Image.asset(
+                    controller.trafficEnabled.value
+                        ? 'assets/images/colorful_icon/traffic-light (2).png'
+                        : 'assets/images/colorful_icon/traffic-light (1).png',
+                    height: 22,
+                  ),
+                ),
+              ),
             ),
-            child: Obx(
-              () => Icon(Icons.power_settings_new_outlined,
-                  color: controller.engineStatus.value
-                      ? ApplicationColors.darkGreen
-                      : ApplicationColors.lightRed,
-                  size: 22),
+            const SizedBox(height: 12),
+            Container(
+              width: 45,
+              height: 45,
+              decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey,
+                      offset: Offset(0, 0),
+                      spreadRadius: 1,
+                      blurRadius: 1,
+                    )
+                  ]),
+              child: Obx(
+                () => Icon(Icons.power_settings_new_outlined,
+                    color: controller.engineStatus.value
+                        ? ApplicationColors.darkGreen
+                        : ApplicationColors.lightRed,
+                    size: 22),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    );
+      Positioned(
+          bottom: 300,
+          right: 20,
+          child: Column(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(50),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.grey,
+                        offset: Offset(0, 0),
+                        spreadRadius: 1,
+                        blurRadius: 1,
+                      )
+                    ]),
+                child: IconButton(
+                  icon: const Icon(Icons.keyboard_arrow_up_sharp,
+                      color: Colors.black, size: 28),
+                  // Up = previous
+                  onPressed: () => controller.changeVehicle(
+                      -1), // or controller.goToMyLocation if you add it
+                ),
+              ),
+
+              const SizedBox(
+                height: 12,
+              ),
+
+              // Zoom In
+              Container(
+                decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(50),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.grey,
+                        offset: Offset(0, 0),
+                        spreadRadius: 1,
+                        blurRadius: 1,
+                      )
+                    ]),
+                child: IconButton(
+                  icon: const Icon(Icons.keyboard_arrow_down_sharp,
+                      color: Colors.black, size: 28),
+                  // Down = next
+                  onPressed: () => controller.changeVehicle(1),
+                ),
+              ),
+            ],
+          )),
+      Positioned(
+        bottom: 300,
+        left: 20,
+        child: Column(
+          children: [
+            // My Location / Focus Vehicle (choose what you want)
+            Container(
+              decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(50),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Colors.grey,
+                      offset: Offset(0, 0),
+                      spreadRadius: 1,
+                      blurRadius: 1,
+                    )
+                  ]),
+              child: IconButton(
+                icon: const Icon(Icons.my_location,
+                    color: Colors.black, size: 16),
+                onPressed: controller
+                    .directionFollow, // or controller.goToMyLocation if you add it
+              ),
+            ),
+
+            const SizedBox(
+              height: 12,
+            ),
+
+            // Zoom In
+            Container(
+              decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(50),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Colors.grey,
+                      offset: Offset(0, 0),
+                      spreadRadius: 1,
+                      blurRadius: 1,
+                    )
+                  ]),
+              child: IconButton(
+                icon: const Icon(Icons.add, color: Colors.black, size: 16),
+                onPressed: controller.zoomIn,
+              ),
+            ),
+
+            const SizedBox(
+              height: 12,
+            ),
+
+            // Zoom Out
+            Container(
+              decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(50),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Colors.grey,
+                      offset: Offset(0, 0),
+                      spreadRadius: 1,
+                      blurRadius: 1,
+                    )
+                  ]),
+              child: IconButton(
+                icon: const Icon(Icons.remove, color: Colors.black, size: 16),
+                onPressed: controller.zoomOut,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ]);
   }
 
   Widget _buildMapOptionsTray(BuildContext context) {
@@ -168,7 +317,8 @@ class TrackPage extends StatelessWidget {
               color: Colors.transparent,
               borderRadius: BorderRadius.circular(12),
               boxShadow: const [
-                BoxShadow(color: Colors.black26, blurRadius: 12, spreadRadius: 1)
+                BoxShadow(
+                    color: Colors.black26, blurRadius: 12, spreadRadius: 1)
               ],
             ),
             child: SizedBox(
@@ -230,7 +380,8 @@ class TrackPage extends StatelessWidget {
             width: selected ? 2 : 1,
           ),
           boxShadow: const [
-            BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2)),
+            BoxShadow(
+                color: Colors.black12, blurRadius: 6, offset: Offset(0, 2)),
           ],
         ),
         child: Column(
@@ -313,15 +464,16 @@ class TrackPage extends StatelessWidget {
                         const SizedBox(height: 20),
                         // Location info
                         Obx(
-                          () => _buildLocationInfo(controller.currentAddress.value),
+                          () => _buildLocationInfo(
+                              controller.currentAddress.value),
                         ),
                         //  const SizedBox(height: 4.5),
                         const Divider(),
                         const SizedBox(height: 5),
                         // Time display
                         Obx(
-                          () => _buildTimeDisplay(
-                              controller.deviceTime.value, controller.serverTime.value),
+                          () => _buildTimeDisplay(controller.deviceTime.value,
+                              controller.serverTime.value),
                         ),
                         const SizedBox(height: 6),
                       ],
@@ -332,8 +484,8 @@ class TrackPage extends StatelessWidget {
                     // Position it at the top of bottom sheet minus half height
                     left: MediaQuery.of(context).size.width / 2 - 45,
                     // Center horizontally
-                    child: Obx(
-                        () => _buildSpeedometer(context, controller.currentSpeed.value)),
+                    child: Obx(() => _buildSpeedometer(
+                        context, controller.currentSpeed.value)),
                   ),
                 ],
               ),
@@ -362,14 +514,15 @@ class TrackPage extends StatelessWidget {
                         color: Colors.red[50],
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child:
-                          const Icon(Icons.directions_car, color: Colors.red, size: 18),
+                      child: const Icon(Icons.directions_car,
+                          color: Colors.red, size: 18),
                     ),
                     const SizedBox(width: 4),
                     Obx(
                       () => Text(
                         controller.vehicleName.value,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -377,7 +530,8 @@ class TrackPage extends StatelessWidget {
                 const SizedBox(height: 2),
                 Obx(
                   () {
-                    final digits = controller.odoMeterValue.value.toString().split('');
+                    final digits =
+                        controller.odoMeterValue.value.toString().split('');
                     return _odoMeter(digits);
                   },
                 ),
@@ -396,7 +550,8 @@ class TrackPage extends StatelessWidget {
                     Obx(
                       () => Text(
                         '${controller.distanceTraveled.toStringAsFixed(2)} km',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -488,7 +643,8 @@ class TrackPage extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Image.asset("assets/images/current_location.png", height: 15, width: 15),
+        Image.asset("assets/images/current_location.png",
+            height: 15, width: 15),
         const SizedBox(
           width: 8,
         ),
@@ -497,7 +653,9 @@ class TrackPage extends StatelessWidget {
             address,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-                fontSize: 14, color: Colors.grey[700], fontWeight: FontWeight.w600),
+                fontSize: 14,
+                color: Colors.grey[700],
+                fontWeight: FontWeight.w600),
             maxLines: 3,
             textAlign: TextAlign.start,
           ),
@@ -518,7 +676,8 @@ class TrackPage extends StatelessWidget {
           return Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                 decoration: BoxDecoration(
                   color: Colors.black12,
                   borderRadius: BorderRadius.circular(3),
@@ -560,8 +719,8 @@ class TrackPage extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: controller.actionButtons
-              .map((button) =>
-                  _buildActionButton(button['icon'], button['status'], button['label']))
+              .map((button) => _buildActionButton(
+                  button['icon'], button['status'], button['label']))
               .toList(),
         ),
       ),
@@ -621,12 +780,16 @@ class TrackPage extends StatelessWidget {
                 Text(
                   deviceTime,
                   style: const TextStyle(
-                      color: Colors.red, fontSize: 15, fontWeight: FontWeight.w600),
+                      color: Colors.red,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600),
                 ),
                 Text(
                   'Device Time',
                   style: TextStyle(
-                      fontSize: 14, color: Colors.grey[700], fontWeight: FontWeight.w600),
+                      fontSize: 14,
+                      color: Colors.grey[700],
+                      fontWeight: FontWeight.w600),
                 ),
               ],
             ),
@@ -939,7 +1102,8 @@ class TrackPage extends StatelessWidget {
     );
   }
 
-  Widget _buildBottomNavItem(String image, String label, Color color, bool isSelected) {
+  Widget _buildBottomNavItem(
+      String image, String label, Color color, bool isSelected) {
     return GestureDetector(
       onTap: () => controller.onBottomNavItemPressed(label),
       child: Column(
@@ -1020,7 +1184,8 @@ class TrackPage extends StatelessWidget {
                         maximum: 200,
                         labelOffset: 12,
                         axisLineStyle: const AxisLineStyle(
-                            thicknessUnit: GaugeSizeUnit.factor, thickness: 0.03),
+                            thicknessUnit: GaugeSizeUnit.factor,
+                            thickness: 0.03),
                         majorTickStyle: const MajorTickStyle(
                           length: 3,
                           thickness: 2,

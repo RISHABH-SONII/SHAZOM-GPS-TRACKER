@@ -46,14 +46,39 @@ class ReportCategoryModuleController extends GetxController {
             responseData['items'].containsKey('types')) {
           final typesData = responseData['items']['types'] as List<dynamic>;
 
+          // ✅ Allowed report titles (case-insensitive)
+          final allowedTitles = [
+            "General information",
+            "Travel sheet",
+            "Travel sheet custom",
+            "Events",
+            "Fuel level",
+            "Temperature",
+            "Engine hours daily",
+            "Ignition ON/OFF",
+            "Expenses",
+            "Fuel fillings",
+            "Fuel thefts",
+            "Work hours daily",
+          ];
+
           // Convert to ReportType objects
           final types = typesData
               .map((item) => ReportType.fromJson(item as Map<String, dynamic>))
               .toList();
 
-          reportTypes.assignAll(types);
+          //Convert & filter only allowed report types
+          final filteredTypes = typesData
+              .map((item) => ReportType.fromJson(item as Map<String, dynamic>))
+              .where((type) => allowedTitles.any(
+                (title) => type.title.toLowerCase() == title.toLowerCase(),
+          ))
+              .toList();
+
+          //Assign filtered data
+          reportTypes.assignAll(filteredTypes);
           print(
-              'ReportCategoryController: Loaded ${types.length} report types');
+              'ReportCategoryController: Loaded ${filteredTypes.length} filtered report types');
         } else {
           throw 'Invalid response format: items.types not found';
         }

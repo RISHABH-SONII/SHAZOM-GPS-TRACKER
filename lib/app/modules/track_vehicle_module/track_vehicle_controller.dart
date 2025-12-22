@@ -19,6 +19,10 @@ import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
 import 'package:shazomgps/app/utils/snackBar.dart';
 
 class TrackController extends GetxController {
+
+  final RxInt currentVehicleIndex = 0.obs;
+  List<vehicleResponse.Items> _navVehicles = [];
+
   // ---------- lifecycle & network ----------
   Timer? _timer;
   final ApiClient _apiClient = ApiClient();
@@ -26,6 +30,7 @@ class TrackController extends GetxController {
 
   // ---------- map ----------
   GoogleMapController? mapController;
+  bool _programmaticMove = false;
 
   final Rx<MapType> mapType = MapType.normal.obs;
   final RxBool trafficEnabled = false.obs;
@@ -43,7 +48,7 @@ class TrackController extends GetxController {
   DateTime? _lastCamAt;
 
   // ---------- UI state ----------
-  late final vehicleResponse.Items? vehicleResponseModel;
+  vehicleResponse.Items? vehicleItem;
   String? groupName;
   latestUpdate.Items? latestUpdateModel;
   final isLoading = false.obs;
@@ -112,7 +117,7 @@ class TrackController extends GetxController {
   // late final Rx<CameraPosition> cameraPosition;
   final Rx<CameraPosition> cameraPosition = const CameraPosition(
     target: LatLng(20.5937, 78.9629), // India centroid as a harmless default
-    zoom: 4,
+    zoom: 17,
   ).obs;
   // --------------- init ---------------
   @override
@@ -122,12 +127,81 @@ class TrackController extends GetxController {
     loadData(args);
   }
 
+  void changeVehicle(int delta) async {
+    if(delta == 1) {
+      print("Down pressed");
+    }
+    if(delta == -1) {
+      print("Up pressed");
+    }
+    if (_navVehicles.isEmpty) {
+      SnackBarHelper.showSnackbar(
+        title: 'No list',
+        message: 'Vehicle list not available for switching.',
+      );
+      return;
+    }
+
+    final current = currentVehicleIndex.value;
+    final next = current + delta;
+
+    if (next < 0 || next >= _navVehicles.length) {
+      // edge behavior: stop at first/last
+      SnackBarHelper.showSnackbar(
+        title: 'End of list',
+        message: delta < 0 ? 'No previous vehicle.' : 'No next vehicle.',
+      );
+      return;
+    }
+      // stop previous polling
+      _timer?.cancel();
+      _timer = null;
+
+      // update current selection
+      currentVehicleIndex.value = next;
+      vehicleItem = _navVehicles[next];
+      await SharedPrefHelper.cacheVehicleDataForTracking(vehicleItem!);
+
+      final id = vehicleItem!.id!;
+      final lat = vehicleItem!.deviceData?.traccar?.lastValidLatitude ?? vehicleItem!.deviceData?.lastValidLatitude ?? vehicleItem!.lat;
+      final lng = vehicleItem!.deviceData?.traccar?.lastValidLongitude ?? vehicleItem!.deviceData?.lastValidLongitude ?? vehicleItem!.lng;
+
+      // derive the "status group" from iconColor (because list contains mixed types)
+      final cat = _getCategoryByColorName(vehicleItem!.iconColor ?? "grey");
+      groupName = cat;
+
+      // show cached instantly (marker/polyline color comes from groupName in updateFromLastRecord)
+      await _loadCachedData(id, cat);
+
+      // start polling only for Running
+      if (cat == "Running") {
+        _fetchLoop(id, cat);
+        _timer = Timer.periodic(const Duration(seconds: 2), (_) => _fetchLoop(id, cat));
+      }
+      // ✅ small delay so UI feels smooth after map move
+      await Future.delayed(const Duration(milliseconds: 2000));
+
+  }
+
+
   Future<void> loadData(Map<String, dynamic>? args) async {
-    vehicleResponseModel = args?["vehicle"] as vehicleResponse.Items?;
+    // nav list
+    final nav = args?["allVehicles"];
+    if (nav is List) {
+      _navVehicles = nav.cast<vehicleResponse.Items>();
+    }
+    vehicleItem = args?["vehicle"] as vehicleResponse.Items?;
     groupName = args?["groupName"];
-    if (vehicleResponseModel != null) {
-      final double? lat = vehicleResponseModel!.lat;
-      final double? lng = vehicleResponseModel!.lng;
+
+    // compute current index
+    if (_navVehicles.isNotEmpty && vehicleItem?.id != null) {
+      final idx = _navVehicles.indexWhere((e) => e.id == vehicleItem!.id);
+      currentVehicleIndex.value = idx >= 0 ? idx : 0;
+    }
+
+    if (vehicleItem != null) {
+      final double? lat = vehicleItem!.lat;
+      final double? lng = vehicleItem!.lng;
 
       if (lat != null && lng != null && lat.isFinite && lng.isFinite) {
         cameraPosition.value = CameraPosition(
@@ -137,18 +211,15 @@ class TrackController extends GetxController {
       } else {
         cameraPosition.value = const CameraPosition(
           target: LatLng(20.5937, 78.9629),
-          zoom: 4,
+          zoom: 17,
         );
       }
-
+      final id = vehicleItem!.id!;
       if (groupName == "Running") {
-        final id = vehicleResponseModel!.id!;
         _fetchLoop(id, groupName!);
-        _timer =
-            Timer.periodic(const Duration(seconds: 2), (_) => _fetchLoop(id, groupName!));
+        _timer = Timer.periodic(const Duration(seconds: 2), (_) => _fetchLoop(id, groupName!));
       } else if (groupName == "All") {
-        final id = vehicleResponseModel!.id!;
-        final iconColor = vehicleResponseModel!.iconColor;
+        final iconColor = vehicleItem!.iconColor;
         final filteredGroupNameByIconColor = _getCategoryByColorName(iconColor!);
         if (filteredGroupNameByIconColor == "Running") {
         _loadCachedData(id, filteredGroupNameByIconColor);
@@ -160,11 +231,41 @@ class TrackController extends GetxController {
         } else {
           _loadCachedData(id, filteredGroupNameByIconColor);
         }
-      } else if (groupName != "Running") {
-        final id = vehicleResponseModel!.id!;
+      } else {
         _loadCachedData(id, groupName!);
       }
     }
+  }
+
+  void onCameraMoveStartedHandler() {
+    // stop following only for USER gestures, not for our zoom/recenter
+    if (!_programmaticMove) {
+      stopFollowing();
+    }
+  }
+
+  Future<void> _animate(CameraUpdate update) async {
+    if (mapController == null) return;
+
+    _programmaticMove = true;
+    try {
+      await mapController!.animateCamera(update);
+    } catch (_) {
+      // ignore
+    } finally {
+      // let the map finish its internal "move started" callbacks
+      await Future.delayed(const Duration(milliseconds: 200));
+      _programmaticMove = false;
+    }
+  }
+
+  Future<void> zoomIn() async => _animate(CameraUpdate.zoomIn());
+
+  Future<void> zoomOut() async => _animate(CameraUpdate.zoomOut());
+
+// "Direction" button (inside app): just recenter + follow
+  Future<void> directionFollow() async {
+    await recenterOnCurrent(); // sets isFollowing = true and animates to currentLocation
   }
 
   String _getCategoryByColorName(String colorName) {
@@ -203,33 +304,33 @@ class TrackController extends GetxController {
   void onBottomNavItemPressed(String label) {
     // if (label == "History") {
     //   Get.toNamed(Routes.historyPageScreen, arguments: {
-    //     'id': vehicleResponseModel?.id,
-    //     'name': vehicleResponseModel?.name,
+    //     'id': vehicleItem?.id,
+    //     'name': vehicleItem?.name,
     //   });
     // }
     if (label == "Summary") {
       Get.toNamed(Routes.summaryPageScreen, arguments: {
-        'id': vehicleResponseModel?.id,
-        'name': vehicleResponseModel?.name,
+        'id': vehicleItem?.id,
+        'name': vehicleItem?.name,
       });
     }
     if (label == "Playback") {
       Get.toNamed(Routes.playBackScreen, arguments: {
-        'id': vehicleResponseModel?.id,
-        'name': vehicleResponseModel?.name,
-        'info': vehicleResponseModel?.deviceData
+        'id': vehicleItem?.id,
+        'name': vehicleItem?.name,
+        'info': vehicleItem?.deviceData
       });
     }
     if (label == "Events") {
       Get.toNamed(Routes.eventsPageScreen, arguments: {
-        'id': vehicleResponseModel?.id,
-        'name': vehicleResponseModel?.name,
+        'id': vehicleItem?.id,
+        'name': vehicleItem?.name,
       });
     }
     if (label == "More") {
       Get.toNamed(Routes.morePageScreen, arguments: {
-        'id': vehicleResponseModel?.id,
-        'name': vehicleResponseModel?.name,
+        'id': vehicleItem?.id,
+        'name': vehicleItem?.name,
       });
     }
     // Handle bottom navigation
@@ -670,7 +771,7 @@ class TrackController extends GetxController {
     if (loc != null) {
       controller.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(
         target: loc,
-        zoom: zoomLevel.value.clamp(3.0, 20.0),
+        zoom: 17,
       )));
       _lastAnimatedTarget = loc;
       _lastAnimatedBearing = 0;
@@ -774,7 +875,7 @@ class TrackController extends GetxController {
 //
 // class TrackController extends GetxController {
 //   Timer? _timer;
-//   late final vehicleResponse.Items? vehicleResponseModel;
+//   late final vehicleResponse.Items? vehicleItem;
 //   latestUpdate.Items? latestUpdateModel;
 //   final isLoading = false.obs;
 //   final errorMessage = ''.obs;
@@ -830,12 +931,12 @@ class TrackController extends GetxController {
 //   void onInit() {
 //     super.onInit();
 //     final args = Get.arguments;
-//     vehicleResponseModel = args["vehicle"];
+//     vehicleItem = args["vehicle"];
 //     print(
-//         "Vehicle data fetched in track screen ::: ${vehicleResponseModel?.toJson()}");
+//         "Vehicle data fetched in track screen ::: ${vehicleItem?.toJson()}");
 //
-//     if (vehicleResponseModel?.id != null) {
-//       int deviceId = vehicleResponseModel!.id!;
+//     if (vehicleItem?.id != null) {
+//       int deviceId = vehicleItem!.id!;
 //       getLatestUpdate(deviceId);
 //
 //       _timer = Timer.periodic(const Duration(seconds: 2), (_) {

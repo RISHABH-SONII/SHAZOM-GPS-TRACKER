@@ -9,9 +9,9 @@ import 'package:flutter/material.dart';
 /// - NO snackbars or popups
 /// - Simple notification display
 class AwesomeNotificationService {
+  static const int _singleNotificationId = 1;
   static AwesomeNotificationService? _instance;
-  static AwesomeNotificationService get instance =>
-      _instance ??= AwesomeNotificationService._();
+  static AwesomeNotificationService get instance => _instance ??= AwesomeNotificationService._();
   AwesomeNotificationService._();
 
   // Track recent notifications to prevent spam
@@ -21,14 +21,15 @@ class AwesomeNotificationService {
   /// Initialize awesome notifications
   static Future<void> initialize() async {
     await AwesomeNotifications().initialize(
-      'resource://drawable/ic_launcher', // App icon
+      'resource://drawable/ic_stat_name', // App icon
       [
         NotificationChannel(
           channelKey: 'shazcom_gps_channel',
           channelName: 'SHAZCOM GPS Notifications',
           channelDescription: 'Important notifications from SHAZCOM GPS',
-          defaultColor: const Color(0xFFE53E3E),
-          ledColor: const Color(0xFFE53E3E),
+          defaultColor: const Color(0xFF191F46),
+          ledColor: const Color(0xFF191F46),
+          // ledColor: const Color(0xFF0A3B8C),
           importance: NotificationImportance.High,
           channelShowBadge: true,
           onlyAlertOnce: false,
@@ -39,9 +40,11 @@ class AwesomeNotificationService {
       debug: true,
     );
 
+    final allowed = await AwesomeNotifications().isNotificationAllowed();
+    debugPrint('AwesomeNotificationService: isNotificationAllowed = $allowed');
     // Request notification permissions
-    await _requestPermissions();
-
+    // await _requestPermissions();
+    //
     // Set up notification listeners (NO NAVIGATION)
     _setupListeners();
 
@@ -49,9 +52,9 @@ class AwesomeNotificationService {
   }
 
   /// Request notification permissions
-  static Future<void> _requestPermissions() async {
-    await AwesomeNotifications().requestPermissionToSendNotifications();
-  }
+  // static Future<void> _requestPermissions() async {
+  //   await AwesomeNotifications().requestPermissionToSendNotifications();
+  // }
 
   /// Setup notification action listeners - NO NAVIGATION
   static void _setupListeners() {
@@ -149,28 +152,27 @@ class AwesomeNotificationService {
     // Check for duplicates first
     if (_isDuplicateNotification(title, body)) {
       debugPrint(
-          'AwesomeNotificationService: Skipping duplicate notification - $title');
+          'AwesomeNotificationService: Override on previous notification - $title');
+      // debugPrint(
+      //     'AwesomeNotificationService: Skipping duplicate notification - $title');
       return;
     }
 
     try {
       // Generate consistent ID based on content to prevent duplicates
-      final notificationId = _generateNotificationId(title, body);
+      // final notificationId = _generateNotificationId(title, body);
 
       // Cancel any existing notification with the same ID first
-      await AwesomeNotifications().cancel(notificationId);
+      await AwesomeNotifications().cancel(_singleNotificationId);
 
       await AwesomeNotifications().createNotification(
         content: NotificationContent(
-          id: notificationId,
+          id: _singleNotificationId,
           channelKey: 'shazcom_gps_channel',
           title: title,
           body: body,
-          bigPicture: null, // No big picture
-          largeIcon: null, // No large icon
+          icon: 'resource://drawable/ic_stat_name',
           notificationLayout: NotificationLayout.Default,
-          payload: null, // NO PAYLOAD - No navigation data
-          criticalAlert: false,
           wakeUpScreen: true,
           category: NotificationCategory.Message,
           groupKey: 'shazcom_gps_group', // Group similar notifications
@@ -178,7 +180,7 @@ class AwesomeNotificationService {
       );
 
       debugPrint(
-          'AwesomeNotificationService: Notification created successfully with ID: $notificationId - DISPLAY ONLY');
+          'AwesomeNotificationService: Notification created successfully with ID: $_singleNotificationId - DISPLAY ONLY');
     } catch (e) {
       debugPrint('AwesomeNotificationService: Error creating notification: $e');
     }

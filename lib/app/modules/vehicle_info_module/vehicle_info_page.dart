@@ -240,11 +240,17 @@ class _VehicleInfoPageState extends State<VehicleInfoPage> with WidgetsBindingOb
                           onTap: () async {
                             // Cache vehicle data before navigating
                             await SharedPrefHelper.cacheVehicleDataForTracking(vehicle);
-                            
+
+                            final allGroup = controller.groupedVehicles.firstWhere(
+                                  (g) => g.groupName == "All",
+                              orElse: () => controller.groupedVehicles.first,
+                            );
+
                             Get.toNamed(Routes.trackVehicleScreen, arguments: {
                               "vehicle": vehicle,
                               "groupName": groupName,
                               "count": count,
+                              "allVehicles": allGroup.vehicles,
                             });
                           },
                           child: VehicleCardWidget(

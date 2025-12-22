@@ -2,6 +2,7 @@ import 'package:bot_toast/bot_toast.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get_navigation/src/root/get_material_app.dart';
 import 'package:shazomgps/app/routes/app_pages.dart';
 import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
@@ -25,6 +26,10 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+  ]);
+
   // Initialize Firebase
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
@@ -41,6 +46,7 @@ void main() async {
 
   // Handle foreground messages
   FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    debugPrint('FCM onMessage -> id=${message.messageId}, data=${message.data}');
     print('FirebaseMessaging: Foreground message received');
     print('Message ID: ${message.messageId}');
     print('Title: ${message.notification?.title}');

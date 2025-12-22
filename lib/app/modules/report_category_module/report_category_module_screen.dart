@@ -116,6 +116,37 @@ class ReportCategoryModuleScreen extends StatelessWidget {
                     itemCount: controller.reportTypes.length,
                     itemBuilder: (context, index) {
                       final reportType = controller.reportTypes[index];
+                      // Map report titles to asset paths
+                      String getReportIcon(String title) {
+                        switch (title.toLowerCase()) {
+                          case 'events':
+                            return 'assets/images/report_icons/events.png';
+                          case 'engine hours daily':
+                            return 'assets/images/report_icons/engine_hours.png';
+                          case 'expenses':
+                            return 'assets/images/report_icons/expanses.png';
+                          case 'fuel fillings':
+                            return 'assets/images/report_icons/fuel_fillings.png';
+                          case 'fuel level':
+                            return 'assets/images/report_icons/fuel_level.png';
+                          case 'fuel thefts':
+                            return 'assets/images/report_icons/fuel_theft.png';
+                          case 'general information':
+                            return 'assets/images/report_icons/general_info.png';
+                          case 'ignition on/off':
+                            return 'assets/images/report_icons/ignition_off_onn.png';
+                          case 'temperature':
+                            return 'assets/images/report_icons/temperature.png';
+                          case 'travel sheet':
+                            return 'assets/images/report_icons/travel_sheet.png';
+                          case 'travel sheet custom':
+                            return 'assets/images/report_icons/travel_sheetCustom.png';
+                          case 'work hours daily':
+                            return 'assets/images/report_icons/work_hours.png';
+                          default:
+                            return 'assets/images/report_icons/general_info.png'; // fallback icon
+                        }
+                      }
                       return GestureDetector(
                         onTap: () {
                           Get.toNamed(Routes.dashBoardReportScreen, arguments: {
@@ -138,21 +169,45 @@ class ReportCategoryModuleScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          child: Center(
-                            child: Text(
-                              reportType.title,
-                              textAlign: TextAlign.center,
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontFamily: "Poppins-Regular",
-                                color: Colors.black,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                height: 1.3,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                getReportIcon(reportType.title),
+                                height: 50,
+                                width: 50,
                               ),
-                            ),
+                              const SizedBox(height: 12),
+                              Text(
+                                reportType.title,
+                                textAlign: TextAlign.center,
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontFamily: "Poppins-Regular",
+                                  color: Colors.black,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.3,
+                                ),
+                              ),
+                            ],
                           ),
+                          // Center(
+                          //   child: Text(
+                          //     reportType.title,
+                          //     textAlign: TextAlign.center,
+                          //     maxLines: 3,
+                          //     overflow: TextOverflow.ellipsis,
+                          //     style: const TextStyle(
+                          //       fontFamily: "Poppins-Regular",
+                          //       color: Colors.black,
+                          //       fontSize: 16,
+                          //       fontWeight: FontWeight.w600,
+                          //       height: 1.3,
+                          //     ),
+                          //   ),
+                          // ),
                         ),
                       );
                     },
