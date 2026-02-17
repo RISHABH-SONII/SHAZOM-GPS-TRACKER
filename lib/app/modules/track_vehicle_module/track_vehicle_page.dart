@@ -9,7 +9,7 @@ import 'package:shazomgps/app/theme/app_colors.dart';
 import 'package:syncfusion_flutter_gauges/gauges.dart';
 
 class TrackPage extends StatelessWidget {
-  final TrackController controller = Get.put(TrackController());
+  final TrackController controller = Get.put(TrackController(), permanent: true);
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +21,7 @@ class TrackPage extends StatelessWidget {
             // Google Map
             Obx(() {
               return GoogleMap(
+                circles: controller.geofenceCircles.value,
                 buildingsEnabled: true,
                 indoorViewEnabled: true,
                 trafficEnabled: controller.trafficEnabled.value,
@@ -44,7 +45,11 @@ class TrackPage extends StatelessWidget {
                     controller.showMapOptions.value = false;
                   }
                 },
-                padding: const EdgeInsets.only(bottom: 250, right: 10),
+                padding: EdgeInsets.only(
+                  bottom: controller.isSheetVisible.value
+                      ? MediaQuery.of(context).size.height * 0.45
+                      : 0,
+                ),
               );
             }),
 
@@ -60,7 +65,9 @@ class TrackPage extends StatelessWidget {
                 : const SizedBox.shrink()),
 
             // Bottom Sheet
-            _buildBottomSheet(context),
+            Obx(() => controller.isSheetVisible.value
+                ? _buildBottomSheet(context)
+                : _buildExpandButton()),
           ],
         ),
         bottomNavigationBar: _buildBottomNavigationBar(),
@@ -73,7 +80,7 @@ class TrackPage extends StatelessWidget {
       top: 40,
       left: 10,
       child: GestureDetector(
-        onTap: () => Get.back(),
+        onTap: Get.back,
         child: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
@@ -147,29 +154,7 @@ class TrackPage extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            Container(
-              width: 45,
-              height: 45,
-              decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey,
-                      offset: Offset(0, 0),
-                      spreadRadius: 1,
-                      blurRadius: 1,
-                    )
-                  ]),
-              child: Obx(
-                () => Icon(Icons.power_settings_new_outlined,
-                    color: controller.engineStatus.value
-                        ? ApplicationColors.darkGreen
-                        : ApplicationColors.lightRed,
-                    size: 22),
-              ),
-            ),
+            //power button removed from here
           ],
         ),
       ),
@@ -246,8 +231,8 @@ class TrackPage extends StatelessWidget {
               child: IconButton(
                 icon: const Icon(Icons.my_location,
                     color: Colors.black, size: 16),
-                onPressed: controller
-                    .directionFollow, // or controller.goToMyLocation if you add it
+                onPressed: controller.toggleGeofence,
+                // or controller.goToMyLocation if you add it
               ),
             ),
 
@@ -420,79 +405,291 @@ class TrackPage extends StatelessWidget {
     );
   }
 
-  Widget _buildBottomSheet(BuildContext context) {
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: Container(
-        decoration: const BoxDecoration(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
+  // extra
+  Widget _extraRow({
+    required String title,
+    required String value,
+    required Color color,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: Colors.black.withValues(alpha: 0.65),
+              ),
+            ),
+          ],
+        ),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: Colors.black,
           ),
         ),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.only(top: 80),
-            child: Container(
-              padding: const EdgeInsets.only(bottom: 10),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(20),
-                  topRight: Radius.circular(20),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black12,
-                    blurRadius: 10,
-                    spreadRadius: 2,
-                  ),
-                ],
-              ),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Column(
-                      children: [
-                        // Space for speedometer (half overlapping)
-                        const SizedBox(height: 10),
-                        // Vehicle info card
-                        _buildVehicleInfoCard(),
-                        const SizedBox(height: 20),
-                        // Location info
-                        Obx(
-                          () => _buildLocationInfo(
-                              controller.currentAddress.value),
-                        ),
-                        //  const SizedBox(height: 4.5),
-                        const Divider(),
-                        const SizedBox(height: 5),
-                        // Time display
-                        Obx(
-                          () => _buildTimeDisplay(controller.deviceTime.value,
-                              controller.serverTime.value),
-                        ),
-                        const SizedBox(height: 6),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    top: -58,
-                    // Position it at the top of bottom sheet minus half height
-                    left: MediaQuery.of(context).size.width / 2 - 45,
-                    // Center horizontally
-                    child: Obx(() => _buildSpeedometer(
-                        context, controller.currentSpeed.value)),
-                  ),
-                ],
-              ),
+      ],
+    );
+  }
+
+  Widget _sensorRow({
+    required IconData icon,
+    required String title,
+    required String value,
+  }) {
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: Colors.grey[700]),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: Colors.black.withValues(alpha: 0.65),
+            ),
+          ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: Colors.black,
+            // color: Colors.grey[700],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildExtraDetailsSection() {
+    return Container(
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: const [
+          BoxShadow(color: Colors.black12, blurRadius: 8),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          /// ===== STATISTICS =====
+          const Text(
+            "Statistics",
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+
+          _extraRow(
+            title: "Stop Duration",
+            value: controller.stopDuration.value,
+            color: Colors.red,
+          ),
+          const Divider(),
+
+          _extraRow(
+            title: "Idle Duration",
+            value: controller.idleDuration.value,
+            color: Colors.orange,
+          ),
+          const Divider(),
+
+          _extraRow(
+            title: "Today Distance",
+            value: "${controller.todayDistance.value} km",
+            color: Colors.green,
+          ),
+
+          const SizedBox(height: 18),
+
+          /// ===== SENSORS =====
+
+          const Text(
+            "Sensors",
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 10),
+
+          _sensorRow(
+            icon: Icons.key,
+            title: "Ignition",
+            value: controller.ignitionStatus.value,
+          ),
+
+          const Divider(),
+          _sensorRow(
+            icon: Icons.battery_charging_full,
+            title: "Vehicle Battery",
+            value: controller.vehicleBattery.value,
+          ),
+          const Divider(),
+          _sensorRow(
+            icon: Icons.speed,
+            title: "Mileage",
+            value: "${controller.mileage.value} km",
+          ),
+          const Divider(),
+          _sensorRow(
+            icon: Icons.network_cell,
+            title: "GSM",
+            value: controller.gsmSignal.value,
+          ),
+
+          const Divider(),
+          _sensorRow(
+            icon: Icons.satellite_alt,
+            title: "Satellite",
+            value: controller.satelliteCount.value,
+          ),
+          Divider(),
+          _sensorRow(
+            icon: Icons.eco,
+            title: "ECO Score",
+            value: controller.ecoScore.value,
+          ),
+        ],
+      ),
+    );
+  }
+
+  //expand button on map for bottomsheet expand
+  Widget _buildExpandButton() {
+    return Positioned(
+      bottom: 20,
+      left: 0,
+      right: 0,
+      child: Center(
+        child: GestureDetector(
+          onTap: () {
+            controller.isSheetVisible.value = true;
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(30),
+              boxShadow: const [
+                BoxShadow(color: Colors.black26, blurRadius: 6),
+              ],
+            ),
+            child: const Icon(
+              Icons.keyboard_arrow_up,
+              size: 28,
+              color: Colors.black,
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildBottomSheet(BuildContext context) {
+    return DraggableScrollableSheet(
+      controller: controller.sheetController,
+      initialChildSize: 0.40,
+      minChildSize: 0.25,
+      maxChildSize: 0.85,
+      builder: (context, scrollController) {
+        return NotificationListener<DraggableScrollableNotification>(
+          onNotification: (notification) {
+            //
+            if (notification.extent >= 0.50) {
+              controller.showExtraDetails.value = true;
+            } else {
+              controller.showExtraDetails.value = false;
+            }
+
+            //  CLOSE when pulled down
+            if (notification.extent <= 0.26) {
+              controller.sheetController
+                  .animateTo(
+                0.25,
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOut,
+              )
+                  .then((_) {
+                controller.isSheetVisible.value = false;
+                controller.showExtraDetails.value = false;
+              });
+            }
+
+            return true;
+          },
+          child: Container(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              boxShadow: [
+                BoxShadow(color: Colors.black12, blurRadius: 10),
+              ],
+            ),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 30),
+                  child: SingleChildScrollView(
+                    controller: scrollController,
+                    physics: const BouncingScrollPhysics(),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Column(
+                        children: [
+                          _buildVehicleInfoCard(),
+                          const SizedBox(height: 20),
+                          Obx(() => _buildLocationInfo(
+                              controller.currentAddress.value)),
+                          const Divider(),
+                          Obx(() => _buildTimeDisplay(
+                                controller.deviceTime.value,
+                                controller.serverTime.value,
+                              )),
+                          Obx(() {
+                            if (!controller.showExtraDetails.value) {
+                              return const SizedBox.shrink();
+                            }
+
+                            return _buildExtraDetailsSection();
+                          }),
+                          const SizedBox(height: 30),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Speedometer
+                Positioned(
+                  top: -55,
+                  left: MediaQuery.of(context).size.width / 2 - 52,
+                  child: Obx(() => _buildSpeedometer(
+                      context, controller.currentSpeed.value)),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 

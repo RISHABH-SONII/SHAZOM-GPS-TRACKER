@@ -100,7 +100,9 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
           backgroundColor: Colors.white,
           centerTitle: true,
           leading: InkWell(
-            onTap: Get.back,
+           onTap: (){
+             Get.back(closeOverlays: true);
+           },
             child: const Icon(
               Icons.arrow_back_ios,
               size: 24,
@@ -135,6 +137,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
   Widget _mapWidget() {
     return Obx(
       () => GoogleMap(
+
         onMapCreated: controller.onMapCreated,
         initialCameraPosition: controller.initialPosition,
         mapType: controller.mapType.value,
@@ -278,111 +281,108 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
 
   // Add method to show calendar bottom sheet
   void _showCalendarBottomSheet(BuildContext context) {
+
+    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
+
     showModalBottomSheet(
-      isDismissible: false,
+
       context: context,
       isScrollControlled: true,
+      isDismissible: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        height: MediaQuery.of(context).size.height * 0.6,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
-        ),
-        child: Column(
-          children: [
-            // Handle bar
-            Container(
-              margin: const EdgeInsets.only(top: 12),
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey[600],
-                borderRadius: BorderRadius.circular(2),
+      builder: (context) => Padding(
+
+        padding: EdgeInsets.only(bottom: bottomPadding),
+        child: Container(
+          height: MediaQuery.of(context).size.height * 0.6 + bottomPadding,
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+          ),
+          child: Column(
+            children: [
+              // Handle bar
+              Container(
+                margin: const EdgeInsets.only(top: 12),
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey[600],
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
-            // Calendar
-            Expanded(
-              child: Obx(() => TableCalendar(
-                    firstDay: DateTime.utc(2000, 1, 1),
-                    lastDay: DateTime.now(),
-                    focusedDay: controller.focusedDay.value,
-                    selectedDayPredicate: (day) {
-                      return isSameDay(controller.selectedDate.value, day);
+
+              // Calendar
+              Expanded(
+                child: Obx(() => TableCalendar(
+                  firstDay: DateTime.utc(2000, 1, 1),
+                  lastDay: DateTime.now(),
+                  focusedDay: controller.focusedDay.value,
+                  selectedDayPredicate: (day) =>
+                      isSameDay(controller.selectedDate.value, day),
+                  onDaySelected: (selected, focused) {
+                    controller.updateSelectedDate(selected);
+                  },
+                  calendarStyle: const CalendarStyle(
+                    selectedDecoration: BoxDecoration(
+                      color: Colors.blue,
+                      shape: BoxShape.circle,
+                    ),
+                    isTodayHighlighted: false,
+                  ),
+                  headerStyle: const HeaderStyle(
+                    formatButtonVisible: false,
+                    titleCentered: true,
+                  ),
+                )),
+              ),
+
+
+              Padding(
+                padding: EdgeInsets.fromLTRB(16, 10, 16, 16 + bottomPadding),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      // Navigator.pop(context);
+
+                            // Clear all snackbars
+                            // Get.closeAllSnackbars();
+                      // print(Get.key.currentState?.canPop());
+                      //
+                      Get.back();
+
+                      controller.getPlayBackHistory(
+                          deviceId: controller.deviceId);
                     },
-                    onDaySelected: (selected, focused) {
-                      controller.updateSelectedDate(selected);
-                    },
-                    calendarStyle: const CalendarStyle(
-                      defaultTextStyle:
-                          TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
-                      weekendTextStyle:
-                          TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
-                      outsideTextStyle:
-                          TextStyle(color: Colors.grey, fontWeight: FontWeight.w600),
-                      selectedDecoration: BoxDecoration(
-                        color: Colors.blue,
-                        shape: BoxShape.circle,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue,
+                      padding: const EdgeInsets.symmetric(vertical: 15),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      isTodayHighlighted: false,
                     ),
-                    headerStyle: HeaderStyle(
-                      formatButtonVisible: false,
-                      titleCentered: true,
-                      titleTextStyle: const TextStyle(
-                          color: Colors.black, fontSize: 16, fontWeight: FontWeight.w600),
-                      leftChevronIcon: Container(
-                          decoration: BoxDecoration(
-                              shape: BoxShape.circle, color: Colors.grey.shade100),
-                          child: const Icon(Icons.chevron_left, color: Colors.black)),
-                      rightChevronIcon: Container(
-                          decoration: BoxDecoration(
-                              shape: BoxShape.circle, color: Colors.grey.shade100),
-                          child: const Icon(Icons.chevron_right, color: Colors.black)),
-                      headerMargin: const EdgeInsets.only(bottom: 10),
+                    child: const Text(
+                      'OK',
+
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                    daysOfWeekStyle: const DaysOfWeekStyle(
-                      weekdayStyle:
-                          TextStyle(color: Colors.grey, fontWeight: FontWeight.w600),
-                      weekendStyle:
-                          TextStyle(color: Colors.grey, fontWeight: FontWeight.w600),
-                    ),
-                  )),
-            ),
-            // OK Button
-            Container(
-              margin: const EdgeInsets.all(16),
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context); // Close the bottom sheet
-                  // Selection is already updated in the calendar
-                  // Then call API
-                  controller.getPlayBackHistory(deviceId: controller.deviceId);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
-                  padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  elevation: 0,
-                ),
-                child: const Text(
-                  'OK',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
+
+
+
 
   Widget _infoContainer() {
     return Card(
@@ -515,7 +515,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
             width: 1,
             color: Colors.blue.withOpacity(0.3),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 12),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -936,7 +936,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
   }
 
   Widget _buildHistoryItemWithNavigation(HistoryListItem item) {
-    print('ITEM MESSAGE : ${item.message ?? "nulll"} ${item.eventType}');
+    print('ITEM MESSAGE : ${item.message ?? "null"} ${item.eventType}');
     return InkWell(
       onTap: () {
         print('Tapped ${item.eventType} ${item.status}');
@@ -1050,11 +1050,25 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
           border: Border.all(color: Colors.grey[200]!, width: 1),
         ),
         child: Row(
+
           children: [
-            // Date and Time on the left
+           //left side content
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // History page style icon (status-based)
+                item.status == 3 || item.status == 4
+                    ? Padding(
+                  padding: const EdgeInsets.only(left: 4.0),
+                  child: Image.asset(
+                    _getImage(item.status),
+                    height: 18,
+                    width: 18,
+                  ),
+                )
+                    : _getContainer(item.status),
+                const SizedBox(height: 4),
+                // Date and Time on the left
                 Text(
                   item.date,
                   style: const TextStyle(
@@ -1072,20 +1086,8 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                 ),
               ],
             ),
-            const SizedBox(width: 12),
 
-            // History page style icon (status-based)
-            item.status == 3 || item.status == 4
-                ? Padding(
-                    padding: const EdgeInsets.only(left: 4.0),
-                    child: Image.asset(
-                      _getImage(item.status),
-                      height: 20,
-                      width: 20,
-                    ),
-                  )
-                : _getContainer(item.status),
-            const SizedBox(width: 12),
+            const SizedBox(width: 20),
 
             // Event details
             Expanded(
@@ -1184,8 +1186,8 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    // Top speed and average speed for stop events
-                    Row(
+                    // Top speed  for stop events
+                 Row(
                       children: [
                         if (item.maxSpeed != null) ...[
                           const Icon(Icons.speed, color: Colors.black, size: 14),
@@ -1206,8 +1208,13 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                             ),
                           ),
                         ],
-                        if (item.maxSpeed != null && item.averageSpeed != null)
-                          const SizedBox(width: 12),
+                      ],
+                    ),
+                    if (item.maxSpeed != null && item.averageSpeed != null)
+                    const SizedBox(height: 4),
+                    //Avg speed for stop events
+                    Row(
+                      children: [
                         if (item.averageSpeed != null) ...[
                           const Icon(Icons.trending_up, color: Colors.black, size: 14),
                           const SizedBox(width: 4),
@@ -1295,6 +1302,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                     // START/END CARD: datetime icon + address only
                     Row(
                       children: [
+
                         const Icon(Icons.access_time, color: Colors.black, size: 14),
                         const SizedBox(width: 4),
                         Text(

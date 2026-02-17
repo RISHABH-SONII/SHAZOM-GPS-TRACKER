@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:retrofit/http.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/history_page/components/record_page/history_route_record_controller.dart';
 import 'package:shazomgps/app/theme/app_colors.dart';
 
@@ -16,7 +17,9 @@ class HistoryRouteRecordScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: ApplicationColors.lightRed,
         leading: InkWell(
-          onTap: Get.back,
+          onTap: (){
+            Get.back();
+          },
           child: const Icon(Icons.arrow_back, size: 24, color: Colors.white),
         ),
         title: Text(
@@ -35,7 +38,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
             return GoogleMap(
               buildingsEnabled: true,
               indoorViewEnabled: true,
-              trafficEnabled: true,
+              trafficEnabled:false,
               compassEnabled: true,
               mapToolbarEnabled: true,
               mapType: controller.mapType.value,
@@ -46,6 +49,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
               onMapCreated: controller.onMapCreated,
               markers: controller.markers.toSet(),
               polylines: controller.polylines.toSet(),
+
             );
           }),
 
@@ -137,24 +141,24 @@ class HistoryRouteRecordScreen extends StatelessWidget {
                     value: controller.driver == null
                         ? '-'
                         : controller.driver.toString()),
-                const SizedBox(
-                  width: 53,
+                SizedBox(
+                  width: Get.width * 0.08,
                 ),
                 _buildSecondRowItems(
                     label: "Latitude",
                     value: controller.latitude == null
                         ? '-'
                         : "${controller.latitude.toString()}°"),
-                const SizedBox(
-                  width: 53,
+                SizedBox(
+                  width: Get.width * 0.08,
                 ),
                 _buildSecondRowItems(
                     label: "Longitude",
                     value: controller.longitude == null
                         ? '-'
                         : "${controller.longitude.toString()}°"),
-                const SizedBox(
-                  width: 53,
+                SizedBox(
+                  width: Get.width * 0.08,
                 ),
                 _buildSecondRowItems(
                     label: "Altitude",
@@ -212,24 +216,24 @@ class HistoryRouteRecordScreen extends StatelessWidget {
                     value: controller.driver == null
                         ? '-'
                         : controller.driver.toString()),
-                const SizedBox(
-                  width: 56,
+                SizedBox(
+                  width: Get.width * 0.08,
                 ),
                 _buildSecondRowItems(
                     label: "Latitude",
                     value: controller.latitude == null
                         ? '-'
                         : "${controller.latitude.toString()}°"),
-                const SizedBox(
-                  width: 56,
+                SizedBox(
+                  width: Get.width * 0.08,
                 ),
                 _buildSecondRowItems(
                     label: "Longitude",
                     value: controller.longitude == null
                         ? '-'
                         : "${controller.longitude.toString()}°"),
-                const SizedBox(
-                  width: 56,
+                SizedBox(
+                  width: Get.width * 0.08,
                 ),
                 _buildSecondRowItems(
                     label: "Altitude",
@@ -324,7 +328,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
             "Fuel consumption :",
             style: TextStyle(
                 color: Colors.black.withValues(alpha: 0.65),
-                fontSize: 10,
+                fontSize: 12,
                 fontWeight: FontWeight.w500),
           ),
           const SizedBox(
@@ -335,7 +339,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
                 ? '-'
                 : controller.fuelConsumption.toString(),
             style: const TextStyle(
-                color: Colors.black, fontSize: 10, fontWeight: FontWeight.w600),
+                color: Colors.black, fontSize: 11, fontWeight: FontWeight.w600),
           ),
           const SizedBox(
             height: 6,
@@ -504,7 +508,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
           "$label:",
           style: TextStyle(
               color: Colors.black.withValues(alpha: 0.65),
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w500),
         ),
         const SizedBox(
@@ -513,7 +517,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-              color: Colors.black, fontSize: 10, fontWeight: FontWeight.w600),
+              color: Colors.black, fontSize: 11, fontWeight: FontWeight.w600),
         ),
       ],
     );
@@ -527,7 +531,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
           "$label:",
           style: TextStyle(
               color: Colors.black.withValues(alpha: 0.65),
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w500),
         ),
         const SizedBox(
@@ -536,7 +540,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-              color: Colors.black, fontSize: 10, fontWeight: FontWeight.w600),
+              color: Colors.black, fontSize: 11, fontWeight: FontWeight.w600),
         ),
       ],
     );
@@ -554,7 +558,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
           startLabel,
           style: TextStyle(
               color: Colors.black.withValues(alpha: 0.65),
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w500),
         ),
         const SizedBox(
@@ -563,7 +567,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
         Text(
           startTime,
           style: const TextStyle(
-              color: Colors.black, fontSize: 10, fontWeight: FontWeight.w600),
+              color: Colors.black, fontSize: 11, fontWeight: FontWeight.w600),
         ),
         const SizedBox(
           height: 10,
@@ -572,7 +576,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
           startLocation,
           overflow: TextOverflow.clip,
           style: const TextStyle(
-              color: Colors.black, fontSize: 10, fontWeight: FontWeight.w600),
+              color: Colors.black, fontSize: 11, fontWeight: FontWeight.w600),
         ),
       ],
     );
@@ -590,7 +594,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
           endLabel,
           style: TextStyle(
               color: Colors.black.withValues(alpha: 0.65),
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w500),
         ),
         const SizedBox(
@@ -599,7 +603,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
         Text(
           endTime,
           style: const TextStyle(
-              color: Colors.black, fontSize: 10, fontWeight: FontWeight.w600),
+              color: Colors.black, fontSize: 11, fontWeight: FontWeight.w600),
         ),
         const SizedBox(
           height: 10,
@@ -608,9 +612,55 @@ class HistoryRouteRecordScreen extends StatelessWidget {
           endLocation,
           overflow: TextOverflow.clip,
           style: const TextStyle(
-              color: Colors.black, fontSize: 10, fontWeight: FontWeight.w600),
+              color: Colors.black, fontSize: 11, fontWeight: FontWeight.w600),
         ),
       ],
     );
   }
+
+  //we can also use this
+  // Wrap(
+  // spacing: 16,
+  // runSpacing: 12,
+  // children: [
+  // _responsiveItem("Driver", controller.driver ?? "-"),
+  // _responsiveItem("Latitude", "${controller.latitude ?? "-"}°"),
+  // _responsiveItem("Longitude", "${controller.longitude ?? "-"}°"),
+  // _responsiveItem("Altitude", "${controller.altitude ?? "-"}m"),
+  // ],
+  // )
+
+
+// Widget _responsiveItem(String label, String value) {
+  //   return SizedBox(
+  //     width: Get.width / 2.3, // 👈 2 items per row
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       children: [
+  //         Text(
+  //           "$label:",
+  //           style: TextStyle(
+  //             fontSize: 11,
+  //             fontWeight: FontWeight.w500,
+  //             color: Colors.black.withOpacity(0.65),
+  //           ),
+  //         ),
+  //         const SizedBox(height: 2),
+  //         Text(
+  //           value,
+  //           maxLines: 2,
+  //           overflow: TextOverflow.ellipsis,
+  //           style: const TextStyle(
+  //             fontSize: 12,
+  //             fontWeight: FontWeight.w600,
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
+
+
 }
+
+

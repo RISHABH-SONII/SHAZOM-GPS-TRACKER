@@ -19,7 +19,15 @@ class SendCommandScreen extends StatelessWidget {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Get.back(),
+
+            onPressed: () {
+              // print("canPop => ${Get.key.currentState?.canPop()}");
+              // print("isDialogOpen => ${Get.isDialogOpen}");
+              // print("isBottomSheetOpen => ${Get.isBottomSheetOpen}");
+              Get.back();
+
+
+          }
         ),
         title: const Text(
           'Send Command',

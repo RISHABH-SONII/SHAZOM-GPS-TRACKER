@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:shazomgps/app/modules/Geofences_module/Geofences_module_binding/Geofences_module_binding.dart';
 import 'package:shazomgps/app/modules/add_alerts_module/add_alerts_module_binding.dart';
 import 'package:shazomgps/app/modules/add_alerts_module/add_alerts_module_page.dart';
 import 'package:shazomgps/app/modules/alerts_module/alerts_binding.dart';
@@ -10,6 +11,7 @@ import 'package:shazomgps/app/modules/report_category_module/report_category_mod
 import 'package:shazomgps/app/modules/report_category_module/report_category_module_screen.dart';
 import 'package:shazomgps/app/modules/report_category_module/report_module/report_module_binding.dart';
 import 'package:shazomgps/app/modules/report_category_module/report_module/report_module_screen.dart';
+import 'package:shazomgps/app/modules/services_module/Services_module_page/Services_module_page.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/events_page/events_page_binding.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/events_page/events_page_screen.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/history_page/components/record_page/history_route_record_binding.dart';
@@ -29,6 +31,7 @@ import 'package:shazomgps/app/modules/vehicle_info_module/vehicle_info_page.dart
 
 import '../../app/modules/login_screen_module/login_screen_bindings.dart';
 import '../../app/modules/login_screen_module/login_screen_page.dart';
+import '../modules/Geofences_module/Geofences_module_page/Geofences_module_page.dart';
 import '../modules/alerts_module/alerts_module_page.dart';
 
 part './app_routes.dart';
@@ -114,5 +117,17 @@ abstract class AppPages {
       page: () => EditAlertsModulePage(),
       binding: EditAlertsModuleBinding(),
     ),
+    GetPage(
+      name: Routes.geofenceScreen,
+      page: () => GeofencesModulePage(),
+        binding:GeofencesModuleBinding()
+    ),
+    GetPage(
+      name: Routes.servicesScreen,
+      page: () => ServicesModulePage(),
+      // binding: ServicesModuleBinding(), //
+    ),
+
+
   ];
 }

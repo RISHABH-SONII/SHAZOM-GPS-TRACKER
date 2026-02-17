@@ -108,7 +108,7 @@ class HistoryRouteRecordController extends GetxController {
           // Last item
           endLocation = getEndLocation();
         }
-        
+
         // Use the first point as initial camera position - with null check
         if (startLocation != null) {
           cameraPosition.value = CameraPosition(
@@ -240,12 +240,12 @@ class HistoryRouteRecordController extends GetxController {
   }
 
   Future<BitmapDescriptor> _loadAndResizeMarker(
-    String assetPath,
-    int width,
-    int height,
-  ) async {
+      String assetPath,
+      int width,
+      int height,
+      ) async {
     final ByteData data =
-        await DefaultAssetBundle.of(Get.context!).load(assetPath);
+    await DefaultAssetBundle.of(Get.context!).load(assetPath);
     final Uint8List bytes = data.buffer.asUint8List();
 
     // Decode and resize the image
@@ -261,109 +261,89 @@ class HistoryRouteRecordController extends GetxController {
 
     return BitmapDescriptor.fromBytes(resizedData!.buffer.asUint8List());
   }
+  bool _isSamePoint(LatLng a, LatLng b) {
+    return a.latitude == b.latitude && a.longitude == b.longitude;
+  }
+
+  LatLng _offsetPoint(LatLng point) {
+    return LatLng(
+      point.latitude + 0.00015,
+      point.longitude + 0.00015,
+    );
+  }
+
 
   void _createPolylineAndMarkers() {
     if (innerItems == null || innerItems!.isEmpty) return;
 
-    // Create polyline points
     final polylinePoints = innerItems!
         .map((item) => LatLng(item.latitude, item.longitude))
         .toList();
 
-    // Create polyline
-    final polyline = Polyline(
-      polylineId: PolylineId(
-          'route_${deviceId}_${DateTime.now().millisecondsSinceEpoch}'),
-      points: polylinePoints,
-      color: Colors.blue,
-      width: 2,
-      geodesic: true,
-    );
+    // ✅ POLYLINE (always full route)
+    polylines.value = {
+      Polyline(
+        polylineId: PolylineId('route_$deviceId'),
+        points: polylinePoints,
+        color: const Color(0xFF2E7D32),
+        width: 5,
+        geodesic: true,
+      )
+    };
 
-    // ✅ Replace instead of add
-    polylines.value = {polyline};
-
-    // Create markers set
     final markersSet = <Marker>{};
 
-    if (status == 1) {
-      // Driving mode - show start and end markers
-      final startPoint = polylinePoints.first;
-      final startMarker = Marker(
-        markerId: MarkerId('start_${deviceId}'),
+    final startPoint = polylinePoints.first;
+    final endPoint = polylinePoints.last;
+
+    final bool samePoint = _isSamePoint(startPoint, endPoint);
+
+    // 🟢 START MARKER (always green)
+    markersSet.add(
+      Marker(
+        markerId: MarkerId('start_$deviceId'),
         position: startPoint,
         icon: startMarkerIcon ??
             BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
-        infoWindow: InfoWindow(title: 'Start Location'),
-      );
+        infoWindow: const InfoWindow(
+          title: 'Trip Start',
+          snippet: 'Vehicle started from here',
+        ),
+      ),
+    );
 
-      final endPoint = polylinePoints.last;
-      final endMarker = Marker(
-        markerId: MarkerId('end_${deviceId}'),
-        position: endPoint,
+    // 🔴 END MARKER
+    markersSet.add(
+      Marker(
+        markerId: MarkerId('end_$deviceId'),
+        position: samePoint ? _offsetPoint(endPoint) : endPoint,
         icon: endMarkerIcon ??
             BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
-        infoWindow: InfoWindow(title: 'End Location'),
-      );
+        infoWindow: InfoWindow(
+          title: 'Trip End',
+          snippet: samePoint
+              ? 'Vehicle returned to start location'
+              : 'Vehicle stopped here',
+        ),
+      ),
+    );
 
-      markersSet.addAll({startMarker, endMarker});
-    } else if (status == 2) {
-      // Parking mode - show parking marker at the last position
-      final parkingPoint = polylinePoints.last;
-      final parkingMarker = Marker(
-        markerId: MarkerId('parking_${deviceId}'),
-        position: parkingPoint,
-        icon: parkingMarkerIcon ??
-            BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),
-        infoWindow: InfoWindow(title: 'Parking Location'),
+    // 🚗 PARKING (only when status == 2)
+    if (status == 2) {
+      markersSet.add(
+        Marker(
+          markerId: MarkerId('parking_$deviceId'),
+          position: samePoint ? _offsetPoint(endPoint) : endPoint,
+          icon: parkingMarkerIcon ??
+              BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),
+          infoWindow: const InfoWindow(title: 'Parking'),
+        ),
       );
-      markersSet.add(parkingMarker);
-    } else if (status == 3) {
-      final greenFlagPoint = polylinePoints.first;
-      final greenFlagMarker = Marker(
-        markerId: MarkerId('greenFlag_${deviceId}'),
-        position: greenFlagPoint,
-        icon: greenFlagMarkerIcon ??
-            BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
-        infoWindow: InfoWindow(title: 'Starting Point Location'),
-      );
-      markersSet.add(greenFlagMarker);
-    } else if (status == 4) {
-      final redFlagPoint = polylinePoints.last;
-      final redFlagMarker = Marker(
-        markerId: MarkerId('redFlag_${deviceId}'),
-        position: redFlagPoint,
-        icon: redFlagMarkerIcon ??
-            BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
-        infoWindow: InfoWindow(title: 'Starting Point Location'),
-      );
-      markersSet.add(redFlagMarker);
     }
 
-    // ✅ Replace instead of addAll
     markers.value = markersSet;
-
-    // // Create start marker
-    // final startPoint = polylinePoints.first;
-    // final startMarker = Marker(
-    //   markerId: MarkerId('start_${deviceId}'),
-    //   position: startPoint,
-    //   icon: startMarkerIcon ??
-    //       BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
-    // );
-    //
-    // // Create end marker
-    // final endPoint = polylinePoints.last;
-    // final endMarker = Marker(
-    //   markerId: MarkerId('end_${deviceId}'),
-    //   position: endPoint,
-    //   icon: endMarkerIcon ??
-    //       BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
-    // );
-    //
-    // // ✅ Replace instead of addAll
-    // markers.value = {startMarker, endMarker};
   }
+
 
   void onMapCreated(GoogleMapController controller) {
     mapController = controller;
@@ -427,5 +407,6 @@ class HistoryRouteRecordController extends GetxController {
       print('Geocoding error: $e');
       return 'Error loading address';
     }
+
   }
 }

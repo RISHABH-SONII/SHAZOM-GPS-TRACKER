@@ -359,6 +359,7 @@ class ReportModuleScreen extends StatelessWidget {
 
   BoxDecoration _cardDecoration() => BoxDecoration(
         color: Colors.white,
+
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(

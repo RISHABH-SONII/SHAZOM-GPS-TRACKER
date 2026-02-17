@@ -3,13 +3,22 @@ import 'package:get/get.dart';
 
 import '../../../theme/app_colors.dart';
 import '../Geofences_module_controller/Geofences_module_controller.dart';
-import 'add_geofence_buttomsheet.dart';
+import 'add_geofence_map.dart';
 
 class GeofencesModulePage extends StatelessWidget {
-  final GeofencesModuleController controller = Get.put(GeofencesModuleController());
+  late double lat;
+  late double lng;
+  var vehicle;
+
+
+  final GeofencesModuleController controller
+  = Get.put(GeofencesModuleController());
 
   @override
   Widget build(BuildContext context) {
+    // print('Vehicle argument: $vehicle');
+    // print('API response: ${response.items}');
+
     return Scaffold(
       backgroundColor: const Color(0xfff8f8f8),
       appBar: AppBar(
@@ -32,15 +41,15 @@ class GeofencesModulePage extends StatelessWidget {
             child: Center(
               child: controller.isLoading.value
                   ? const Text(
-                      'No Geofence data found',
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 16,
-                      ),
-                    )
+                'No Geofence data found',
+                style: TextStyle(
+                  color: Colors.grey,
+                  fontSize: 16,
+                ),
+              )
                   : const CircularProgressIndicator(
-                      color: ApplicationColors.lightRed,
-                    ),
+                color: ApplicationColors.lightRed,
+              ),
             ),
           );
         } else {
@@ -58,9 +67,9 @@ class GeofencesModulePage extends StatelessWidget {
                     borderOnForeground: true,
                     child: ListTile(
                       onTap: () {
-                        controller.togglePolygonMode(true);
+                        controller.togglePolygonMode(false);
                         controller.geofenceDetails(geofence);
-                        showGeofenceBottomSheet(
+                        showGeofenceMap(
                           context,
                         );
                       },
@@ -225,15 +234,15 @@ class GeofencesModulePage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Obx(() => Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: TextField(
-                            controller: controller.nameController,
-                            decoration: InputDecoration(
-                              labelText: "Name (Required)",
-                              errorText: controller.nameError.value,
-                            ),
-                          ),
-                        )),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: TextField(
+                        controller: controller.nameController,
+                        decoration: InputDecoration(
+                          labelText: "Name (Required)",
+                          errorText: controller.nameError.value,
+                        ),
+                      ),
+                    )),
                   ],
                 ),
               ),
@@ -242,13 +251,13 @@ class GeofencesModulePage extends StatelessWidget {
 
               // Select Polygon Color
               Obx(() => Container(
-                    width: 350,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: controller.selectedPolygonColor.value,
-                      shape: BoxShape.rectangle,
-                    ),
-                  )),
+                width: 350,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: controller.selectedPolygonColor.value,
+                  shape: BoxShape.rectangle,
+                ),
+              )),
               InkWell(
                 onTap: () => _showColorPicker(context),
                 child: Padding(
@@ -289,7 +298,7 @@ class GeofencesModulePage extends StatelessWidget {
                 onTap: () {
                   controller.togglePolygonMode(false);
 
-                  showGeofenceBottomSheet(context);
+                  showGeofenceMap(context);
                 },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
@@ -386,12 +395,12 @@ class GeofencesModulePage extends StatelessWidget {
           children: [
             // Color preview
             Obx(() => Container(
-                  width: double.infinity,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    color: controller.selectedPolygonColor.value,
-                  ),
-                )),
+              width: double.infinity,
+              height: 100,
+              decoration: BoxDecoration(
+                color: controller.selectedPolygonColor.value,
+              ),
+            )),
 
             const SizedBox(height: 15),
 

@@ -133,7 +133,7 @@ class HomeScreenModulePage extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.only(
-                    right: 16.0,
+                    right: 14.0,
                   ),
                   child: Obx(() => Container(
                         height: 45,
@@ -1125,17 +1125,17 @@ Widget _buildQuickLinkItem(String title, IconData icon, Color color) {
       borderRadius: BorderRadius.circular(8),
     ),
     child: SingleChildScrollView(
-      child: Row(
+      child: Column(
         children: [
-          const SizedBox(
-            width: 5,
-          ),
+          // const SizedBox(
+          //   width: 4,
+          // ),
           Icon(
             icon,
             color: color,
             size: 20,
           ),
-          const SizedBox(width: 4),
+          const SizedBox(height: 5),
           Text(
             title,
             textAlign: TextAlign.center,

@@ -108,6 +108,8 @@ class _VehicleInfoPageState extends State<VehicleInfoPage> with WidgetsBindingOb
                 ),
               ),
               const SizedBox(
+
+
                 height: 20,
               ),
               // Search TextField (appears when searching)

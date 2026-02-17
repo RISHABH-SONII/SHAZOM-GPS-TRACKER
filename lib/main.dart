@@ -101,6 +101,7 @@ class MyApp extends StatelessWidget {
     }
 
     return GetMaterialApp(
+
       debugShowCheckedModeBanner: false,
       initialRoute: initialRoute,
       getPages: AppPages.routes,

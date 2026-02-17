@@ -216,8 +216,8 @@ class ReportModuleController extends GetxController {
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12)),
                     ),
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text(
+                    onPressed: () =>Get.back()
+,                    child: const Text(
                       'Done',
                       style: TextStyle(
                         color: Colors.white,

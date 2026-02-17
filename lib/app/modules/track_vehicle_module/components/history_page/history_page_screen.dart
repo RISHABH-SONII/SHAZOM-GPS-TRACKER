@@ -78,7 +78,9 @@ class HistoryPageScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: ApplicationColors.lightRed,
         leading: InkWell(
-          onTap: Get.back,
+          onTap: (){
+            Get.back();
+          },
           child: const Icon(Icons.arrow_back, size: 24, color: Colors.white),
         ),
         title: Text(

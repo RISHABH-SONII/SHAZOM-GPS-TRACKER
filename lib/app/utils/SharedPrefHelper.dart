@@ -311,6 +311,7 @@ class SharedPrefHelper {
       await saveLatestItemForDevice(vehicleItem.id!, convertedItem);
       print('SharedPrefHelper: Cached vehicle data for device ${vehicleItem.id}');
     }
+
   }
 
 // // Save latest vehicle response

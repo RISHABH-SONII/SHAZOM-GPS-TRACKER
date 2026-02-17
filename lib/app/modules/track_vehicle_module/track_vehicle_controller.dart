@@ -17,11 +17,28 @@ import 'package:shazomgps/app/networking/dio_interceptor.dart';
 import 'package:shazomgps/app/routes/app_pages.dart';
 import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
 import 'package:shazomgps/app/utils/snackBar.dart';
+import 'package:geolocator/geolocator.dart';
 
 class TrackController extends GetxController {
+// Bottom sheet controller
+  final DraggableScrollableController sheetController =
+      DraggableScrollableController();
+// ===== EXTRA DETAILS about vehicle on bottomsheet =====
+  final showExtraDetails = true.obs;
+
+// ---------- GEOFENCE ----------
+  final RxBool geofenceEnabled = false.obs;
+  final Rx<LatLng?> geofenceCenter = Rx<LatLng?>(null);
+  final RxDouble geofenceRadius = 150.0.obs; // meters
+
+  final RxSet<Circle> geofenceCircles = <Circle>{}.obs;
+  final RxBool isInsideGeofence = false.obs;
 
   final RxInt currentVehicleIndex = 0.obs;
   List<vehicleResponse.Items> _navVehicles = [];
+
+//bottom sheet on scroll expand
+  RxBool isSheetVisible = true.obs;
 
   // ---------- lifecycle & network ----------
   Timer? _timer;
@@ -59,8 +76,20 @@ class TrackController extends GetxController {
   final odoMeterValue = 0.obs;
   final currentSpeed = 0.0.obs;
   final distanceTraveled = 0.0.obs;
-  final mileage = 0.obs;
   final engineStatus = false.obs;
+
+  // Statistics
+  final stopDuration = '-'.obs;
+  final idleDuration = '-'.obs;
+  final todayDistance = '0'.obs;
+
+// Sensors
+  final ignitionStatus = '-'.obs;
+  final vehicleBattery = '-'.obs;
+  final mileage = 0.obs;
+  final gsmSignal = '-'.obs;
+  final satelliteCount = '-'.obs;
+  final ecoScore = '-'.obs;
 
   // ---------- location & status ----------
   final currentAddress = ''.obs;
@@ -128,10 +157,10 @@ class TrackController extends GetxController {
   }
 
   void changeVehicle(int delta) async {
-    if(delta == 1) {
+    if (delta == 1) {
       print("Down pressed");
     }
-    if(delta == -1) {
+    if (delta == -1) {
       print("Up pressed");
     }
     if (_navVehicles.isEmpty) {
@@ -153,36 +182,39 @@ class TrackController extends GetxController {
       );
       return;
     }
-      // stop previous polling
-      _timer?.cancel();
-      _timer = null;
+    // stop previous polling
+    _timer?.cancel();
+    _timer = null;
 
-      // update current selection
-      currentVehicleIndex.value = next;
-      vehicleItem = _navVehicles[next];
-      await SharedPrefHelper.cacheVehicleDataForTracking(vehicleItem!);
+    // update current selection
+    currentVehicleIndex.value = next;
+    vehicleItem = _navVehicles[next];
+    await SharedPrefHelper.cacheVehicleDataForTracking(vehicleItem!);
 
-      final id = vehicleItem!.id!;
-      final lat = vehicleItem!.deviceData?.traccar?.lastValidLatitude ?? vehicleItem!.deviceData?.lastValidLatitude ?? vehicleItem!.lat;
-      final lng = vehicleItem!.deviceData?.traccar?.lastValidLongitude ?? vehicleItem!.deviceData?.lastValidLongitude ?? vehicleItem!.lng;
+    final id = vehicleItem!.id!;
+    final lat = vehicleItem!.deviceData?.traccar?.lastValidLatitude ??
+        vehicleItem!.deviceData?.lastValidLatitude ??
+        vehicleItem!.lat;
+    final lng = vehicleItem!.deviceData?.traccar?.lastValidLongitude ??
+        vehicleItem!.deviceData?.lastValidLongitude ??
+        vehicleItem!.lng;
 
-      // derive the "status group" from iconColor (because list contains mixed types)
-      final cat = _getCategoryByColorName(vehicleItem!.iconColor ?? "grey");
-      groupName = cat;
+    // derive the "status group" from iconColor (because list contains mixed types)
+    final cat = _getCategoryByColorName(vehicleItem!.iconColor ?? "grey");
+    groupName = cat;
 
-      // show cached instantly (marker/polyline color comes from groupName in updateFromLastRecord)
-      await _loadCachedData(id, cat);
+    // show cached instantly (marker/polyline color comes from groupName in updateFromLastRecord)
+    await _loadCachedData(id, cat);
 
-      // start polling only for Running
-      if (cat == "Running") {
-        _fetchLoop(id, cat);
-        _timer = Timer.periodic(const Duration(seconds: 2), (_) => _fetchLoop(id, cat));
-      }
-      // ✅ small delay so UI feels smooth after map move
-      await Future.delayed(const Duration(milliseconds: 2000));
-
+    // start polling only for Running
+    if (cat == "Running") {
+      _fetchLoop(id, cat);
+      _timer = Timer.periodic(
+          const Duration(seconds: 2), (_) => _fetchLoop(id, cat));
+    }
+    // ✅ small delay so UI feels smooth after map move
+    await Future.delayed(const Duration(milliseconds: 2000));
   }
-
 
   Future<void> loadData(Map<String, dynamic>? args) async {
     // nav list
@@ -192,6 +224,7 @@ class TrackController extends GetxController {
     }
     vehicleItem = args?["vehicle"] as vehicleResponse.Items?;
     groupName = args?["groupName"];
+
 
     // compute current index
     if (_navVehicles.isNotEmpty && vehicleItem?.id != null) {
@@ -217,12 +250,14 @@ class TrackController extends GetxController {
       final id = vehicleItem!.id!;
       if (groupName == "Running") {
         _fetchLoop(id, groupName!);
-        _timer = Timer.periodic(const Duration(seconds: 2), (_) => _fetchLoop(id, groupName!));
+        _timer = Timer.periodic(
+            const Duration(seconds: 2), (_) => _fetchLoop(id, groupName!));
       } else if (groupName == "All") {
         final iconColor = vehicleItem!.iconColor;
-        final filteredGroupNameByIconColor = _getCategoryByColorName(iconColor!);
+        final filteredGroupNameByIconColor =
+            _getCategoryByColorName(iconColor!);
         if (filteredGroupNameByIconColor == "Running") {
-        _loadCachedData(id, filteredGroupNameByIconColor);
+          _loadCachedData(id, filteredGroupNameByIconColor);
           _fetchLoop(id, filteredGroupNameByIconColor);
           _timer = Timer.periodic(
             const Duration(seconds: 2),
@@ -327,10 +362,16 @@ class TrackController extends GetxController {
         'name': vehicleItem?.name,
       });
     }
+
     if (label == "More") {
+      debugPrint(" Passing to MorePage → groupName: $groupName");
       Get.toNamed(Routes.morePageScreen, arguments: {
         'id': vehicleItem?.id,
         'name': vehicleItem?.name,
+        'groupName':groupName,
+        'vehicle': vehicleItem,
+        'lat': currentLocation.value?.latitude,
+        'lng': currentLocation.value?.longitude,
       });
     }
     // Handle bottom navigation
@@ -340,7 +381,8 @@ class TrackController extends GetxController {
   Future<void> _loadCachedData(int vehicleId, String groupName) async {
     final cached = await SharedPrefHelper.getLatestItemForDevice(vehicleId);
     if (cached != null) {
-      await _updateVehicleData(cached, /*updateFromLastRecord*/ true, groupName);
+      await _updateVehicleData(
+          cached, /*updateFromLastRecord*/ true, groupName);
     } else {
       // nothing to show—optional: clear map / show message
       markers.clear();
@@ -357,7 +399,8 @@ class TrackController extends GetxController {
       _setLoadingState(true);
       final token = await _getValidToken();
 
-      final response = await _apiClient.getLatestDevices("en", token, vehicleId);
+      final response =
+          await _apiClient.getLatestDevices("en", token, vehicleId);
       if (response.items != null && response.items!.isNotEmpty) {
         final latest = response.items!.firstWhere(
           (it) => it.id == vehicleId,
@@ -383,7 +426,8 @@ class TrackController extends GetxController {
         await _updateVehicleData(cached, true, groupName);
       }
     } on TimeoutException {
-      SnackBarHelper.showSnackbar(title: 'Timeout', message: 'Request took too long');
+      SnackBarHelper.showSnackbar(
+          title: 'Timeout', message: 'Request took too long');
       final cached = await SharedPrefHelper.getLatestItemForDevice(vehicleId);
       if (cached != null) {
         await _updateVehicleData(cached, true, groupName);
@@ -397,12 +441,30 @@ class TrackController extends GetxController {
   }
 
   // --------------- data -> UI ---------------
+  //get values from api
+  String _getSensorValue(
+    List<dynamic> sensors,
+    String type, {
+    String fallback = '-',
+  }) {
+    final s = sensors.cast<Map?>().firstWhere(
+          (e) => e?['type']?.toString().toLowerCase() == type,
+          orElse: () => null,
+        );
+    return s?['value']?.toString() ?? fallback;
+  }
   Future<void> _updateVehicleData(
       latestUpdate.Items d, bool updateFromLastRecord, String groupName) async {
     if (d == null) return;
 
+
     latestUpdateModel = d;
     vehicleName.value = d.deviceData?.name ?? '';
+
+    //statics data
+    stopDuration.value = d.stopDuration ?? '-';
+    idleDuration.value = d.stopDuration ?? '-';
+    todayDistance.value = (d.totalDistance ?? 0).toStringAsFixed(1);
 
     // sensors (safe)
     List<dynamic> sensorsList = [];
@@ -411,6 +473,18 @@ class TrackController extends GetxController {
         sensorsList = jsonDecode(d.sensors as String);
       } catch (_) {}
     }
+    ignitionStatus.value = _getSensorValue(sensorsList, 'ignition');
+    vehicleBattery.value = _getSensorValue(sensorsList, 'battery');
+    gsmSignal.value = _getSensorValue(sensorsList, 'gsm');
+    satelliteCount.value = _getSensorValue(sensorsList, 'satellites');
+    ecoScore.value = _getSensorValue(sensorsList, 'numerical');
+
+// mileage
+    final mil = sensorsList.cast<Map?>().firstWhere(
+          (s) => s?['type']?.toString().toLowerCase() == 'odometer',
+      orElse: () => null,
+    );
+    mileage.value = ((mil?['val'] as num?)?.toInt()) ?? 0;
 
     // odometer
     final odo = sensorsList.cast<Map?>().firstWhere(
@@ -420,20 +494,18 @@ class TrackController extends GetxController {
     odoMeterValue.value = ((odo?['val'] as num?)?.toInt()) ?? 0;
 
     // numeric fields
-    currentSpeed.value = (updateFromLastRecord ? 0.0 : d.speed?.toDouble()) ?? 0.0;
+    currentSpeed.value =
+        (updateFromLastRecord ? 0.0 : d.speed?.toDouble()) ?? 0.0;
     distanceTraveled.value = d.totalDistance ?? 0.0;
-    engineStatus.value = (updateFromLastRecord ? false : d.engineStatus) ?? false;
+
+    engineStatus.value =
+        (updateFromLastRecord ? false : d.engineStatus) ?? false;
 
     // times
     deviceTime.value = d.deviceData?.traccar?.deviceTime ?? '';
     serverTime.value = d.deviceData?.traccar?.serverTime ?? '';
 
-    // mileage
-    final mil = sensorsList.cast<Map?>().firstWhere(
-          (s) => s?['type']?.toString().toLowerCase() == 'mileage',
-          orElse: () => null,
-        );
-    mileage.value = ((mil?['val'] as num?)?.toInt()) ?? 0;
+
 
     // address (reverse geo only if we have top-level lat/lng)
     if (d.lat != null && d.lng != null) {
@@ -461,14 +533,18 @@ class TrackController extends GetxController {
 
     final newLocation = LatLng(lastLat, lastLng);
     currentLocation.value = newLocation;
+    if (geofenceEnabled.value) {
+      checkGeofenceStatus();
+    }
 
     // ---- Tail polyline points ----
     final tailPoints = _extractTailPoints(d);
 
     // ---- Marker rotation from course ----
-    final rotationDeg =
-        (d.course?.toDouble() ?? d.deviceData?.traccar?.course?.toDouble() ?? 0.0)
-            .clamp(0.0, 360.0);
+    final rotationDeg = (d.course?.toDouble() ??
+            d.deviceData?.traccar?.course?.toDouble() ??
+            0.0)
+        .clamp(0.0, 360.0);
 
     // ---- Marker (custom arrow) ----
     markers.removeWhere((m) => m.markerId.value == 'current_location');
@@ -476,6 +552,7 @@ class TrackController extends GetxController {
     final assetPath = _arrowAssetFor(
         updateFromLastRecord ? getColor(groupName) : d.iconColor,
         engineOn: d.engineStatus == true);
+
     final arrowIcon = await bitmapFromAsset(assetPath,
         targetWidth: 52); // your helper (cached internally)
 
@@ -505,7 +582,10 @@ class TrackController extends GetxController {
 
     final points = tailPoints.length >= 2
         ? tailPoints
-        : <LatLng>[LatLng(lastLat, lastLng), LatLng(lastLat + 0.0006, lastLng + 0.0006)];
+        : <LatLng>[
+            LatLng(lastLat, lastLng),
+            LatLng(lastLat + 0.0006, lastLng + 0.0006)
+          ];
 
     polylines.value = {
       Polyline(
@@ -669,7 +749,8 @@ class TrackController extends GetxController {
     //     CameraPosition(target: target, zoom: zoom, bearing: bearing, tilt: 0);
     final camPos = CameraPosition(target: target, zoom: zoom);
     try {
-      await mapController!.animateCamera(CameraUpdate.newCameraPosition(camPos));
+      await mapController!
+          .animateCamera(CameraUpdate.newCameraPosition(camPos));
       cameraPosition.value = camPos;
       _lastAnimatedTarget = target;
       _lastAnimatedBearing = bearing;
@@ -687,7 +768,10 @@ class TrackController extends GetxController {
     final lat1 = _deg2rad(a.latitude);
     final lat2 = _deg2rad(b.latitude);
     final h = math.sin(dLat / 2) * math.sin(dLat / 2) +
-        math.cos(lat1) * math.cos(lat2) * math.sin(dLon / 2) * math.sin(dLon / 2);
+        math.cos(lat1) *
+            math.cos(lat2) *
+            math.sin(dLon / 2) *
+            math.sin(dLon / 2);
     return 2 * R * math.asin(math.sqrt(h));
   }
 
@@ -712,7 +796,8 @@ class TrackController extends GetxController {
       } catch (_) {}
     }
     if (pts.isEmpty) {
-      final lp = d.deviceData?.traccar?.latestPositions ?? d.deviceData?.latestPositions;
+      final lp = d.deviceData?.traccar?.latestPositions ??
+          d.deviceData?.latestPositions;
       if (lp != null && lp.isNotEmpty) {
         for (final pair in lp.split(';')) {
           final parts = pair.split('/');
@@ -854,6 +939,63 @@ class TrackController extends GetxController {
 //     default:       return 'assets/images/vehicle/navigatorIcons/navigator_grey.png';
 //   }
 // }
+
+  //for geofence button
+  void toggleGeofence() {
+    if (currentLocation.value == null) return;
+
+    geofenceEnabled.toggle();
+
+    if (geofenceEnabled.value) {
+      geofenceCenter.value = currentLocation.value;
+
+      geofenceCircles.value = {
+        Circle(
+          circleId: const CircleId("vehicle_geofence"),
+          center: geofenceCenter.value!,
+          radius: geofenceRadius.value, // 👈 small radius
+          strokeColor: Colors.blue,
+          strokeWidth: 2,
+          fillColor: Colors.blue.withOpacity(0.15), // 👈 Google Maps style
+        )
+      };
+
+      // 👇 THIS is what makes it look Google-like
+      mapController?.animateCamera(
+        CameraUpdate.newLatLngZoom(
+          geofenceCenter.value!,
+          17, // 👈 IMPORTANT (16–17)
+        ),
+      );
+
+      checkGeofenceStatus();
+    } else {
+      geofenceCircles.clear();
+    }
+  }
+
+  void checkGeofenceStatus() {
+    if (geofenceCenter.value == null || currentLocation.value == null) return;
+
+    final distance = Geolocator.distanceBetween(
+      geofenceCenter.value!.latitude,
+      geofenceCenter.value!.longitude,
+      currentLocation.value!.latitude,
+      currentLocation.value!.longitude,
+    );
+
+    final inside = distance <= geofenceRadius.value;
+
+    if (inside != isInsideGeofence.value) {
+      isInsideGeofence.value = inside;
+
+      if (inside) {
+        print("🚗 ENTERED geofence");
+      } else {
+        print("🚗 EXITED geofence");
+      }
+    }
+  }
 }
 
 // import 'dart:async';

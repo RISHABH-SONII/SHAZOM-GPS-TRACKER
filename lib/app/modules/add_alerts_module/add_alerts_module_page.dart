@@ -17,6 +17,8 @@ class AddAlertsModulePage extends StatelessWidget {
         titleSpacing: 6,
         leading: InkWell(
           onTap: (){
+            debugPrint('Back tapped, isLoading=${controller.isLoading.value}');
+
             Get.back(result: true);
           },
           child:

@@ -23,7 +23,7 @@ class Device {
   final String? engineHours;
   final String? engineIdle;
   final String? engineWork;
-  final dynamic? fuelConsumption;
+  final dynamic fuelConsumption;
 
   Device({
     required this.distanceSum,
