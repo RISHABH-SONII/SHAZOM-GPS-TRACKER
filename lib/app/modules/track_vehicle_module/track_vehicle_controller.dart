@@ -64,6 +64,12 @@ class TrackController extends GetxController {
   double? _lastAnimatedBearing;
   DateTime? _lastCamAt;
 
+  // ── Geocoding cache ──────────────────────────────────────────────────────
+  // Re-geocode only when the vehicle has moved more than this distance (metres).
+  static const double _geocodeThresholdMeters = 50.0;
+  LatLng? _lastGeocodedLocation;
+  String  _lastGeocodedAddress  = '';
+
   // ---------- UI state ----------
   vehicleResponse.Items? vehicleItem;
   String? groupName;
@@ -158,10 +164,10 @@ class TrackController extends GetxController {
 
   void changeVehicle(int delta) async {
     if (delta == 1) {
-      print("Down pressed");
+      debugPrint("Down pressed");
     }
     if (delta == -1) {
-      print("Up pressed");
+      debugPrint("Up pressed");
     }
     if (_navVehicles.isEmpty) {
       SnackBarHelper.showSnackbar(
@@ -185,6 +191,10 @@ class TrackController extends GetxController {
     // stop previous polling
     _timer?.cancel();
     _timer = null;
+
+    // Reset geocoding cache so the new vehicle gets a fresh address immediately.
+    _lastGeocodedLocation = null;
+    _lastGeocodedAddress  = '';
 
     // update current selection
     currentVehicleIndex.value = next;
@@ -220,7 +230,9 @@ class TrackController extends GetxController {
     // nav list
     final nav = args?["allVehicles"];
     if (nav is List) {
-      _navVehicles = nav.cast<vehicleResponse.Items>();
+      // R1 #12: .cast<T>() is lazy and throws on first bad element at runtime.
+      // whereType silently skips non-matching elements instead.
+      _navVehicles = nav.whereType<vehicleResponse.Items>().toList();
     }
     vehicleItem = args?["vehicle"] as vehicleResponse.Items?;
     groupName = args?["groupName"];
@@ -375,7 +387,7 @@ class TrackController extends GetxController {
       });
     }
     // Handle bottom navigation
-    print('$label navigation pressed');
+    debugPrint('$label navigation pressed');
   }
 
   Future<void> _loadCachedData(int vehicleId, String groupName) async {
@@ -411,16 +423,19 @@ class TrackController extends GetxController {
       }
     } on DioException catch (e) {
       // Handle connectivity errors silently to avoid repeated snackbars
-      var errorMessage = DioInterceptor.getCustomErrorMessage(e);
-      print('TrackController: API Error - $errorMessage');
+      final msg = DioInterceptor.getCustomErrorMessage(e);
+      debugPrint('TrackController: API Error - $msg');
 
       // Only show snackbar for non-connectivity errors
-      if (!errorMessage.toLowerCase().contains('network') &&
-          !errorMessage.toLowerCase().contains('connection')) {
+      if (!msg.toLowerCase().contains('network') &&
+          !msg.toLowerCase().contains('connection')) {
         DioInterceptor.handleApiError(e);
       }
 
-      errorMessage = errorMessage;
+      // Update the reactive field so the UI can show an error state.
+      // Previously: `var errorMessage = ...` shadowed the RxString field,
+      // and `errorMessage = errorMessage` was a no-op self-assignment (R1 #4).
+      errorMessage.value = msg;
       final cached = await SharedPrefHelper.getLatestItemForDevice(vehicleId);
       if (cached != null) {
         await _updateVehicleData(cached, true, groupName);
@@ -447,7 +462,8 @@ class TrackController extends GetxController {
     String type, {
     String fallback = '-',
   }) {
-    final s = sensors.cast<Map?>().firstWhere(
+    // R1 #12: whereType is safe; .cast() throws at iteration time on bad elements
+    final s = sensors.whereType<Map?>().firstWhere(
           (e) => e?['type']?.toString().toLowerCase() == type,
           orElse: () => null,
         );
@@ -455,7 +471,7 @@ class TrackController extends GetxController {
   }
   Future<void> _updateVehicleData(
       latestUpdate.Items d, bool updateFromLastRecord, String groupName) async {
-    if (d == null) return;
+    // R1 #13: removed dead `if (d == null) return` — d is non-nullable here.
 
 
     latestUpdateModel = d;
@@ -463,6 +479,8 @@ class TrackController extends GetxController {
 
     //statics data
     stopDuration.value = d.stopDuration ?? '-';
+    // NOTE: The API Items model has no separate idleDuration field.
+    // Both show stopDuration until the backend exposes idle time.
     idleDuration.value = d.stopDuration ?? '-';
     todayDistance.value = (d.totalDistance ?? 0).toStringAsFixed(1);
 
@@ -480,14 +498,14 @@ class TrackController extends GetxController {
     ecoScore.value = _getSensorValue(sensorsList, 'numerical');
 
 // mileage
-    final mil = sensorsList.cast<Map?>().firstWhere(
+    final mil = sensorsList.whereType<Map?>().firstWhere(
           (s) => s?['type']?.toString().toLowerCase() == 'odometer',
       orElse: () => null,
     );
     mileage.value = ((mil?['val'] as num?)?.toInt()) ?? 0;
 
     // odometer
-    final odo = sensorsList.cast<Map?>().firstWhere(
+    final odo = sensorsList.whereType<Map?>().firstWhere(
           (s) => s?['type']?.toString().toLowerCase() == 'odometer',
           orElse: () => null,
         );
@@ -507,9 +525,10 @@ class TrackController extends GetxController {
 
 
 
-    // address (reverse geo only if we have top-level lat/lng)
+    // address — only reverse-geocode when the vehicle has moved > 50 m.
+    // This prevents up to 30 geocoding API calls per minute during live tracking.
     if (d.lat != null && d.lng != null) {
-      currentAddress.value = await getAddressFromLatLng(d.lat!, d.lng!);
+      await _maybeUpdateAddress(d.lat!, d.lng!);
     } else {
       currentAddress.value = d.address ?? '';
     }
@@ -751,7 +770,11 @@ class TrackController extends GetxController {
     try {
       await mapController!
           .animateCamera(CameraUpdate.newCameraPosition(camPos));
-      cameraPosition.value = camPos;
+      // NOTE: cameraPosition.value is NOT updated here anymore.
+      // The view captures it once at build time as a non-reactive snapshot
+      // for initialCameraPosition (which GoogleMap only reads once at creation).
+      // Updating it every 2 seconds was causing the entire GoogleMap Obx to
+      // rebuild on every GPS tick.
       _lastAnimatedTarget = target;
       _lastAnimatedBearing = bearing;
       _lastCamAt = now;
@@ -815,6 +838,29 @@ class TrackController extends GetxController {
   Color _colorFromHex(String hex) {
     final cleaned = hex.replaceAll('#', '');
     return Color(int.parse('FF$cleaned', radix: 16));
+  }
+
+  /// Updates [currentAddress] only when the vehicle has moved more than
+  /// [_geocodeThresholdMeters] from the last geocoded point.
+  /// This throttles reverse-geocoding from every 2 s to only on meaningful movement.
+  Future<void> _maybeUpdateAddress(double lat, double lng) async {
+    final newLoc = LatLng(lat, lng);
+
+    // If we have a cached address and the vehicle hasn't moved far, reuse it.
+    if (_lastGeocodedLocation != null &&
+        _haversineMeters(_lastGeocodedLocation!, newLoc) < _geocodeThresholdMeters) {
+      // Restore the cached address in case it was cleared (e.g. vehicle switch).
+      if (currentAddress.value.isEmpty && _lastGeocodedAddress.isNotEmpty) {
+        currentAddress.value = _lastGeocodedAddress;
+      }
+      return; // Skip the network call — vehicle hasn't moved enough.
+    }
+
+    // Vehicle has moved (or first run) — fetch a fresh address.
+    final address = await getAddressFromLatLng(lat, lng);
+    _lastGeocodedLocation = newLoc;
+    _lastGeocodedAddress  = address;
+    currentAddress.value  = address;
   }
 
   Future<String> getAddressFromLatLng(double lat, double lng) async {
@@ -956,7 +1002,7 @@ class TrackController extends GetxController {
           radius: geofenceRadius.value, // 👈 small radius
           strokeColor: Colors.blue,
           strokeWidth: 2,
-          fillColor: Colors.blue.withOpacity(0.15), // 👈 Google Maps style
+          fillColor: Colors.blue.withValues(alpha: 0.15), // 👈 Google Maps style
         )
       };
 
@@ -990,9 +1036,9 @@ class TrackController extends GetxController {
       isInsideGeofence.value = inside;
 
       if (inside) {
-        print("🚗 ENTERED geofence");
+        debugPrint("🚗 ENTERED geofence");
       } else {
-        print("🚗 EXITED geofence");
+        debugPrint("🚗 EXITED geofence");
       }
     }
   }
@@ -1074,7 +1120,7 @@ class TrackController extends GetxController {
 //     super.onInit();
 //     final args = Get.arguments;
 //     vehicleItem = args["vehicle"];
-//     print(
+//     debugPrint(
 //         "Vehicle data fetched in track screen ::: ${vehicleItem?.toJson()}");
 //
 //     if (vehicleItem?.id != null) {
@@ -1103,10 +1149,10 @@ class TrackController extends GetxController {
 //
 //   Future<void> getLatestUpdate(int vehicleId) async {
 //     try {
-//       print("vehicleId for fetching api data ::: $vehicleId");
+//       debugPrint("vehicleId for fetching api data ::: $vehicleId");
 //       _setLoadingState(true);
 //       final token = await _getValidToken();
-//       print("Login token vehicle info ::: $token");
+//       debugPrint("Login token vehicle info ::: $token");
 //
 //       final response =
 //           await _apiClient.getLatestDevices("en", token, vehicleId);
@@ -1114,7 +1160,7 @@ class TrackController extends GetxController {
 //       if (response.items != null && response.items!.isNotEmpty) {
 //         await _updateVehicleData(response,false);
 //       } else {
-//         print("No items in API response. Loading from SharedPreferences...");
+//         debugPrint("No items in API response. Loading from SharedPreferences...");
 //         final savedData = await SharedPrefHelper.getLatestResponse()
 //             as latestUpdate.GetDeviceLatest?;
 //         if (savedData != null) {

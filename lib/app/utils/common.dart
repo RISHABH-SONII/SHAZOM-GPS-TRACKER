@@ -29,7 +29,7 @@ class CommonWidget {
         ? Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: ApplicationColors.darkGreen.withOpacity(0.5),
+              color: ApplicationColors.darkGreen.withValues(alpha: 0.5),
             ),
             padding: const EdgeInsets.all(1),
             child: const Icon(Icons.circle,
@@ -39,7 +39,7 @@ class CommonWidget {
             ? Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: ApplicationColors.lightYellow.withOpacity(0.3),
+                  color: ApplicationColors.lightYellow.withValues(alpha: 0.3),
                 ),
                 padding: const EdgeInsets.all(1),
                 child: const Icon(Icons.circle,
@@ -49,7 +49,7 @@ class CommonWidget {
                 ? Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: ApplicationColors.lightBlue2.withOpacity(0.5),
+                      color: ApplicationColors.lightBlue2.withValues(alpha: 0.5),
                     ),
                     padding: const EdgeInsets.all(1),
                     child: const Icon(Icons.circle,
@@ -59,7 +59,7 @@ class CommonWidget {
                     ? Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: ApplicationColors.darkOrange.withOpacity(0.3),
+                          color: ApplicationColors.darkOrange.withValues(alpha: 0.3),
                         ),
                         padding: const EdgeInsets.all(1),
                         child: const Icon(Icons.circle,
@@ -70,7 +70,7 @@ class CommonWidget {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color:
-                                  ApplicationColors.lightBlue2.withOpacity(0.3),
+                                  ApplicationColors.lightBlue2.withValues(alpha: 0.3),
                             ),
                             padding: const EdgeInsets.all(1),
                             child: const Icon(Icons.circle,
@@ -81,7 +81,7 @@ class CommonWidget {
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: ApplicationColors.lightBlack
-                                      .withOpacity(0.3),
+                                      .withValues(alpha: 0.3),
                                 ),
                                 padding: const EdgeInsets.all(1),
                                 child: const Icon(Icons.circle,
@@ -93,7 +93,7 @@ class CommonWidget {
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: ApplicationColors.lightBlack
-                                          .withOpacity(0.3),
+                                          .withValues(alpha: 0.3),
                                     ),
                                     padding: const EdgeInsets.all(1),
                                     child: const Icon(Icons.circle,
@@ -104,7 +104,7 @@ class CommonWidget {
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: ApplicationColors.lightRed2
-                                          .withOpacity(0.3),
+                                          .withValues(alpha: 0.3),
                                     ),
                                     padding: const EdgeInsets.all(1),
                                     child: const Icon(Icons.circle,
@@ -127,7 +127,7 @@ class CommonWidget {
           BoxShadow(
             offset: const Offset(1, 13),
             blurRadius: 10,
-            color: Colors.black.withOpacity(.1),
+            color: Colors.black.withValues(alpha: .1),
           ),
         ],
         border: Border.all(

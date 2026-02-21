@@ -33,7 +33,8 @@ class EventsPageController extends GetxController {
   }
 
   // ---------- UI formatting ----------
-  String formatDateForUI(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
+  static final _dateFmt = DateFormat('yyyy-MM-dd'); // R2 #14: cached
+  String formatDateForUI(DateTime d) => _dateFmt.format(d);
 
   String formatTimeForUI(BuildContext context, TimeOfDay? t) {
     if (t == null) return '—';
@@ -42,7 +43,7 @@ class EventsPageController extends GetxController {
   }
 
   // ---------- Storage formatting ----------
-  String storageDate(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
+  String storageDate(DateTime d) => _dateFmt.format(d);
 
   String storageFromTime() => _timeToHmsOrDefault(fromTime.value, '00:00:01');
 
@@ -125,12 +126,12 @@ class EventsPageController extends GetxController {
       if (response != null) {
         final parsed = HistoryModel.fromJson(response);
         data.assign(parsed);
-        print("Fetched ${data.length} outer items");
+        debugPrint("Fetched ${data.length} outer items");
       } else {
         data.clear();
       }
     } catch (e) {
-      print("error ::: $e");
+      debugPrint("error ::: $e");
       SnackBarHelper.showSnackbar(title: "Error", message: "Failed to fetch history");
       data.clear();
     } finally {

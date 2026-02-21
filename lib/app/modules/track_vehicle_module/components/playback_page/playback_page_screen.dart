@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -23,7 +25,10 @@ class PlaybackPageScreen extends StatefulWidget {
 class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
   final controller = Get.put(PlaybackPageController());
   bool _hasShownInitialCalendar = false;
-  late ScrollController _dateListScrollController; // Add scroll controller back to UI
+  late ScrollController _dateListScrollController;
+  // Debounce timer — prevents stacked API calls when the user taps through
+  // the date chip strip quickly (Issue #6).
+  Timer? _dateSelectDebounce;
 
   @override
   void initState() {
@@ -35,15 +40,15 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
     // Set deviceId and vehicleName immediately if provided
     if (widget.deviceId != null) {
       controller.deviceId = widget.deviceId;
-      print("PlaybackPageScreen - Device ID set from widget: ${widget.deviceId}");
+      debugPrint("PlaybackPageScreen - Device ID set from widget: ${widget.deviceId}");
     }
     if (widget.vehicleName != null) {
       controller.vehicleName.value = widget.vehicleName!;
-      print("PlaybackPageScreen - Vehicle name set from widget: ${widget.vehicleName}");
+      debugPrint("PlaybackPageScreen - Vehicle name set from widget: ${widget.vehicleName}");
     }
     if (widget.info != null) {
       controller.info?.value = widget.info!;
-      print("PlaybackPageScreen - Vehicle name set from widget: ${widget.vehicleName}");
+      debugPrint("PlaybackPageScreen - Vehicle name set from widget: ${widget.vehicleName}");
     }
 
     // Show calendar bottom sheet after the widget is built
@@ -57,7 +62,8 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
 
   @override
   void dispose() {
-    _dateListScrollController.dispose(); // Dispose scroll controller
+    _dateSelectDebounce?.cancel();
+    _dateListScrollController.dispose();
     super.dispose();
   }
 
@@ -348,7 +354,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
 
                             // Clear all snackbars
                             // Get.closeAllSnackbars();
-                      // print(Get.key.currentState?.canPop());
+                      // debugPrint(Get.key.currentState?.canPop());
                       //
                       Get.back();
 
@@ -424,7 +430,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                   fontWeight: FontWeight.bold,
                   shadows: [
                     Shadow(
-                      color: Colors.blue.withOpacity(0.5),
+                      color: Colors.blue.withValues(alpha: 0.5),
                       blurRadius: 4,
                       offset: const Offset(0, 1),
                     ),
@@ -513,7 +519,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
           Container(
             height: 30,
             width: 1,
-            color: Colors.blue.withOpacity(0.3),
+            color: Colors.blue.withValues(alpha: 0.3),
           ),
           const SizedBox(width: 12),
           Row(
@@ -529,7 +535,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                   fontWeight: FontWeight.bold,
                   shadows: [
                     Shadow(
-                      color: Colors.blue.withOpacity(0.5),
+                      color: Colors.blue.withValues(alpha: 0.5),
                       blurRadius: 4,
                       offset: const Offset(0, 1),
                     ),
@@ -554,7 +560,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
           boxShadow: [
             BoxShadow(
               color: (controller.isPlaying.value ? Colors.grey : Colors.grey)
-                  .withOpacity(0.3),
+                  .withValues(alpha: 0.3),
               blurRadius: 8,
               offset: const Offset(0, 4),
             ),
@@ -594,7 +600,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                 activeTrackColor: Colors.blue,
                 inactiveTrackColor: Colors.grey.shade300,
                 thumbColor: Colors.blue,
-                overlayColor: Colors.blue.withOpacity(0.2),
+                overlayColor: Colors.blue.withValues(alpha: 0.2),
                 valueIndicatorColor: Colors.blue,
                 tickMarkShape: SliderTickMarkShape.noTickMark,
               ),
@@ -607,9 +613,19 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                 inactiveColor: Colors.blue.shade100,
                 label: "${controller.playbackSpeed.value}x",
                 onChanged: (value) {
+                  // Update the reactive value immediately so the label and
+                  // tick marks reflect the new speed while dragging.
                   int newValue = value.round();
                   if (newValue < 1) newValue = 1;
                   controller.playbackSpeed.value = newValue;
+                  // NOTE: timer restart intentionally moved to onChangeEnd
+                  // to avoid stop/start on every tiny drag movement (R2 #11).
+                },
+                onChangeEnd: (value) {
+                  // Restart the timer only once the user lifts their finger.
+                  // Firing stopPlayback+startPlayback on every onChanged tick
+                  // left a window where both the old and new timers existed
+                  // simultaneously, causing double-speed animation (R2 #11).
                   if (controller.isPlaying.value) {
                     controller.stopPlayback();
                     controller.startPlayback();
@@ -708,13 +724,20 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                             margin: const EdgeInsets.only(right: 8),
                             child: GestureDetector(
                               onTap: () {
-                                // Update selection immediately for instant UI feedback
+                                // Update selection + scroll immediately for
+                                // instant visual feedback.
                                 controller.updateSelectedDate(date);
-                                // Then call API
-                                controller.getPlayBackHistory(
-                                    deviceId: controller.deviceId);
-                                // Scroll to the selected date
                                 _scrollToSelectedDate();
+
+                                // Debounce the API call so rapid taps through
+                                // the date strip don't stack concurrent
+                                // getPlayBackHistory() requests (Issue #6).
+                                _dateSelectDebounce?.cancel();
+                                _dateSelectDebounce = Timer(
+                                  const Duration(milliseconds: 400),
+                                  () => controller.getPlayBackHistory(
+                                      deviceId: controller.deviceId),
+                                );
                               },
                               child: Obx(() {
                                 // Check if this date is selected by comparing with selectedDate - now inside Obx
@@ -936,16 +959,16 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
   }
 
   Widget _buildHistoryItemWithNavigation(HistoryListItem item) {
-    print('ITEM MESSAGE : ${item.message ?? "null"} ${item.eventType}');
+    debugPrint('ITEM MESSAGE : ${item.message ?? "null"} ${item.eventType}');
     return InkWell(
       onTap: () {
-        print('Tapped ${item.eventType} ${item.status}');
+        debugPrint('Tapped ${item.eventType} ${item.status}');
 
         // Use the originalOuterItem reference directly instead of searching by status
         if (item.originalOuterItem != null &&
             item.originalOuterItem!.innerItems.isNotEmpty) {
           final outerItem = item.originalOuterItem!;
-          print(
+          debugPrint(
               'Route tapped ${outerItem.status} with ${outerItem.innerItems.length} inner items');
 
           // Get device data from historyData if available
@@ -979,13 +1002,13 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
           });
         } else {
           // Add debugging information
-          print('originalOuterItem: ${item.originalOuterItem != null}');
+          debugPrint('originalOuterItem: ${item.originalOuterItem != null}');
           if (item.originalOuterItem != null) {
-            print('innerItems.length: ${item.originalOuterItem!.innerItems.length}');
+            debugPrint('innerItems.length: ${item.originalOuterItem!.innerItems.length}');
           }
 
           // Fallback: Find the corresponding OuterItems from the historyData
-          print('Falling back to status-based matching for status: ${item.status}');
+          debugPrint('Falling back to status-based matching for status: ${item.status}');
           if (controller.historyData.isNotEmpty) {
             final history = controller.historyData.first;
             OuterItems? matchedOuterItem;
@@ -999,7 +1022,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                     outerItem.show.contains(item.time) ||
                     outerItem.show.contains(item.date)) {
                   matchedOuterItem = outerItem;
-                  print('Found specific match by time/date for status: ${item.status}');
+                  debugPrint('Found specific match by time/date for status: ${item.status}');
                   break;
                 } else if (matchedOuterItem == null) {
                   // Keep the first match as fallback
@@ -1009,7 +1032,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
             }
 
             if (matchedOuterItem != null) {
-              print(
+              debugPrint(
                   'Fallback match found: ${matchedOuterItem.status} with ${matchedOuterItem.innerItems.length} inner items');
 
               // Navigate to history route record screen with the matched OuterItem data
@@ -1034,10 +1057,10 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                 'fuelConsumptionDeviceData': history.deviceData.fuelConsumption,
               });
             } else {
-              print('No matching outerItem found for status: ${item.status}');
+              debugPrint('No matching outerItem found for status: ${item.status}');
             }
           } else {
-            print('No historyData available for fallback matching');
+            debugPrint('No historyData available for fallback matching');
           }
         }
       },
@@ -1393,7 +1416,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
         borderRadius: BorderRadius.circular(50),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withValues(alpha: 0.2),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -1453,19 +1476,3 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
     }
   }
 }
-
-/*Widget _rightPlayButton() {
-  return Obx(
-        () => IconButton(
-      icon: Icon(!controller.isPlaying.value ? Icons.play_arrow_rounded : Icons.pause,
-          color: !controller.isPlaying.value ? Colors.white : Colors.white, size: 32),
-      onPressed: () {
-        if (controller.isPlaying.value) {
-          controller.stopPlayback();
-        } else {
-          controller.startPlayback();
-        }
-      },
-    ),
-  );
-}*/

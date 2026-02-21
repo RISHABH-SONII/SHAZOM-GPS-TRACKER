@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 class SetupModuleController extends GetxController {
@@ -26,11 +27,11 @@ class SetupModuleController extends GetxController {
   }
 
   void saveData() {
-    print(selectedDistanceUnit.value);
-    print(selectedCapacityUnit.value);
-    print(selectedAltitudeUnit.value);
-    print(selectedAltitudeUnit.value);
-    print(selectedAltitudeUnit.value);
+    debugPrint(selectedDistanceUnit.value);
+    debugPrint(selectedCapacityUnit.value);
+    debugPrint(selectedAltitudeUnit.value);
+    debugPrint(selectedAltitudeUnit.value);
+    debugPrint(selectedAltitudeUnit.value);
     Get.snackbar("Success", "Settings saved successfully", snackPosition: SnackPosition.TOP);
   }
 }

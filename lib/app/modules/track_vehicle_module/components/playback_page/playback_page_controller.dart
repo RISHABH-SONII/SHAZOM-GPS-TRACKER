@@ -41,12 +41,20 @@ class ApiRequestData {
 
 class ProcessedPlaybackData {
   final List<Map<String, dynamic>> routePointsJson;
-  final Map<String, dynamic>? rawHistoryData; // Add this line
+  final Map<String, dynamic>? rawHistoryData;
+  // R2 #7: pre-parsed history items built in the isolate.
+  // Each map holds all primitive HistoryListItem fields + 'outerItemJson' for
+  // reconstructing originalOuterItem cheaply on the main thread.
+  final List<Map<String, dynamic>>? historyItemsJson;
+  // Summary scalars extracted in the isolate (distance_sum, top_speed, etc.)
+  final Map<String, dynamic>? historyMetadata;
   final String? error;
 
   ProcessedPlaybackData({
     required this.routePointsJson,
-    this.rawHistoryData, // Add this line
+    this.rawHistoryData,
+    this.historyItemsJson,
+    this.historyMetadata,
     this.error,
   });
 }
@@ -135,7 +143,7 @@ class HistoryListItem {
         }
       }
     } catch (e) {
-      print("Error parsing datetime: $e");
+      debugPrint("Error parsing datetime: $e");
     }
 
     // Determine event type based on status
@@ -210,6 +218,13 @@ class HistoryListItem {
 enum HistoryEventType { drive, stop, start, end, event }
 
 class PlaybackPageController extends GetxController {
+  /// Base interval in ms for 1× playback speed (R2 #13).
+  /// At speed N the interval is [_kPlaybackBaseMs] ~/ N milliseconds.
+  static const int _kPlaybackBaseMs = 1000;
+
+  /// Cached date formatter — avoids re-constructing DateFormat on each call (R2 #14).
+  static final _dateFmt = DateFormat('yyyy-MM-dd');
+
   // Custom marker icons
   BitmapDescriptor? startMarkerIcon;
   BitmapDescriptor? endMarkerIcon;
@@ -267,6 +282,10 @@ class PlaybackPageController extends GetxController {
   final Rx<MapType> mapType = MapType.normal.obs;
   final RxBool showMapOptions = false.obs;
 
+  // Guard flag: set to true in onClose() so async tasks (e.g. address geocoding)
+  // can bail out instead of writing to an already-disposed controller.
+  bool _disposed = false;
+
   @override
   Future<void> onInit() async {
     super.onInit();
@@ -275,31 +294,44 @@ class PlaybackPageController extends GetxController {
     // Don't generate date list initially - it will be created after first API call
 
     final args = Get.arguments;
-    print("PlaybackPageController - Received arguments: $args");
+    debugPrint("PlaybackPageController - Received arguments: $args");
 
     if (args != null) {
       vehicleName.value = args['name'] ?? '-';
       deviceId = args['id'];
-      print("PlaybackPageController - Device ID from args: $deviceId");
-      print("PlaybackPageController - Vehicle name: ${vehicleName.value}");
+      debugPrint("PlaybackPageController - Device ID from args: $deviceId");
+      debugPrint("PlaybackPageController - Vehicle name: ${vehicleName.value}");
 
       // Check if the ID is actually null
       if (deviceId == null) {
-        print(
+        debugPrint(
             "PlaybackPageController - WARNING: Device ID is null in arguments!");
-        print("PlaybackPageController - Full arguments: $args");
+        debugPrint("PlaybackPageController - Full arguments: $args");
       }
     } else {
-      print("PlaybackPageController - No arguments received");
+      debugPrint("PlaybackPageController - No arguments received");
     }
 
-    // Only set fallback if deviceId is actually null
     if (deviceId == null) {
-      print("PlaybackPageController - Device ID is null, using fallback: 5513");
-      deviceId = 5513; // Default fallback
+      // No device ID was passed — show an error instead of silently loading
+      // data for a hardcoded test device (was 5513), which confused users.
+      debugPrint("PlaybackPageController - Device ID is null, cannot load playback");
+      errorMessage.value = 'No vehicle selected. Please go back and try again.';
+      return;
     } else {
-      print("PlaybackPageController - Using device ID: $deviceId");
+      debugPrint("PlaybackPageController - Using device ID: $deviceId");
     }
+  }
+
+  @override
+  void onClose() {
+    // ── Fix #5: cancel resources when the user navigates away ──────────────
+    // Without this, playbackTimer would keep firing Timer.periodic callbacks
+    // and mapController would leak the native GoogleMap platform view.
+    _disposed = true;
+    stopPlayback();           // cancels playbackTimer, sets isPlaying = false
+    mapController?.dispose(); // releases the native GoogleMap platform view
+    super.onClose();
   }
 
   void switchMapType() =>
@@ -343,7 +375,7 @@ class PlaybackPageController extends GetxController {
   ];
 
   Future<void> getPlayBackHistoryWithIsolate({
-    int? deviceId = 5513,
+    int? deviceId,
     bool? snapToRoad = true,
   }) async {
     try {
@@ -351,7 +383,7 @@ class PlaybackPageController extends GetxController {
       final token = await _getValidToken();
 
       if (kDebugMode) {
-        print("Starting API call and processing in isolate...");
+        debugPrint("Starting API call and processing in isolate...");
       }
 
       // Process everything in isolate - API call + data processing
@@ -370,7 +402,7 @@ class PlaybackPageController extends GetxController {
       }
 
       if (kDebugMode) {
-        print("Data processed, creating route points...");
+        debugPrint("Data processed, creating route points...");
       }
 
       // Convert processed data to RoutePoint objects
@@ -385,7 +417,7 @@ class PlaybackPageController extends GetxController {
       }).toList();
 
       if (kDebugMode) {
-        print("Route points created: ${routePoints.length}");
+        debugPrint("Route points created: ${routePoints.length}");
       }
 
       // Generate date list after successful API call (only if list is empty)
@@ -396,8 +428,18 @@ class PlaybackPageController extends GetxController {
       // Update UI with processed data
       await _updateUIWithRouteData(routePoints);
 
-      // Process history list items if raw data is available
-      if (processedData.rawHistoryData != null) {
+      // Apply history list items.
+      // R2 #7: prefer the pre-parsed isolate data (cheap field-mapping on main
+      // thread); fall back to full re-parse only if isolate data is absent.
+      if (processedData.historyItemsJson != null &&
+          processedData.historyMetadata != null &&
+          processedData.rawHistoryData != null) {
+        _applyProcessedHistoryItems(
+          processedData.historyItemsJson!,
+          processedData.historyMetadata!,
+          processedData.rawHistoryData!,
+        );
+      } else if (processedData.rawHistoryData != null) {
         _processHistoryListItems(processedData.rawHistoryData!);
       }
     } on DioException catch (e) {
@@ -408,7 +450,7 @@ class PlaybackPageController extends GetxController {
           title: 'Timeout', message: 'Request took too long');
     } catch (e) {
       if (kDebugMode) {
-        print("Error in getPlayBackHistoryWithIsolate: $e");
+        debugPrint("Error in getPlayBackHistoryWithIsolate: $e");
       }
       _handleError(e);
     } finally {
@@ -444,7 +486,7 @@ class PlaybackPageController extends GetxController {
       return result;
     } catch (e) {
       if (kDebugMode) {
-        print("Error in isolate processing: $e");
+        debugPrint("Error in isolate processing: $e");
       }
       return ProcessedPlaybackData(
         routePointsJson: [],
@@ -556,7 +598,7 @@ class PlaybackPageController extends GetxController {
         42, // Target height
       );
     } catch (e) {
-      print("Error loading custom PNG markers: $e");
+      debugPrint("Error loading custom PNG markers: $e");
       // Fallback to default markers if assets fail to load
       startMarkerIcon =
           BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen);
@@ -572,8 +614,12 @@ class PlaybackPageController extends GetxController {
     int width,
     int height,
   ) async {
+    // Guard: Get.context can be null if the widget unmounts before the first
+    // await resolves. Fall back to the default marker instead of crashing.
+    final ctx = Get.context;
+    if (ctx == null) return BitmapDescriptor.defaultMarker;
     final ByteData data =
-        await DefaultAssetBundle.of(Get.context!).load(assetPath);
+        await DefaultAssetBundle.of(ctx).load(assetPath);
     final Uint8List bytes = data.buffer.asUint8List();
 
     // Decode and resize the image
@@ -639,7 +685,7 @@ class PlaybackPageController extends GetxController {
           CameraUpdate.newLatLngZoom(routePoint.position, 16),
         );
       } catch (e) {
-        print("Camera animation failed: $e");
+        debugPrint("Camera animation failed: $e");
       }
     }
   }
@@ -652,7 +698,7 @@ class PlaybackPageController extends GetxController {
 
     playbackTimer?.cancel();
     final interval = Duration(
-      milliseconds: (1000 ~/ playbackSpeed.value),
+      milliseconds: (_kPlaybackBaseMs ~/ playbackSpeed.value),
     );
     playbackTimer = Timer.periodic(interval, (timer) {
       if (currentPlaybackIndex.value < playbackPoints.length - 1) {
@@ -690,7 +736,7 @@ class PlaybackPageController extends GetxController {
 
   void _handleError(dynamic error) {
     errorMessage.value = error.toString();
-    print('Error Message : ${errorMessage.value}');
+    debugPrint('Error Message : ${errorMessage.value}');
     SnackBarHelper.showSnackbar(title: 'Error', message: error.toString());
   }
 
@@ -748,7 +794,7 @@ class PlaybackPageController extends GetxController {
     final end = start.add(const Duration(hours: 2));
 
     // Formatters
-    final dateFormatter = DateFormat('yyyy-MM-dd');
+    final dateFormatter = _dateFmt;
     final timeFormatter = DateFormat('HH:mm:ss');
 
     // Assign values
@@ -825,7 +871,7 @@ class PlaybackPageController extends GetxController {
         0); // Changed from 12:00 to 00:00
     final endDateTime = DateTime(date.year, date.month, date.day, 23, 59, 0);
 
-    final dateFormatter = DateFormat('yyyy-MM-dd');
+    final dateFormatter = _dateFmt;
     final timeFormatter = DateFormat('HH:mm:ss');
 
     startDate.value = dateFormatter.format(startDateTime);
@@ -854,6 +900,66 @@ class PlaybackPageController extends GetxController {
     var result = input.split(' ').take(2).join(' ');
     return result;
   }
+
+  // ── R2 #7: fast path ─────────────────────────────────────────────────────
+  // Called when the isolate already did the heavy parsing + sorting.
+  // Main thread only does cheap field-mapping (no loops over raw JSON,
+  // no date string parsing, no custom sort).
+  void _applyProcessedHistoryItems(
+    List<Map<String, dynamic>> itemsJson,
+    Map<String, dynamic> metadata,
+    Map<String, dynamic> rawData,
+  ) {
+    try {
+      // Apply summary scalars
+      distanceSum.value = metadata['distance_sum']?.toString() ?? '-';
+      topSpeedDeviceData.value = metadata['top_speed']?.toString() ?? '-';
+      moveDuration.value = metadata['move_duration'] == null
+          ? '-'
+          : splitValues(metadata['move_duration'].toString());
+      stopDuration.value = metadata['stop_duration'] == null
+          ? '-'
+          : splitValues(metadata['stop_duration'].toString());
+
+      // Reconstruct HistoryModel for historyData (needed by timeline widget)
+      final historyModel = HistoryModel.fromJson(rawData);
+      historyData.assign(historyModel);
+
+      // Rebuild HistoryListItem list from the pre-parsed isolate maps.
+      // The only non-trivial call here is OuterItems.fromJson() for
+      // originalOuterItem — all other fields are direct map reads.
+      final items = itemsJson.map((map) {
+        final outerItemJson = map['outerItemJson'] as Map<String, dynamic>?;
+        final parsedMs = map['parsedDateTimeMs'] as int?;
+        return HistoryListItem(
+          id: map['id'] as String,
+          date: map['date'] as String,
+          time: map['time'] as String,
+          duration: map['duration'] as String,
+          distance: map['distance'] as String?,
+          averageSpeed: map['averageSpeed'] as String?,
+          maxSpeed: map['maxSpeed'] as String?,
+          keyDuration: map['keyDuration'] as String?,
+          address: map['address'] as String,
+          eventType: HistoryEventType.values[map['eventTypeIndex'] as int],
+          status: map['status'] as int,
+          parsedDateTime:
+              parsedMs != null ? DateTime.fromMillisecondsSinceEpoch(parsedMs) : null,
+          originalOuterItem:
+              outerItemJson != null ? OuterItems.fromJson(outerItemJson) : null,
+          message: map['message'] as String?,
+        );
+      }).toList();
+
+      _processAddressesAsync(items);
+      historyListItems.assignAll(items);
+    } catch (e) {
+      debugPrint("Error applying processed history items: $e");
+      // Fall back to full re-parse if reconstruction fails
+      _processHistoryListItems(rawData);
+    }
+  }
+  // ── end R2 #7 ─────────────────────────────────────────────────────────────
 
   void _processHistoryListItems(Map<String, dynamic> rawData) {
     try {
@@ -928,17 +1034,59 @@ class PlaybackPageController extends GetxController {
 
       historyListItems.assignAll(items);
     } catch (e) {
-      print("Error processing history list items: $e");
+      debugPrint("Error processing history list items: $e");
     }
   }
 
-  // Add this method to process addresses asynchronously
+  // Process addresses concurrently in batches of 5.
+  //
+  // Fixes two issues at once:
+  //   Issue #2 — sequential geocoding: each call used to await the previous
+  //              one, so 20 items × 2 calls = 40 API calls in series.
+  //              Now up to 5 tasks run concurrently → up to 5× faster.
+  //   Issue #3 — O(n²) indexWhere: the index lookup was called inside the
+  //              loop, scanning the full list each time.
+  //              Now a single id→index map is built once (O(n)) and reused.
   Future<void> _processAddressesAsync(List<HistoryListItem> items) async {
-    for (int i = 0; i < items.length; i++) {
-      final item = items[i];
+    // ── Fix #3: build id→index map once (O(n)). Indices stay stable because
+    //    we only replace items, never insert or remove.
+    final indexMap = <String, int>{};
+    for (int i = 0; i < historyListItems.length; i++) {
+      indexMap[historyListItems[i].id] = i;
+    }
 
+    // O(1) helper that replaces an item's address using the pre-built map.
+    // Guards against writing to a disposed controller.
+    void updateAddress(String id, String newAddress) {
+      if (_disposed) return; // controller was closed while geocoding was in flight
+      final idx = indexMap[id];
+      if (idx == null) return;
+      final it = historyListItems[idx];
+      historyListItems[idx] = HistoryListItem(
+        id: it.id,
+        date: it.date,
+        time: it.time,
+        duration: it.duration,
+        distance: it.distance,
+        averageSpeed: it.averageSpeed,
+        maxSpeed: it.maxSpeed,
+        keyDuration: it.keyDuration,
+        address: newAddress,
+        eventType: it.eventType,
+        status: it.status,
+        parsedDateTime: it.parsedDateTime,
+        originalOuterItem: it.originalOuterItem,
+        message: it.message,
+      );
+    }
+
+    // ── Fix #2: collect all work as lazy task factories first, then
+    //    execute them in batches of 5 with Future.wait.
+    final taskFactories = <Future<void> Function()>[];
+
+    for (final item in items) {
       if (item.status == 1) {
-        // For driving events, process start and end addresses
+        // Driving event — geocode start & end concurrently inside one task.
         if (item.address.contains("Start:") && item.address.contains("End:")) {
           final startMatch =
               RegExp(r'Start: ([\d.-]+), ([\d.-]+)').firstMatch(item.address);
@@ -955,47 +1103,25 @@ class PlaybackPageController extends GetxController {
                 startLng != null &&
                 endLat != null &&
                 endLng != null) {
-              final startAddress =
-                  await getAddressFromLatLng(startLat, startLng);
-              final endAddress = await getAddressFromLatLng(endLat, endLng);
-
-              String finalAddress =
-                  "Start: ${startAddress.isNotEmpty ? startAddress : 'Unknown'}";
-              if (endAddress.isNotEmpty) {
-                finalAddress += " → End: $endAddress";
-              } else {
-                finalAddress += " → End: Unknown";
-              }
-
-              // Update the item in the list
-              final updatedItem = HistoryListItem(
-                id: item.id,
-                date: item.date,
-                time: item.time,
-                duration: item.duration,
-                distance: item.distance,
-                averageSpeed: item.averageSpeed,
-                maxSpeed: item.maxSpeed,
-                keyDuration: item.keyDuration,
-                address: finalAddress,
-                eventType: item.eventType,
-                status: item.status,
-                parsedDateTime: item.parsedDateTime,
-                originalOuterItem: item.originalOuterItem,
-                message: item.message, // Preserve the message field
-              );
-
-              // Update the item in the observable list
-              final index = historyListItems
-                  .indexWhere((element) => element.id == item.id);
-              if (index != -1) {
-                historyListItems[index] = updatedItem;
-              }
+              final itemId = item.id;
+              taskFactories.add(() async {
+                // start + end run concurrently within this single task
+                final results = await Future.wait([
+                  getAddressFromLatLng(startLat, startLng),
+                  getAddressFromLatLng(endLat, endLng),
+                ]);
+                final startAddr = results[0];
+                final endAddr = results[1];
+                final finalAddress =
+                    'Start: ${startAddr.isNotEmpty ? startAddr : 'Unknown'}'
+                    ' → End: ${endAddr.isNotEmpty ? endAddr : 'Unknown'}';
+                updateAddress(itemId, finalAddress);
+              });
             }
           }
         }
       } else {
-        // For other events, process single address
+        // Non-driving event — single geocoding call.
         if (item.address.startsWith("Lat:") && item.address.contains("Lng:")) {
           final latMatch = RegExp(r'Lat: ([\d.-]+)').firstMatch(item.address);
           final lngMatch = RegExp(r'Lng: ([\d.-]+)').firstMatch(item.address);
@@ -1005,37 +1131,29 @@ class PlaybackPageController extends GetxController {
             final lng = double.tryParse(lngMatch.group(1)!);
 
             if (lat != null && lng != null) {
-              final address = await getAddressFromLatLng(lat, lng);
-              if (address.isNotEmpty && address != 'Unknown Location') {
-                // Update the item in the list
-                final updatedItem = HistoryListItem(
-                  id: item.id,
-                  date: item.date,
-                  time: item.time,
-                  duration: item.duration,
-                  distance: item.distance,
-                  averageSpeed: item.averageSpeed,
-                  maxSpeed: item.maxSpeed,
-                  keyDuration: item.keyDuration,
-                  address: address,
-                  eventType: item.eventType,
-                  status: item.status,
-                  parsedDateTime: item.parsedDateTime,
-                  originalOuterItem: item.originalOuterItem,
-                  message: item.message, // Preserve the message field
-                );
-
-                // Update the item in the observable list
-                final index = historyListItems
-                    .indexWhere((element) => element.id == item.id);
-                if (index != -1) {
-                  historyListItems[index] = updatedItem;
+              final itemId = item.id;
+              taskFactories.add(() async {
+                final address = await getAddressFromLatLng(lat, lng);
+                if (address.isNotEmpty && address != 'Unknown Location') {
+                  updateAddress(itemId, address);
                 }
-              }
+              });
             }
           }
         }
       }
+    }
+
+    // Run in batches of 5 — respects geocoding rate limits while
+    // cutting total wait time dramatically vs. sequential execution.
+    // Each batch checks _disposed so we stop early if the user navigated away.
+    const batchSize = 5;
+    for (int i = 0; i < taskFactories.length; i += batchSize) {
+      if (_disposed) break; // user navigated away — stop issuing geocoding calls
+      final end = (i + batchSize).clamp(0, taskFactories.length);
+      await Future.wait(
+        taskFactories.sublist(i, end).map((factory) => factory()),
+      );
     }
   }
 
@@ -1123,9 +1241,74 @@ Future<ProcessedPlaybackData> _processApiAndDataInIsolate(
       return timeA.compareTo(timeB);
     });
 
+    // ── R2 #7: parse HistoryListItems here in the isolate ──────────────────
+    // Previously _processHistoryListItems() ran this loop on the main thread,
+    // causing a 1-2s UI freeze (spinner stops animating) for large datasets.
+    // Now the heavy work (OuterItems.fromJson × N, fromOuterItem string/date
+    // parsing, and the sort) all happen off-thread. The main thread only does
+    // a cheap field-mapping reconstruction.
+    final historyMetadata = <String, dynamic>{
+      'distance_sum': response['distance_sum'],
+      'top_speed': response['top_speed'],
+      'move_duration': response['move_duration'],
+      'stop_duration': response['stop_duration'],
+    };
+
+    final historyItemsJson = <Map<String, dynamic>>[];
+    if (response["items"] != null && response["items"] is List) {
+      final outerList = response["items"] as List;
+      for (int i = 0; i < outerList.length; i++) {
+        final outerItemJson = Map<String, dynamic>.from(outerList[i] as Map);
+        final outerItem = OuterItems.fromJson(outerItemJson);
+        final item = HistoryListItem.fromOuterItem(outerItem, i);
+        historyItemsJson.add({
+          'id': item.id,
+          'date': item.date,
+          'time': item.time,
+          'duration': item.duration,
+          'distance': item.distance,
+          'averageSpeed': item.averageSpeed,
+          'maxSpeed': item.maxSpeed,
+          'keyDuration': item.keyDuration,
+          'address': item.address,
+          // Store enum as int so it survives isolate serialisation
+          'eventTypeIndex': item.eventType.index,
+          'status': item.status,
+          // Store as ms-since-epoch (int) — DateTime is not directly sendable
+          'parsedDateTimeMs': item.parsedDateTime?.millisecondsSinceEpoch,
+          'message': item.message,
+          // Raw JSON map — main thread calls OuterItems.fromJson() on this to
+          // reconstruct originalOuterItem (needed for route-tap inner items)
+          'outerItemJson': outerItemJson,
+        });
+      }
+    }
+
+    // Sort: Start first, then by time, End last — mirrors _processHistoryListItems
+    // enum HistoryEventType { drive=0, stop=1, start=2, end=3, event=4 }
+    const startIdx = 2;
+    const endIdx = 3;
+    historyItemsJson.sort((a, b) {
+      final aType = a['eventTypeIndex'] as int;
+      final bType = b['eventTypeIndex'] as int;
+      if (aType == startIdx && bType != startIdx) return -1;
+      if (bType == startIdx && aType != startIdx) return 1;
+      if (aType == endIdx && bType != endIdx) return 1;
+      if (bType == endIdx && aType != endIdx) return -1;
+      final aMs = a['parsedDateTimeMs'] as int?;
+      final bMs = b['parsedDateTimeMs'] as int?;
+      if (aMs != null && bMs != null) return aMs.compareTo(bMs);
+      final timeA = '${a['date']} ${a['time']}';
+      final timeB = '${b['date']} ${b['time']}';
+      return timeA.compareTo(timeB);
+    });
+    // ── end R2 #7 ───────────────────────────────────────────────────────────
+
     return ProcessedPlaybackData(
       routePointsJson: routePointsJson,
-      rawHistoryData: response, // Add this line
+      rawHistoryData: response,
+      historyItemsJson: historyItemsJson,
+      historyMetadata: historyMetadata,
     );
   } catch (e) {
     return ProcessedPlaybackData(
@@ -1172,7 +1355,7 @@ DateTime? _parseTimeStringInIsolate(String timeStr) {
     }
   } catch (e) {
     if (kDebugMode) {
-      print("Error parsing time: $timeStr - $e");
+      debugPrint("Error parsing time: $timeStr - $e");
     }
   }
   return null;

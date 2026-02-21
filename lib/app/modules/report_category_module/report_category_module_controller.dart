@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:shazomgps/app/modules/report_category_module/models/report_type.dart';
 import 'package:shazomgps/app/networking/api_client.dart';
@@ -32,7 +33,7 @@ class ReportCategoryModuleController extends GetxController {
         throw 'User token not found. Please login again.';
       }
 
-      print('ReportCategoryController: Fetching reports from API');
+      debugPrint('ReportCategoryController: Fetching reports from API');
 
       // Call API
       final response = await _apiClient.getReports("en", token);
@@ -77,7 +78,7 @@ class ReportCategoryModuleController extends GetxController {
 
           //Assign filtered data
           reportTypes.assignAll(filteredTypes);
-          print(
+          debugPrint(
               'ReportCategoryController: Loaded ${filteredTypes.length} filtered report types');
         } else {
           throw 'Invalid response format: items.types not found';
@@ -89,12 +90,12 @@ class ReportCategoryModuleController extends GetxController {
       final errorMsg = DioInterceptor.getCustomErrorMessage(e);
       errorMessage.value = errorMsg;
       SnackBarHelper.showSnackbar(title: 'Error', message: errorMsg);
-      print('ReportCategoryController: DioException - $errorMsg');
+      debugPrint('ReportCategoryController: DioException - $errorMsg');
     } catch (e) {
       final errorMsg = e.toString();
       errorMessage.value = errorMsg;
       SnackBarHelper.showSnackbar(title: 'Error', message: errorMsg);
-      print('ReportCategoryController: Error - $errorMsg');
+      debugPrint('ReportCategoryController: Error - $errorMsg');
     } finally {
       isLoading.value = false;
     }

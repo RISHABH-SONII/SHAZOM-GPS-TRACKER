@@ -108,7 +108,7 @@ class ShowPointController extends GetxController {
         return "Unknown location";
       }
     } catch (e) {
-      print("Error fetching address: $e");
+      debugPrint("Error fetching address: $e");
       return "Error fetching address";
     }
   }

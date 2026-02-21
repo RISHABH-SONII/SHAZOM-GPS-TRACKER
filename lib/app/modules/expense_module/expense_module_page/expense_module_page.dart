@@ -297,7 +297,7 @@ class ExpenseModulePage extends StatelessWidget {
                     final expense = controller.filteredExpenses[index];
                     return InkWell(
                       onTap: () {
-                        print(">>>>");
+                        debugPrint(">>>>");
                       },
                       child: Container(
                         margin: const EdgeInsets.only(bottom: 10),

@@ -107,10 +107,10 @@ class AddGeofenceController extends GetxController {
 
   void changeVehicle(int delta) async {
     if (delta == 1) {
-      print("Down pressed");
+      debugPrint("Down pressed");
     }
     if (delta == -1) {
-      print("Up pressed");
+      debugPrint("Up pressed");
     }
     if (_navVehicles.isEmpty) {
       SnackBarHelper.showSnackbar(
@@ -320,7 +320,7 @@ class AddGeofenceController extends GetxController {
     } on DioException catch (e) {
       // Handle connectivity errors silently to avoid repeated snackbars
       var errorMessage = DioInterceptor.getCustomErrorMessage(e);
-      print('TrackController: API Error - $errorMessage');
+      debugPrint('TrackController: API Error - $errorMessage');
 
       // Only show snackbar for non-connectivity errors
       if (!errorMessage.toLowerCase().contains('network') &&
@@ -840,9 +840,9 @@ class AddGeofenceController extends GetxController {
       isInsideGeofence.value = inside;
 
       if (inside) {
-        print("ENTERED geofence");
+        debugPrint("ENTERED geofence");
       } else {
-        print("EXITED geofence");
+        debugPrint("EXITED geofence");
       }
     }
   }

@@ -33,7 +33,9 @@ class SummaryPageController extends GetxController{
   final Rx<TimeOfDay?> toTime = const TimeOfDay(hour: 23, minute: 59).obs;
 
   // ---------- UI formatting ----------
-  String formatDateForUI(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
+  // R2 #14: cached once — DateFormat construction is non-trivial
+  static final _dateFmt = DateFormat('yyyy-MM-dd');
+  String formatDateForUI(DateTime d) => _dateFmt.format(d);
 
   String formatTimeForUI(BuildContext context, TimeOfDay? t) {
     if (t == null) return '—';
@@ -130,7 +132,7 @@ class SummaryPageController extends GetxController{
         data.clear();
       }
     } catch (e) {
-      print("error ::: $e");
+      debugPrint("error ::: $e");
       SnackBarHelper.showSnackbar(
           title: "Error", message: "Failed to fetch history");
       data.clear();
@@ -140,7 +142,7 @@ class SummaryPageController extends GetxController{
   }
 
   // ---------- Storage formatting ----------
-  String storageDate(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
+  String storageDate(DateTime d) => _dateFmt.format(d);
 
   String storageFromTime() => _timeToHmsOrDefault(fromTime.value, '00:00:01');
 

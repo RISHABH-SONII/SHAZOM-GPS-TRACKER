@@ -13,12 +13,32 @@ class TrackPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // ── Capture initial camera position OUTSIDE the Obx closure so that
+    //    GetX does NOT subscribe the Obx to cameraPosition changes.
+    //
+    //    Background: _animateCamera() updates cameraPosition.value on every
+    //    GPS tick (every 2 seconds) to keep the observable "in sync".
+    //    But GoogleMap only reads initialCameraPosition ONCE at creation —
+    //    all later camera moves happen imperatively via mapController.animateCamera().
+    //    Having cameraPosition.value inside the Obx was causing a full map
+    //    rebuild every 2 seconds for no reason.
+    final initialCamPos = controller.cameraPosition.value;
+
     return SafeArea(
       child: Scaffold(
         backgroundColor: Colors.white,
         body: Stack(
           children: [
             // Google Map
+            // This Obx now subscribes only to the properties that legitimately
+            // need to trigger a map widget update:
+            //   • markers        — vehicle position dot, updates every 2 s
+            //   • polylines      — route tail
+            //   • geofenceCircles — geofence ring
+            //   • mapType        — normal / satellite / hybrid / terrain
+            //   • trafficEnabled — traffic overlay toggle
+            //   • isSheetVisible — bottom-sheet padding (infrequent, user gesture)
+            // cameraPosition is intentionally excluded (see note above).
             Obx(() {
               return GoogleMap(
                 circles: controller.geofenceCircles.value,
@@ -28,7 +48,7 @@ class TrackPage extends StatelessWidget {
                 compassEnabled: true,
                 mapToolbarEnabled: true,
                 mapType: controller.mapType.value,
-                initialCameraPosition: controller.cameraPosition.value,
+                initialCameraPosition: initialCamPos, // snapshot, not reactive
                 markers: controller.markers.toSet(),
                 myLocationEnabled: true,
                 myLocationButtonEnabled: false,
@@ -904,7 +924,7 @@ class TrackPage extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2), // very soft
+            color: Colors.black.withValues(alpha: 0.2), // very soft
             offset: const Offset(0, 2), // downward shadow
             blurRadius: 1, // smooth spread
             spreadRadius: 2, // no extra size
@@ -962,7 +982,7 @@ class TrackPage extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2), // very soft
+            color: Colors.black.withValues(alpha: 0.2), // very soft
             offset: const Offset(0, 2), // downward shadow
             blurRadius: 1, // smooth spread
             spreadRadius: 2, // no extra size
@@ -1047,7 +1067,7 @@ class TrackPage extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.2),
+              color: Colors.black.withValues(alpha: 0.2),
               offset: const Offset(0, 2),
               blurRadius: 1,
               spreadRadius: 2,
@@ -1099,7 +1119,7 @@ class TrackPage extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.2),
+              color: Colors.black.withValues(alpha: 0.2),
               offset: const Offset(0, 2),
               blurRadius: 1,
               spreadRadius: 2,
@@ -1164,7 +1184,7 @@ class TrackPage extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.2),
+              color: Colors.black.withValues(alpha: 0.2),
               offset: const Offset(0, 2),
               blurRadius: 1,
               spreadRadius: 2,
@@ -1346,7 +1366,7 @@ class TrackPage extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.15),
+            color: Colors.black.withValues(alpha: 0.15),
             blurRadius: 15,
             spreadRadius: 2,
           ),
@@ -1485,7 +1505,7 @@ class TrackPage extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withValues(alpha: 0.2),
             offset: const Offset(0, 2),
             blurRadius: 1,
             spreadRadius: 2,

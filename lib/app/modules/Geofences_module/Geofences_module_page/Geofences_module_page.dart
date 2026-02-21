@@ -16,8 +16,8 @@ class GeofencesModulePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // print('Vehicle argument: $vehicle');
-    // print('API response: ${response.items}');
+    // debugPrint('Vehicle argument: $vehicle');
+    // debugPrint('API response: ${response.items}');
 
     return Scaffold(
       backgroundColor: const Color(0xfff8f8f8),

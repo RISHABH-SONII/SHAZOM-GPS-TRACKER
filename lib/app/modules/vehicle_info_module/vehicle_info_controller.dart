@@ -1,436 +1,147 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
 import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart' as vehicle;
 import 'package:shazomgps/app/modules/vehicle_info_module/components/GroupedVehicleModel/grouped_vehicle_model.dart';
 import 'package:shazomgps/app/networking/api_client.dart';
 import 'package:shazomgps/app/networking/dio_interceptor.dart';
-import 'package:shazomgps/app/theme/app_colors.dart';
 import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
 import 'package:shazomgps/app/utils/snackBar.dart';
+import 'package:flutter/material.dart';
 
 class VehicleInfoController extends GetxController {
-  final groupedVehicles = <GroupedVehicles>[].obs;
-  final originalGroupedVehicles = <GroupedVehicles>[].obs; // For search filtering
-  final selectedGroupIndex = 0.obs;
-  final isLoading = false.obs;
-  final errorMessage = RxString('');
-  List<vehicle.Items> allVehicles = [];
-  final RefreshController refreshController = RefreshController(initialRefresh: false);
 
-  // Search functionality
-  final TextEditingController searchController = TextEditingController();
-  final RxBool isSearching = false.obs;
-  final RxString searchQuery = ''.obs;
+  // ── State ────────────────────────────────────────────────────────────────
 
-  // Filter functionality
-  final RxString selectedFilter = 'All Vehicle'.obs;
-  final List<String> filterOptions = ['All Vehicle', 'Running', 'Idle', 'Offline', 'Engine On', 'Blocked', 'Clear Filter'];
+  final groupedVehicles         = <GroupedVehicles>[].obs;
+  final originalGroupedVehicles = <GroupedVehicles>[].obs;
+  final selectedGroupIndex      = 0.obs;
+  final isLoading               = false.obs;
+  final errorMessage            = ''.obs;
 
-  // Background refresh timer (simplified approach)
+  final RefreshController refreshController =
+      RefreshController(initialRefresh: false);
+
+  // ── Search ───────────────────────────────────────────────────────────────
+
+  final searchController = TextEditingController();
+  final isSearching      = false.obs;
+  final searchQuery      = ''.obs;
+
+  // ── Filter ───────────────────────────────────────────────────────────────
+
+  final selectedFilter = 'All Vehicle'.obs;
+
+  /// Exposed to the page so the dialog can be built there (no widgets in controllers).
+  static const filterOptions = [
+    'All Vehicle', 'Running', 'Idle', 'Offline', 'Engine On', 'Blocked', 'Clear Filter',
+  ];
+
+  static const _filterIcons = <String, IconData>{
+    'All Vehicle':   Icons.directions_car,
+    'Running':       Icons.directions_run,
+    'Idle':          Icons.pause_circle,
+    'Offline':       Icons.wifi_off,
+    'Engine On':     Icons.power,
+    'Blocked':       Icons.block,
+    'Clear Filter':  Icons.clear_all,
+  };
+
+  IconData iconForFilter(String filter) =>
+      _filterIcons[filter] ?? Icons.filter_list;
+
+  // ── Background refresh ───────────────────────────────────────────────────
+
   Timer? _backgroundRefreshTimer;
-  bool _isScreenVisible = false;
-  int _refreshCount = 0;
+  bool   _isScreenVisible = false;
 
-  final ApiClient _apiClient = ApiClient();
+  // ── Dependencies ─────────────────────────────────────────────────────────
+
+  final _apiClient = ApiClient();
+
+  // ── Lifecycle ────────────────────────────────────────────────────────────
 
   @override
-  void onInit() async {
+  void onInit() {
     super.onInit();
-    groupedVehicles.value = await SharedPrefHelper.getGroupedVehicles();
-    print('Grouped Vehicles length');
+    // Load cached data immediately for instant display, then fetch fresh data.
+    SharedPrefHelper.getGroupedVehicles().then((cached) {
+      if (cached.isNotEmpty) groupedVehicles.value = cached;
+    });
     loadVehicleData();
     _startBackgroundTimer();
-  }
-
-  /// Call this when screen becomes visible/active
-  void onScreenVisible() {
-    print('VehicleInfoController: Screen became visible - starting background timer');
-    _isScreenVisible = true;
-    // Restart timer when screen becomes visible again
-    if (_backgroundRefreshTimer == null) {
-      _startBackgroundTimer();
-    }
-  }
-
-  /// Call this when screen becomes hidden/inactive
-  void onScreenHidden() {
-    print('VehicleInfoController: Screen became hidden - stopping background timer');
-    _isScreenVisible = false;
-    // Stop timer completely when screen is hidden to save resources
-    _stopBackgroundTimer();
-  }
-
-  /// Manual method to test background refresh (for debugging)
-  void testBackgroundRefresh() {
-    print('VehicleInfoController: Manual test refresh triggered');
-    _performBackgroundRefresh();
-  }
-
-  /// Show filter selection dialog
-  void toggleFilter() {
-    _showFilterDialog();
-  }
-
-  /// Show filter selection dialog
-  void _showFilterDialog() {
-    Get.dialog(
-      Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.filter_list,
-                    color: ApplicationColors.lightRed,
-                    size: 24,
-                  ),
-                  const SizedBox(width: 10),
-                  const Text(
-                    'Filter by Device Type',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    onPressed: () => Get.back(),
-                    icon: const Icon(
-                      Icons.close,
-                      color: Colors.grey,
-                      size: 20,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 15),
-              // Filter options list
-              ...filterOptions
-                  .map((filterOption) => Obx(() => Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(8),
-                            onTap: () {
-                              applyFilter(filterOption);
-                              Get.back(); // Close dialog
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 15,
-                                vertical: 12,
-                              ),
-                              decoration: BoxDecoration(
-                                color: selectedFilter.value == filterOption ? ApplicationColors.lightRed.withOpacity(0.1) : Colors.transparent,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: selectedFilter.value == filterOption ? ApplicationColors.lightRed : Colors.grey.withOpacity(0.3),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    _getFilterIcon(filterOption),
-                                    color: selectedFilter.value == filterOption ? ApplicationColors.lightRed : Colors.grey[600],
-                                    size: 20,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Text(
-                                      filterOption,
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: selectedFilter.value == filterOption ? FontWeight.w600 : FontWeight.w500,
-                                        color: selectedFilter.value == filterOption ? ApplicationColors.lightRed : Colors.black87,
-                                      ),
-                                    ),
-                                  ),
-                                  if (selectedFilter.value == filterOption)
-                                    const Icon(
-                                      Icons.check,
-                                      color: ApplicationColors.lightRed,
-                                      size: 20,
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      )))
-                  .toList(),
-              const SizedBox(height: 10),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Get icon for filter option
-  IconData _getFilterIcon(String filterOption) {
-    switch (filterOption) {
-      case 'All Vehicle':
-        return Icons.directions_car;
-      case 'Running':
-        return Icons.directions_run;
-      case 'Idle':
-        return Icons.pause_circle;
-      case 'Offline':
-        return Icons.wifi_off;
-      case 'Engine On':
-        return Icons.power;
-      case 'Blocked':
-        return Icons.block;
-      case 'Clear Filter':
-        return Icons.clear_all;
-      default:
-        return Icons.filter_list;
-    }
-  }
-
-  /// Apply filter by device status/type and refresh data from API
-  void applyFilter(String filterType) {
-    // Handle Clear Filter option
-    if (filterType == 'Clear Filter') {
-      clearFilter();
-      return;
-    }
-
-    selectedFilter.value = filterType;
-    print('VehicleInfoController: Applying filter = "$filterType"');
-
-    // Show loading indicator
-    isLoading.value = true;
-
-    // Refresh data from API with the new filter
-    loadVehicleData().then((_) {
-      print('VehicleInfoController: Data refreshed with filter applied');
-    }).catchError((error) {
-      print('VehicleInfoController: Error refreshing data with filter - $error');
-    }).whenComplete(() {
-      isLoading.value = false;
-    });
-  }
-
-  /// Apply filter to grouped vehicle data
-  List<GroupedVehicles> _applyFilterToGroups(List<GroupedVehicles> groups) {
-    print('VehicleInfoController: Applying filter "${selectedFilter.value}" to ${groups.length} groups');
-
-    final filteredGroups = <GroupedVehicles>[];
-
-    for (final group in groups) {
-      final filteredVehicles = <vehicle.Items>[];
-
-      for (final vehicleItem in group.vehicles) {
-        if (_matchesFilter(vehicleItem, selectedFilter.value)) {
-          filteredVehicles.add(vehicleItem);
-        }
-      }
-
-      // Only add group if it has vehicles after filtering
-      if (filteredVehicles.isNotEmpty) {
-        final filteredGroup = GroupedVehicles(
-          groupName: group.groupName,
-          count: filteredVehicles.length,
-          vehicles: filteredVehicles,
-        );
-        filteredGroups.add(filteredGroup);
-      }
-    }
-
-    print('VehicleInfoController: Filter applied - ${filteredGroups.length} groups remaining');
-    return filteredGroups;
-  }
-
-  /// Check if vehicle matches the selected filter
-  bool _matchesFilter(vehicle.Items vehicleItem, String filterType) {
-    switch (filterType) {
-      case 'All Vehicle':
-        return true; // Show all vehicles
-      case 'Running':
-        // Vehicle is running if iconColor is green (moving)
-        return vehicleItem.iconColor?.toLowerCase() == 'green';
-      case 'Idle':
-        // Vehicle is idle if iconColor is yellow (stopped but online)
-        return vehicleItem.iconColor?.toLowerCase() == 'yellow';
-      case 'Offline':
-        // Vehicle is offline if iconColor is red
-        return vehicleItem.iconColor?.toLowerCase() == 'red';
-      case 'Engine On':
-        // Vehicle has engine on if iconColor is blue
-        return vehicleItem.iconColor?.toLowerCase() == 'blue';
-      case 'Blocked':
-        // Vehicle is blocked if iconColor is black
-        return vehicleItem.iconColor?.toLowerCase() == 'black';
-      default:
-        return true; // Default to show all
-    }
-  }
-
-  /// Clear all filters and restore original data
-  void clearFilter() {
-    selectedFilter.value = 'All Vehicle';
-    print('VehicleInfoController: Clearing filter');
-
-    // Show loading indicator
-    isLoading.value = true;
-
-    // Refresh data from API without any filter
-    loadVehicleData().then((_) {
-      print('VehicleInfoController: Data refreshed with filter cleared');
-    }).catchError((error) {
-      print('VehicleInfoController: Error refreshing data after clearing filter - $error');
-    }).whenComplete(() {
-      isLoading.value = false;
-    });
   }
 
   @override
   void onClose() {
     searchController.dispose();
+    refreshController.dispose();
     _stopBackgroundTimer();
     super.onClose();
   }
 
-  /// Start background refresh timer
-  void _startBackgroundTimer() {
-    print('VehicleInfoController: Starting background timer (every 10 seconds)');
-    _refreshCount = 0;
-    _isScreenVisible = true; // Screen is visible when starting
+  // ── Screen visibility ────────────────────────────────────────────────────
 
-    _backgroundRefreshTimer = Timer.periodic(const Duration(seconds: 10), (timer) {
-      if (_isScreenVisible) {
-        _refreshCount++;
-        print('VehicleInfoController: Triggering background refresh #$_refreshCount');
-        //_performBackgroundRefresh();
-      } else {
-        print('VehicleInfoController: Skipping refresh #${_refreshCount + 1} - screen not visible');
-      }
+  void onScreenVisible() {
+    _isScreenVisible = true;
+    _backgroundRefreshTimer ??= _createTimer();
+  }
+
+  void onScreenHidden() {
+    _isScreenVisible = false;
+    _stopBackgroundTimer();
+  }
+
+  // ── Background timer ─────────────────────────────────────────────────────
+
+  void _startBackgroundTimer() {
+    _isScreenVisible = true;
+    // R1 #11: cancel any existing timer before creating a new one.
+    // Without this, rapid calls could leave the old Timer running alongside
+    // the new one, causing double-speed background refreshes.
+    _backgroundRefreshTimer?.cancel();
+    _backgroundRefreshTimer = _createTimer();
+  }
+
+  Timer _createTimer() {
+    return Timer.periodic(const Duration(seconds: 30), (_) {
+      if (_isScreenVisible) _performBackgroundRefresh();
     });
   }
 
-  /// Stop background refresh timer
   void _stopBackgroundTimer() {
-    print('VehicleInfoController: Stopping background timer');
     _backgroundRefreshTimer?.cancel();
     _backgroundRefreshTimer = null;
-    _isScreenVisible = false;
   }
 
-  /// Perform background refresh without showing loader
   Future<void> _performBackgroundRefresh() async {
     try {
-      print('VehicleInfoController: Starting background refresh #$_refreshCount');
-      await refreshDataEvery10Second();
-      print('VehicleInfoController: Background refresh #$_refreshCount completed successfully');
-    } catch (e) {
-      print('VehicleInfoController: Background refresh #$_refreshCount failed - $e');
-      // Silent error handling - no UI disruption
-    }
-  }
-
-  void selectGroup(int index) {
-    selectedGroupIndex.value = index;
-  }
-
-  /// Toggle search mode on/off
-  void toggleSearch() {
-    if (isSearching.value) {
-      // If currently searching, clear and hide
-      clearSearch();
-      isSearching.value = false;
-    } else {
-      // If not searching, show search field
-      isSearching.value = true;
-    }
-  }
-
-  /// Clear search and restore data (preserving active filters)
-  void clearSearch() {
-    searchController.clear();
-    searchQuery.value = '';
-
-    // If there's an active filter, reapply it; otherwise restore all data
-    if (selectedFilter.value != 'All Vehicle') {
-      print('VehicleInfoController: Clearing search but preserving filter: ${selectedFilter.value}');
-      applyFilter(selectedFilter.value);
-    } else if (originalGroupedVehicles.isNotEmpty) {
-      groupedVehicles.assignAll(originalGroupedVehicles);
-      final totalVehicles = originalGroupedVehicles.fold(0, (sum, group) => sum + group.count);
-      print('VehicleInfoController: Cleared search, restored $totalVehicles vehicles');
-    } else {
-      print('VehicleInfoController: Clear search failed - no original data available');
-    }
-  }
-
-  /// Perform local search on vehicles
-  void searchVehicles(String query) {
-    searchQuery.value = query.trim();
-    print('VehicleInfoController: Search query = "${searchQuery.value}"');
-
-    // Store original data for restoration if not already stored
-    if (originalGroupedVehicles.isEmpty && groupedVehicles.isNotEmpty) {
-      originalGroupedVehicles.assignAll(groupedVehicles);
-      print('VehicleInfoController: Stored original data for search');
-    }
-
-    if (searchQuery.value.isEmpty) {
-      // Restore original data if search is empty
-      if (originalGroupedVehicles.isNotEmpty) {
-        groupedVehicles.assignAll(originalGroupedVehicles);
-        print('VehicleInfoController: Restored original data (empty search)');
+      final token = await _getValidToken();
+      final response = await _apiClient.getDevices("en", token);
+      _handleApiResponse(response);
+      // Re-apply active search after background refresh
+      if (isSearching.value && searchQuery.value.isNotEmpty) {
+        searchVehicles(searchQuery.value);
       }
-      return;
+    } on DioException catch (e) {
+      debugPrint('VehicleInfo: background refresh DioException — ${e.message}');
+    } on TimeoutException {
+      debugPrint('VehicleInfo: background refresh timeout');
+    } catch (e) {
+      debugPrint('VehicleInfo: background refresh error — $e');
     }
-
-    // Use original data for filtering
-    final dataToFilter = originalGroupedVehicles.isNotEmpty ? originalGroupedVehicles : groupedVehicles;
-    print('VehicleInfoController: Filtering ${dataToFilter.length} groups');
-
-    // Filter vehicles in each group
-    final filteredGroups = dataToFilter.map((group) {
-      final filteredVehicles = group.vehicles.where((vehicle) {
-        final lowerQuery = searchQuery.value.toLowerCase();
-        final vehicleName = vehicle.name?.toLowerCase() ?? '';
-        return vehicleName.contains(lowerQuery);
-      }).toList();
-
-      return GroupedVehicles(
-        groupName: group.groupName,
-        count: filteredVehicles.length,
-        vehicles: filteredVehicles,
-      );
-    }).toList();
-
-    groupedVehicles.assignAll(filteredGroups);
-
-    final totalFiltered = filteredGroups.fold(0, (sum, group) => sum + group.count);
-    print('VehicleInfoController: Search result: $totalFiltered vehicles found');
   }
+
+  // ── Data loading ─────────────────────────────────────────────────────────
 
   Future<void> loadVehicleData() async {
+    _setLoadingState(true);
     try {
-      _setLoadingState(true);
-
-      final token = await _getValidToken();
-      print("Login token vehicle info ::: $token");
-
+      final token    = await _getValidToken();
       final response = await _apiClient.getDevices("en", token);
-
-      // final response = await _fetchVehicleData(token);
-
       _handleApiResponse(response);
     } on DioException catch (e) {
       DioInterceptor.handleApiError(e);
@@ -438,13 +149,13 @@ class VehicleInfoController extends GetxController {
     } on TimeoutException {
       SnackBarHelper.showSnackbar(title: 'Timeout', message: 'Request took too long');
     } catch (e) {
-      _handleError(e);
+      errorMessage.value = e.toString();
+      SnackBarHelper.showSnackbar(title: 'Error', message: e.toString());
     } finally {
       _setLoadingState(false);
     }
   }
 
-  // Helper methods
   Future<String> _getValidToken() async {
     final token = SharedPrefHelper.getToken();
     if (token == null || token.isEmpty) {
@@ -455,114 +166,56 @@ class VehicleInfoController extends GetxController {
 
   void _handleApiResponse(List<dynamic> response) {
     final ungrouped = response.firstWhere(
-      (group) => group.title == 'Ungrouped',
+      (g) => g.title == 'Ungrouped',
       orElse: () => vehicle.VehicleListResponse(items: []),
     );
     _groupVehicles(ungrouped);
   }
 
   void _groupVehicles(vehicle.VehicleListResponse response) {
-    if (response.items == null || response.items!.isEmpty) {
-      throw 'No vehicles found';
-    }
+    final items = response.items;
+    if (items == null || items.isEmpty) throw 'No vehicles found';
 
-    allVehicles = response.items ?? [];
+    // Sort: running (green) first
+    final sorted = List<vehicle.Items>.from(items)
+      ..sort((a, b) {
+        final aScore = a.iconColor?.toLowerCase() == 'green' ? 0 : 1;
+        final bScore = b.iconColor?.toLowerCase() == 'green' ? 0 : 1;
+        return aScore.compareTo(bScore);
+      });
 
-    // Sort vehicles: running (green) first
-    allVehicles.sort((a, b) {
-      final aRunning = a.iconColor?.toLowerCase() == 'green' ? 0 : 1;
-      final bRunning = b.iconColor?.toLowerCase() == 'green' ? 0 : 1;
-      return aRunning.compareTo(bRunning);
-    });
+    final moving  = <vehicle.Items>[];
+    final stopped = <vehicle.Items>[];
+    final offline = <vehicle.Items>[];
+    final engine  = <vehicle.Items>[];
+    final blocked = <vehicle.Items>[];
 
-    // Initialize groups
-    final groups = {
-      'moving': <vehicle.Items>[],
-      'stopped': <vehicle.Items>[],
-      'offline': <vehicle.Items>[],
-      'engine': <vehicle.Items>[],
-      'blocked': <vehicle.Items>[],
-    };
-
-    for (final vehicleItem in allVehicles) {
-      try {
-        switch (vehicleItem.iconColor?.toLowerCase()) {
-          case 'green':
-            groups['moving']!.add(vehicleItem);
-            break;
-          case 'yellow':
-            groups['stopped']!.add(vehicleItem);
-            break;
-          case 'red':
-            groups['offline']!.add(vehicleItem);
-            break;
-          case 'blue':
-            groups['engine']!.add(vehicleItem);
-            break;
-          case 'black':
-            groups['blocked']!.add(vehicleItem);
-            break;
-        }
-      } catch (e) {
-        print('Error processing vehicle ${vehicleItem.name}: $e');
-        throw "Error processing vehicle ${vehicleItem.name}: $e";
+    for (final v in sorted) {
+      switch (v.iconColor?.toLowerCase()) {
+        case 'green':  moving.add(v);  break;
+        case 'yellow': stopped.add(v); break;
+        case 'red':    offline.add(v); break;
+        case 'blue':   engine.add(v);  break;
+        case 'black':  blocked.add(v); break;
       }
     }
 
-    // Create GroupedVehicles objects
     final result = [
-      GroupedVehicles(
-        groupName: 'All',
-        count: allVehicles.length,
-        vehicles: allVehicles,
-      ),
-      GroupedVehicles(
-        groupName: 'Running',
-        count: groups['moving']!.length,
-        vehicles: groups['moving']!,
-      ),
-      GroupedVehicles(
-        groupName: 'Stop',
-        count: groups['stopped']!.length,
-        vehicles: groups['stopped']!,
-      ),
-      GroupedVehicles(
-        groupName: 'Idle',
-        count: groups['engine']!.length,
-        vehicles: groups['engine']!,
-      ),
-      GroupedVehicles(
-        groupName: 'Offline',
-        count: groups['offline']!.length,
-        vehicles: groups['offline']!,
-      ),
+      GroupedVehicles(groupName: 'All',     count: sorted.length,  vehicles: sorted),
+      GroupedVehicles(groupName: 'Running', count: moving.length,  vehicles: moving),
+      GroupedVehicles(groupName: 'Stop',    count: stopped.length, vehicles: stopped),
+      GroupedVehicles(groupName: 'Idle',    count: engine.length,  vehicles: engine),
+      GroupedVehicles(groupName: 'Offline', count: offline.length, vehicles: offline),
     ];
 
-    // Store original data before applying any filters
     originalGroupedVehicles.assignAll(result);
 
-    // Apply current filter if one is selected
-    if (selectedFilter.value != 'All Vehicle') {
-      final filteredResult = _applyFilterToGroups(result);
-      groupedVehicles.value = filteredResult;
-      SharedPrefHelper.saveGroupedVehicles(filteredResult);
+    final displayed = selectedFilter.value != 'All Vehicle'
+        ? _applyFilterToGroups(result)
+        : result;
 
-      // Debug: Print filtered vehicles loaded
-      final totalVehicles = filteredResult.fold(0, (sum, group) => sum + group.count);
-      print('VehicleInfoController: Loaded $totalVehicles vehicles in ${filteredResult.length} groups (filtered by ${selectedFilter.value})');
-    } else {
-      groupedVehicles.value = result;
-      SharedPrefHelper.saveGroupedVehicles(result);
-
-      // Debug: Print total vehicles loaded
-      final totalVehicles = result.fold(0, (sum, group) => sum + group.count);
-      print('VehicleInfoController: Loaded $totalVehicles vehicles in ${result.length} groups (no filter)');
-    }
-  }
-
-  void _handleError(dynamic error) {
-    errorMessage.value = error.toString();
-    SnackBarHelper.showSnackbar(title: 'Error', message: error.toString());
+    groupedVehicles.assignAll(displayed);
+    SharedPrefHelper.saveGroupedVehicles(displayed);
   }
 
   void _setLoadingState(bool loading) {
@@ -570,31 +223,136 @@ class VehicleInfoController extends GetxController {
     if (loading) errorMessage.value = '';
   }
 
-  // Refresh data
-  Future<void> refreshData() async {
-    await loadVehicleData();
+  // ── Filter ───────────────────────────────────────────────────────────────
+
+  /// Called by the page after the user selects a filter from the dialog.
+  ///
+  /// Filtering is applied locally against [originalGroupedVehicles] — no API
+  /// call is made. [loadVehicleData] is only ever triggered by pull-to-refresh
+  /// or the background timer, keeping the UI instant.
+  void applyFilter(String filterType) {
+    if (filterType == 'Clear Filter') {
+      selectedFilter.value = 'All Vehicle';
+    } else {
+      selectedFilter.value = filterType;
+    }
+
+    // Guard: if original data hasn't loaded yet, do nothing.
+    if (originalGroupedVehicles.isEmpty) return;
+
+    if (selectedFilter.value == 'All Vehicle') {
+      // Restore the full unfiltered list.
+      groupedVehicles.assignAll(originalGroupedVehicles);
+    } else {
+      // Apply filter client-side — zero network cost.
+      final filtered = _applyFilterToGroups(originalGroupedVehicles.toList());
+      groupedVehicles.assignAll(filtered);
+    }
+
+    // Reset group tab to "All" so the count strip stays in sync.
+    selectedGroupIndex.value = 0;
   }
 
-  /// Refresh data every 10 seconds (called by background timer)
-  Future<void> refreshDataEvery10Second() async {
-    try {
-      final token = await _getValidToken();
-      final response = await _apiClient.getDevices("en", token);
-      _handleApiResponse(response);
+  List<GroupedVehicles> _applyFilterToGroups(List<GroupedVehicles> groups) {
+    return groups
+        .map((g) {
+          final filtered = g.vehicles.where((v) => _matchesFilter(v)).toList();
+          return GroupedVehicles(
+            groupName: g.groupName,
+            count: filtered.length,
+            vehicles: filtered,
+          );
+        })
+        .where((g) => g.vehicles.isNotEmpty)
+        .toList();
+  }
 
-      // If user is currently searching, reapply the search filter
-      if (isSearching.value && searchQuery.value.isNotEmpty) {
-        searchVehicles(searchQuery.value);
+  bool _matchesFilter(vehicle.Items v) {
+    switch (selectedFilter.value) {
+      case 'Running':   return v.iconColor?.toLowerCase() == 'green';
+      case 'Idle':      return v.iconColor?.toLowerCase() == 'yellow';
+      case 'Offline':   return v.iconColor?.toLowerCase() == 'red';
+      case 'Engine On': return v.iconColor?.toLowerCase() == 'blue';
+      case 'Blocked':   return v.iconColor?.toLowerCase() == 'black';
+      default:          return true;
+    }
+  }
+
+  // ── Search ───────────────────────────────────────────────────────────────
+
+  void toggleSearch() {
+    if (isSearching.value) {
+      clearSearch();
+      isSearching.value = false;
+    } else {
+      isSearching.value = true;
+    }
+  }
+
+  void clearSearch() {
+    searchController.clear();
+    searchQuery.value = '';
+
+    if (selectedFilter.value != 'All Vehicle') {
+      // Reapply filter without search
+      final filtered = _applyFilterToGroups(originalGroupedVehicles.toList());
+      groupedVehicles.assignAll(filtered);
+    } else if (originalGroupedVehicles.isNotEmpty) {
+      groupedVehicles.assignAll(originalGroupedVehicles);
+    }
+  }
+
+  void searchVehicles(String query) {
+    searchQuery.value = query.trim();
+
+    // Snapshot original data on first search
+    if (originalGroupedVehicles.isEmpty && groupedVehicles.isNotEmpty) {
+      originalGroupedVehicles.assignAll(groupedVehicles);
+    }
+
+    if (searchQuery.value.isEmpty) {
+      if (originalGroupedVehicles.isNotEmpty) {
+        groupedVehicles.assignAll(originalGroupedVehicles);
       }
-    } on DioException catch (e) {
-      // Silent error handling for background refresh
-      print('VehicleInfoController: Background refresh DioException - ${e.message}');
-    } on TimeoutException {
-      // Silent error handling for background refresh
-      print('VehicleInfoController: Background refresh timeout');
-    } catch (e) {
-      // Silent error handling for background refresh
-      print('VehicleInfoController: Background refresh error - $e');
+      return;
+    }
+
+    final source = originalGroupedVehicles.isNotEmpty
+        ? originalGroupedVehicles
+        : groupedVehicles;
+
+    final lower = searchQuery.value.toLowerCase();
+
+    final filtered = source.map((group) {
+      final vehicles = group.vehicles
+          .where((v) => (v.name?.toLowerCase() ?? '').contains(lower))
+          .toList();
+      return GroupedVehicles(
+        groupName: group.groupName,
+        count: vehicles.length,
+        vehicles: vehicles,
+      );
+    }).toList();
+
+    groupedVehicles.assignAll(filtered);
+  }
+
+  // ── Group selection ───────────────────────────────────────────────────────
+
+  void selectGroup(int index) => selectedGroupIndex.value = index;
+
+  // ── Convenience accessor used by LocationModuleController & ReportModuleController ──
+  // Returns the flat list of every vehicle from the unfiltered "All" group.
+  // Uses originalGroupedVehicles (never filtered) so callers always get the full set.
+  List<vehicle.Items> get allVehicles {
+    final src = originalGroupedVehicles.isNotEmpty
+        ? originalGroupedVehicles
+        : groupedVehicles;
+    try {
+      return src.firstWhere((g) => g.groupName == 'All').vehicles;
+    } catch (_) {
+      // Flatten everything if no "All" group exists yet.
+      return src.expand((g) => g.vehicles).toList();
     }
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart'; // debugPrint
 import 'package:custom_info_window/custom_info_window.dart';
 import 'package:dio/dio.dart';
 import 'package:geolocator/geolocator.dart';
@@ -51,7 +52,7 @@ class LocationModuleController extends GetxController {
   final errorMessage = RxString('');
   GoogleMapController? mapController;
   final customInfoWindowController = CustomInfoWindowController();
-  final VehicleInfoController controller = Get.put(VehicleInfoController());
+  final VehicleInfoController controller = Get.find<VehicleInfoController>();
 
   @override
   void onInit() {
@@ -67,12 +68,12 @@ class LocationModuleController extends GetxController {
 
   Future<void> loadVehicles() async {
     try {
-      print(">>>111 All Device");
-      print(controller.allVehicles.length);
+      debugPrint(">>>111 All Device");
+      debugPrint(controller.allVehicles.length.toString());
       vehicles.clear();
       controller.allVehicles.forEach(
         (element) {
-          print(element.name);
+          debugPrint(element.name.toString());
           vehicles.add(
             VehicleMarker(
               id: element.id.toString(),
@@ -89,10 +90,10 @@ class LocationModuleController extends GetxController {
           );
         },
       );
-      print(">>> All Device");
+      debugPrint(">>> All Device");
       vehicles.forEach(
         (element) {
-          print("${element.lat}-${element.lng}");
+          debugPrint("${element.lat}-${element.lng}");
         },
       );
 
@@ -136,12 +137,12 @@ class LocationModuleController extends GetxController {
       // ]);
     } on DioException catch (e) {
       DioInterceptor.handleApiError(e);
-      print(e);
+      debugPrint(e.toString());
       errorMessage.value = DioInterceptor.getCustomErrorMessage(e);
     } on TimeoutException {
       SnackBarHelper.showSnackbar(title: 'Timeout', message: 'Request took too long');
     } catch (e) {
-      print(e);
+      debugPrint(e.toString());
       _handleError(e);
     } finally {}
 

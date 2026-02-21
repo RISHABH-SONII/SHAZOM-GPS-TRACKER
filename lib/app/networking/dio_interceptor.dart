@@ -1,11 +1,12 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shazomgps/app/utils/snackBar.dart';
 
 class DioInterceptor{
   static void handleApiError(DioException error) {
-    print("API Error: $error");
+    debugPrint("API Error: $error");
     String errorMessage = getCustomErrorMessage(error);
-    print("ErrorMessage : $errorMessage");
+    debugPrint("ErrorMessage : $errorMessage");
     SnackBarHelper.showSnackbar(title: "OOPS",message: errorMessage);
   }
 

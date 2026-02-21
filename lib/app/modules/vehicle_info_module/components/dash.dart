@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
 class Dash extends StatelessWidget {
-  const Dash(
-      {Key? key,
-        this.direction = Axis.horizontal,
-        this.dashColor = Colors.black,
-        this.length = 200,
-        this.dashGap = 3,
-        this.dashLength = 6,
-        this.dashThickness = 1,
-        this.dashBorderRadius = 0})
-      : super(key: key);
+  const Dash({
+    super.key,
+    this.direction = Axis.horizontal,
+    this.dashColor = Colors.black,
+    this.length = 200,
+    this.dashGap = 3,
+    this.dashLength = 6,
+    this.dashThickness = 1,
+    this.dashBorderRadius = 0,
+  });
 
   final Axis direction;
   final Color dashColor;
@@ -22,12 +22,12 @@ class Dash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var dashes = <Widget>[];
-    double n = (length + dashGap) / (dashGap + dashLength);
-    int newN = n.round();
-    double newDashGap = (length - dashLength * newN) / (newN - 1);
+    final dashes = <Widget>[];
+    final double n = (length + dashGap) / (dashGap + dashLength);
+    final int newN = n.round();
+    final double newDashGap = (length - dashLength * newN) / (newN - 1);
     for (var i = newN; i > 0; i--) {
-      dashes.add(step(i, newDashGap));
+      dashes.add(_step(i, newDashGap));
     }
     if (direction == Axis.horizontal) {
       return SizedBox(
@@ -40,7 +40,7 @@ class Dash extends StatelessWidget {
     }
   }
 
-  Widget step(int index, double newDashGap) {
+  Widget _step(int index, double newDashGap) {
     bool isHorizontal = direction == Axis.horizontal;
     return Padding(
         padding: EdgeInsets.fromLTRB(

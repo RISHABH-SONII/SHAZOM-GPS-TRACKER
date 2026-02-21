@@ -132,7 +132,7 @@ class PoiModuleController extends GetxController {
   }
 
   void onMapTapped(gmaps.LatLng position) {
-    print(position);
+    debugPrint(position.toString());
     point.clear();
     point.add(gmaps.LatLng(position.latitude, position.longitude));
     // Update markers to show the selected location

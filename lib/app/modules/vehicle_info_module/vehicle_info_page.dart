@@ -8,6 +8,7 @@ import 'package:shazomgps/app/utils/asset_images.dart';
 import 'package:shazomgps/app/utils/common.dart';
 import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
 
+/// Vehicle info / list screen.
 class VehicleInfoPage extends StatefulWidget {
   const VehicleInfoPage({super.key});
 
@@ -15,23 +16,22 @@ class VehicleInfoPage extends StatefulWidget {
   State<VehicleInfoPage> createState() => _VehicleInfoPageState();
 }
 
-class _VehicleInfoPageState extends State<VehicleInfoPage> with WidgetsBindingObserver {
-  final VehicleInfoController controller = Get.put(VehicleInfoController());
+class _VehicleInfoPageState extends State<VehicleInfoPage>
+    with WidgetsBindingObserver {
+  late final VehicleInfoController controller =
+      Get.find<VehicleInfoController>();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // Screen is visible when first created
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      controller.onScreenVisible();
-    });
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => controller.onScreenVisible());
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    // Screen is being hidden/closed
     controller.onScreenHidden();
     super.dispose();
   }
@@ -39,234 +39,172 @@ class _VehicleInfoPageState extends State<VehicleInfoPage> with WidgetsBindingOb
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
-    switch (state) {
-      case AppLifecycleState.resumed:
-        // App resumed and this screen is visible
-        print("AppLifecycleState changed to: $state");
-        controller.onScreenVisible();
-        break;
-      case AppLifecycleState.paused:
-      case AppLifecycleState.inactive:
-      case AppLifecycleState.detached:
-      case AppLifecycleState.hidden:
-        print("AppLifecycleState changed to: $state");
-        // App paused or screen inactive - pause background refresh
-        controller.onScreenHidden();
-        break;
+    if (state == AppLifecycleState.resumed) {
+      controller.onScreenVisible();
+    } else {
+      controller.onScreenHidden();
     }
   }
+
+  // ── Filter dialog ────────────────────────────────────────────────────────
+
+  void _showFilterDialog() {
+    Get.dialog(
+      Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.filter_list,
+                      color: ApplicationColors.lightRed, size: 24),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      'Filter by Status',
+                      style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: Get.back,
+                    icon:
+                        const Icon(Icons.close, color: Colors.grey, size: 20),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ...VehicleInfoController.filterOptions.map(
+                (option) => Obx(() {
+                  final isSelected =
+                      controller.selectedFilter.value == option ||
+                          (option == 'Clear Filter' &&
+                              controller.selectedFilter.value == 'All Vehicle');
+                  return _FilterOption(
+                    label: option,
+                    icon: controller.iconForFilter(option),
+                    isSelected: isSelected,
+                    onTap: () {
+                      controller.applyFilter(option);
+                      Get.back();
+                    },
+                  );
+                }),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ── Build ────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        FocusScope.of(context).unfocus();
-      },
+      onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        backgroundColor: Colors.grey.shade200,
-        body: SafeArea(
-          child: Column(
+        // Slightly blue-grey background — makes white cards pop professionally.
+        backgroundColor: const Color(0xFFF0F2F5),
+        body: Column(
+          children: [
+            _buildAppBar(),
+            _buildSearchField(),
+            _buildCategoryStrip(),
+            _buildLoadingBar(),
+            Expanded(child: _buildVehicleList()),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── App bar (owns SafeArea so it sits flush with the status bar) ─────────
+
+  Widget _buildAppBar() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: 10),
-              Padding(
-                padding: const EdgeInsets.only(left: 10, right: 10),
-                child: Row(
-                  children: [
-                    const Text(
-                      "Vehicle List",
-                      style: TextStyle(
-                          fontFamily: 'Poppins-Bold',
-                          fontSize: 20,
-                          color: Colors.black,
-                          fontWeight: FontWeight.w700),
+              // Title + active filter chip
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Vehicle List',
+                    style: TextStyle(
+                      fontFamily: 'Poppins-Bold',
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.black,
                     ),
-                    const Spacer(),
-                    // CommonWidget().appBarImage(
-                    //   onTap: () {},
-                    //   image: AppImages.add,
-                    //   color: ApplicationColors.lightRed,
-                    // ),
-                    // const SizedBox(width: 20),
-                    CommonWidget().appBarImage(
-                      onTap: controller.toggleSearch,
-                      image: AppImages.search,
-                      color: ApplicationColors.lightRed,
-                    ),
-                    // const SizedBox(width: 20),
-                    // CommonWidget().appBarImage(
-                    //   onTap: controller.toggleFilter,
-                    //   image: AppImages.filter,
-                    //   color: ApplicationColors.lightRed,
-                    // ),
-                    // const SizedBox(width: 20),
-                    // CommonWidget().appBarImage(
-                    //   onTap: () {},
-                    //   image: AppImages.bell,
-                    //   color: ApplicationColors.lightBlue,
-                    // ),
-                  ],
-                ),
-              ),
-              const SizedBox(
-
-
-                height: 20,
-              ),
-              // Search TextField (appears when searching)
-              Obx(() => controller.isSearching.value
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                  ),
+                  // Show active filter pill when a filter is applied
+                  Obx(() {
+                    final filter = controller.selectedFilter.value;
+                    if (filter == 'All Vehicle') return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 3),
                       child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
+                          color: ApplicationColors.lightRed
+                              .withValues(alpha: 0.10),
+                          borderRadius: BorderRadius.circular(20),
                           border: Border.all(
+                              color: ApplicationColors.lightRed, width: 0.8),
+                        ),
+                        child: Text(
+                          filter,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontFamily: 'Poppins-Regular',
                             color: ApplicationColors.lightRed,
-                            width: 1.5,
-                          ),
-                        ),
-                        child: TextField(
-                          controller: controller.searchController,
-                          onChanged: controller.searchVehicles,
-                          autofocus: true,
-                          decoration: InputDecoration(
-                            hintText: 'Search by vehicle name',
-                            hintStyle: const TextStyle(
-                              color: Colors.grey,
-                              fontSize: 14,
-                            ),
-                            prefixIcon: const Icon(
-                              Icons.search,
-                              color: ApplicationColors.lightRed,
-                            ),
-                            suffixIcon: Obx(() => controller.searchQuery.value.isNotEmpty
-                                ? IconButton(
-                                    onPressed: controller.clearSearch,
-                                    icon: const Icon(
-                                      Icons.clear,
-                                      color: ApplicationColors.lightRed,
-                                    ),
-                                  )
-                                : const SizedBox.shrink()),
-                            border: InputBorder.none,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 15,
-                            ),
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
-                    )
-                  : const SizedBox.shrink()),
-              Obx(() => controller.isSearching.value
-                  ? const SizedBox(height: 10)
-                  : const SizedBox.shrink()),
-
-              Obx(
-                () {
-                  // Access the reactive variable to ensure Obx detects changes
-                  final selectedIndex = controller.selectedGroupIndex.value;
-
-                  return RefreshIndicator(
-                    onRefresh: controller.refreshData,
-                    child: SizedBox(
-                      height: 100,
-                      child: ListView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        scrollDirection: Axis.horizontal,
-                        shrinkWrap: false,
-                        itemCount: controller.groupedVehicles.length,
-                        itemBuilder: (context, index) {
-                          final group = controller.groupedVehicles[index];
-                          final isSelected = selectedIndex == index;
-                          return SizedBox(
-                            width: MediaQuery.of(context).size.width / 5,
-                            child: CommonWidget().vehicleCategory(
-                              color: _getColorForGroup(group.groupName),
-                              name: group.groupName,
-                              onTap: () async {
-                                print("Selected group: ${group.groupName}");
-                                controller.selectedGroupIndex.value = index;
-                              },
-                              data: group.count.toString(),
-                              context: context,
-                              isSelected: isSelected,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  );
-                },
+                    );
+                  }),
+                ],
               ),
 
-              const SizedBox(height: 10),
-              Divider(
-                color: Theme.of(context).cardColor,
-                thickness: 2,
+              const Spacer(),
+
+              // Search icon button
+              _buildIconButton(
+                image: AppImages.search,
+                onTap: controller.toggleSearch,
               ),
-              // LinearProgressIndicator after Divider
-              Obx(() {
-                return controller.isLoading.value
-                    ? LinearProgressIndicator(
-                        backgroundColor: Theme.of(context).cardColor,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                            Colors.grey.withValues(alpha: 0.25)),
-                        minHeight: 2,
-                      )
-                    : const SizedBox.shrink();
-              }),
-              const SizedBox(height: 10),
-
-              // Vertical vehicle list
-              Expanded(
-                child: Obx(() {
-                  if (controller.groupedVehicles.isEmpty) {
-                    return const Center(child: Text("No vehicles found"));
-                  }
-
-                  final selectedGroup =
-                      controller.groupedVehicles[controller.selectedGroupIndex.value];
-                  final vehicles = selectedGroup.vehicles;
-                  final groupName = selectedGroup.groupName;
-                  final count = selectedGroup.count;
-
-                  return RefreshIndicator(
-                    onRefresh: controller.refreshData,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.only(left: 10, right: 10),
-                      itemCount: vehicles.length,
-                      itemBuilder: (context, index) {
-                        final vehicle = vehicles[index];
-                        return GestureDetector(
-                          onTap: () async {
-                            // Cache vehicle data before navigating
-                            await SharedPrefHelper.cacheVehicleDataForTracking(vehicle);
-
-                            final allGroup = controller.groupedVehicles.firstWhere(
-                                  (g) => g.groupName == "All",
-                              orElse: () => controller.groupedVehicles.first,
-                            );
-
-                            Get.toNamed(Routes.trackVehicleScreen, arguments: {
-                              "vehicle": vehicle,
-                              "groupName": groupName,
-                              "count": count,
-                              "allVehicles": allGroup.vehicles,
-                            });
-                          },
-                          child: VehicleCardWidget(
-                              vehicle: vehicle, groupName: groupName, count: count),
-                        );
-                      },
-                      separatorBuilder: (BuildContext context, int index) {
-                        return const SizedBox(
-                          height: 8,
-                        );
-                      },
-                    ),
-                  );
-                }),
+              const SizedBox(width: 6),
+              // Filter icon button
+              _buildIconButton(
+                image: AppImages.filter,
+                onTap: _showFilterDialog,
               ),
             ],
           ),
@@ -275,26 +213,211 @@ class _VehicleInfoPageState extends State<VehicleInfoPage> with WidgetsBindingOb
     );
   }
 
-  String getVehicleImage(String? category) {
-    switch (category) {
-      case 'All':
-        return AppImages.allVehicles;
-      case 'Running':
-        return AppImages.runningVehicles;
-      case 'Idle':
-        return AppImages.idleVehicles;
-      case 'Offline':
-        return AppImages.offlineVehicles;
-      case 'Engine On':
-        return AppImages.notReportingVehicles;
-      case 'Blocked':
-        return AppImages.blockedVehicles;
-      default:
-        return AppImages.allVehicles; // fallback
-    }
+  /// Icon button with a soft grey background — more tappable and polished
+  /// than a raw image.
+  Widget _buildIconButton({
+    required String image,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.grey.shade100,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(9),
+          child: Image.asset(
+            image,
+            width: 20,
+            height: 20,
+            color: ApplicationColors.lightRed,
+          ),
+        ),
+      ),
+    );
   }
 
-  Color _getColorForGroup(String? groupName) {
+  // ── Search field ─────────────────────────────────────────────────────────
+
+  Widget _buildSearchField() {
+    return Obx(() {
+      if (!controller.isSearching.value) return const SizedBox.shrink();
+      return Container(
+        color: Colors.white,
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.grey.shade50,
+            borderRadius: BorderRadius.circular(10),
+            border:
+                Border.all(color: ApplicationColors.lightRed, width: 1.5),
+          ),
+          child: TextField(
+            controller: controller.searchController,
+            onChanged: controller.searchVehicles,
+            autofocus: true,
+            decoration: InputDecoration(
+              hintText: 'Search by vehicle name',
+              hintStyle:
+                  const TextStyle(color: Colors.grey, fontSize: 14),
+              prefixIcon: const Icon(Icons.search,
+                  color: ApplicationColors.lightRed),
+              suffixIcon: Obx(() =>
+                  controller.searchQuery.value.isNotEmpty
+                      ? IconButton(
+                          onPressed: controller.clearSearch,
+                          icon: const Icon(Icons.clear,
+                              color: ApplicationColors.lightRed),
+                        )
+                      : const SizedBox.shrink()),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16, vertical: 14),
+            ),
+          ),
+        ),
+      );
+    });
+  }
+
+  // ── Category / status strip ──────────────────────────────────────────────
+
+  Widget _buildCategoryStrip() {
+    return Obx(() {
+      return Container(
+        color: Colors.white,
+        padding: const EdgeInsets.only(top: 10, bottom: 12),
+        child: SizedBox(
+          height: 100,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            // Left padding so the first item is not flush with the screen edge
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            itemCount: controller.groupedVehicles.length,
+            itemBuilder: (context, index) {
+              final group = controller.groupedVehicles[index];
+              final isSelected =
+                  controller.selectedGroupIndex.value == index;
+              return SizedBox(
+                width: MediaQuery.of(context).size.width / 5,
+                child: CommonWidget().vehicleCategory(
+                  color: _colorForGroup(group.groupName),
+                  name: group.groupName,
+                  data: group.count.toString(),
+                  context: context,
+                  isSelected: isSelected,
+                  onTap: () => controller.selectGroup(index),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+    });
+  }
+
+  // ── Loading bar ──────────────────────────────────────────────────────────
+
+  Widget _buildLoadingBar() {
+    return Obx(() => controller.isLoading.value
+        ? LinearProgressIndicator(
+            backgroundColor: Colors.grey.shade200,
+            valueColor: const AlwaysStoppedAnimation<Color>(
+                ApplicationColors.lightRed),
+            minHeight: 2,
+          )
+        : const SizedBox.shrink());
+  }
+
+  // ── Vehicle list ─────────────────────────────────────────────────────────
+
+  Widget _buildVehicleList() {
+    return Obx(() {
+      if (controller.groupedVehicles.isEmpty) {
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.directions_car_outlined,
+                  size: 52, color: Colors.grey.shade400),
+              const SizedBox(height: 12),
+              Text(
+                'No vehicles found',
+                style: TextStyle(
+                  fontSize: 15,
+                  color: Colors.grey.shade500,
+                  fontFamily: 'Poppins-Regular',
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+
+      final safeIndex = controller.selectedGroupIndex.value
+          .clamp(0, controller.groupedVehicles.length - 1);
+      final selectedGroup = controller.groupedVehicles[safeIndex];
+      final vehicles = selectedGroup.vehicles;
+      final groupName = selectedGroup.groupName;
+      final count = selectedGroup.count;
+
+      if (vehicles.isEmpty) {
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.search_off, size: 52, color: Colors.grey.shade400),
+              const SizedBox(height: 12),
+              Text(
+                'No vehicles in this group',
+                style: TextStyle(
+                  fontSize: 15,
+                  color: Colors.grey.shade500,
+                  fontFamily: 'Poppins-Regular',
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+
+      return RefreshIndicator(
+        color: ApplicationColors.lightRed,
+        onRefresh: controller.loadVehicleData,
+        child: ListView.separated(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 20),
+          itemCount: vehicles.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 10),
+          itemBuilder: (context, index) {
+            final vehicle = vehicles[index];
+            return GestureDetector(
+              onTap: () async {
+                await SharedPrefHelper.cacheVehicleDataForTracking(vehicle);
+                final allGroup = controller.groupedVehicles.firstWhere(
+                  (g) => g.groupName == 'All',
+                  orElse: () => controller.groupedVehicles.first,
+                );
+                Get.toNamed(Routes.trackVehicleScreen, arguments: {
+                  'vehicle': vehicle,
+                  'groupName': groupName,
+                  'count': count,
+                  'allVehicles': allGroup.vehicles,
+                });
+              },
+              child: VehicleCardWidget(
+                vehicle: vehicle,
+                groupName: groupName,
+                count: count,
+              ),
+            );
+          },
+        ),
+      );
+    });
+  }
+
+  static Color _colorForGroup(String? groupName) {
     switch (groupName?.toLowerCase()) {
       case 'all':
         return ApplicationColors.darkPurple;
@@ -309,7 +432,75 @@ class _VehicleInfoPageState extends State<VehicleInfoPage> with WidgetsBindingOb
       case 'blocked':
         return ApplicationColors.greyC4C4;
       default:
-        return ApplicationColors.darkPurple; // fallback
+        return ApplicationColors.darkPurple;
     }
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Filter option row (used inside the dialog)
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _FilterOption extends StatelessWidget {
+  const _FilterOption({
+    required this.label,
+    required this.icon,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color =
+        isSelected ? ApplicationColors.lightRed : Colors.grey.shade600;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        child: Container(
+          padding:
+              const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? ApplicationColors.lightRed.withValues(alpha: 0.08)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: isSelected
+                  ? ApplicationColors.lightRed
+                  : Colors.grey.withValues(alpha: 0.3),
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: color, size: 20),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight:
+                        isSelected ? FontWeight.w600 : FontWeight.w500,
+                    color: isSelected
+                        ? ApplicationColors.lightRed
+                        : Colors.black87,
+                  ),
+                ),
+              ),
+              if (isSelected)
+                const Icon(Icons.check,
+                    color: ApplicationColors.lightRed, size: 20),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

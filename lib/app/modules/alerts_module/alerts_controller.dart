@@ -34,7 +34,7 @@ class ConfigureAlertsController extends GetxController {
 
       alertResponse.value = response;
     } catch (e) {
-      print("error ::: $e");
+      debugPrint("error ::: $e");
       SnackBarHelper.showSnackbar(
           title: "Error", message: "Failed to fetch history");
       alertResponse.value = null;
@@ -99,7 +99,7 @@ class ConfigureAlertsController extends GetxController {
       }
     } catch (e) {
       BotToast.closeAllLoading();
-      print("Delete error: $e");
+      debugPrint("Delete error: $e");
       SnackBarHelper.showErrorSnackbar('Failed to delete alert');
     }
   }
@@ -135,7 +135,7 @@ class ConfigureAlertsController extends GetxController {
 
 // //search method
 // void search(String value) {
-//   print(">>>>>>>>>>>>>$value");
+//   debugPrint(">>>>>>>>>>>>>$value");
 //   isSearch.value = true;
 //   filteredList.assignAll(
 //     vehicleNumber.where(

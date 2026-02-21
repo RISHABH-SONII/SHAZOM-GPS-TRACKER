@@ -208,7 +208,7 @@ class LoginScreenController extends GetxController {
 
     if (response.userApiHash == null) throw 'No token received';
 
-    print("Login Token ::: ${response.userApiHash}");
+    debugPrint("Login Token ::: ${response.userApiHash}");
     await SharedPrefHelper.saveToken(response.userApiHash!);
     await SharedPrefHelper.saveLoginStatus(true);
     await SharedPrefHelper.saveUsername(usernameController.text.trim());
@@ -223,7 +223,7 @@ class LoginScreenController extends GetxController {
   //
   //   final model = LoginResponseModel.fromJson(response);
   //   loginResponse.value = model;
-  //   print("Login Token ::: ${model.userApiHash!}");
+  //   debugPrint("Login Token ::: ${model.userApiHash!}");
   //
   //   if (model.userApiHash == null) throw 'No token received';
   //

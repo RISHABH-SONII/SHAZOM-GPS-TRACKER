@@ -59,9 +59,9 @@ void showIconsListBottomSheet(BuildContext context) {
                     final icon = controller.icons[index];
                     return InkWell(
                       onTap: () {
-                        print(">>>>>>>>${index}");
-                        print(controller.icons[index]);
-                        print(controller.icons[4]);
+                        debugPrint(">>>>>>>>${index}");
+                        debugPrint(controller.icons[index].toString());
+                        debugPrint(controller.icons[4].toString());
                         Get.back();
                       },
                       child: Container(

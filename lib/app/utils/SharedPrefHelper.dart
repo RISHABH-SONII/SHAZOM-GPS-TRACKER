@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shazomgps/app/data_models/latestDevice/get_device_latest_model.dart' as latestUpdate;
 import 'package:shazomgps/app/data_models/vehicleList/vehicle_response_model.dart' as vehicle;
@@ -309,7 +310,7 @@ class SharedPrefHelper {
     if (vehicleItem.id != null) {
       final convertedItem = convertVehicleToLatestUpdate(vehicleItem);
       await saveLatestItemForDevice(vehicleItem.id!, convertedItem);
-      print('SharedPrefHelper: Cached vehicle data for device ${vehicleItem.id}');
+      debugPrint('SharedPrefHelper: Cached vehicle data for device ${vehicleItem.id}');
     }
 
   }

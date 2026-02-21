@@ -101,7 +101,7 @@ class GeneralSettingsController extends GetxController {
                     .map((option) => Obx(() => Container(
                           child: InkWell(
                             onTap: () {
-                              print(">>>>>>>>>>>>${tempSelection.value}");
+                              debugPrint(">>>>>>>>>>>>${tempSelection.value}");
                               if (tempSelection.value != "Custom Color") {
                                 colorPickerDialog(tempSelection.value);
                               }
@@ -299,7 +299,7 @@ class GeneralSettingsController extends GetxController {
     }
 
     // Save password logic here
-    print('Password saved: ${passwordController.text}');
+    debugPrint('Password saved: ${passwordController.text}');
 
     Get.snackbar(
       'Success',

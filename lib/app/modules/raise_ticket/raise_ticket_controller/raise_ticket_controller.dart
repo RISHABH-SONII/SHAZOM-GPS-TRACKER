@@ -396,7 +396,7 @@ class RaiseTicketController extends GetxController {
         'images_count': selectedImage,
       };
 
-      print('Ticket Data: $ticketData');
+      debugPrint('Ticket Data: $ticketData');
 
       // Show success message
       Get.snackbar(

@@ -210,7 +210,7 @@ class GeofencesModuleController extends GetxController {
 
       _updateMapWithVehicle(vehicleData);
     } catch (e) {
-      print("Error fetching live vehicle: $e");
+      debugPrint("Error fetching live vehicle: $e");
 
       // fallback: last known location from SharedPref
       final cached = await SharedPrefHelper.getLatestItemForDevice(vehicleId);

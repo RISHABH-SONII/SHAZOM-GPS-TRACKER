@@ -159,7 +159,7 @@ class HistoryRouteRecordController extends GetxController {
         endAddress.value = "Address Not Found";
       }
     } catch (e) {
-      print('Geocoding error: $e');
+      debugPrint('Geocoding error: $e');
       startAddress.value = 'Error loading address';
       endAddress.value = 'Error loading address';
     } finally {
@@ -224,7 +224,7 @@ class HistoryRouteRecordController extends GetxController {
         70,
       );
     } catch (e) {
-      print("Error loading custom PNG markers: $e");
+      debugPrint("Error loading custom PNG markers: $e");
       // Fallback to default markers if assets fail to load
       startMarkerIcon =
           BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen);
@@ -404,7 +404,7 @@ class HistoryRouteRecordController extends GetxController {
       }
       return 'Address not found';
     } catch (e) {
-      print('Geocoding error: $e');
+      debugPrint('Geocoding error: $e');
       return 'Error loading address';
     }
 

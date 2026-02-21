@@ -95,7 +95,7 @@
 //   }
 //
 //   // ---------- Storage formatting ----------
-//   String storageDate(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
+//   String storageDate(DateTime d) => _dateFmt.format(d);
 //
 //   // If user didn’t pick: return the day-bounds you requested
 //   String storageFromTime() => _timeToHmsOrDefault(fromTime.value, '00:00:01');
@@ -115,23 +115,23 @@
 //
 //     if(fromDate == null || fromDate.isEmpty){
 //       SnackBarHelper.showSnackbar(title: "Oops", message: "Please select start date first");
-//       print("from date is not selected");
+//       debugPrint("from date is not selected");
 //     }
 //     if(toDate == null || toDate.isEmpty){
 //       SnackBarHelper.showSnackbar(title: "Oops", message: "Please select end date first");
-//       print("to date is not selected");
+//       debugPrint("to date is not selected");
 //     }
 //     if(fromTime == null || fromTime.isEmpty){
 //       SnackBarHelper.showSnackbar(title: "Oops", message: "Please select start time first");
-//       print("from time is not selected");
+//       debugPrint("from time is not selected");
 //     }
 //     if(toTime == null || toTime.isEmpty){
 //       SnackBarHelper.showSnackbar(title: "Oops", message: "Please select end time first");
-//       print("to time is not selected");
+//       debugPrint("to time is not selected");
 //     }
 //     if(deviceId == null || deviceId.isEmpty){
 //       SnackBarHelper.showSnackbar(title: "Oops", message: "Device Id is not provided");
-//       print("device id not found");
+//       debugPrint("device id not found");
 //     }
 //     else{
 //       getHistory(fromDate, toDate, fromTime, toTime, deviceId);
@@ -207,7 +207,7 @@
 //   }
 //
 //   // ---------- Storage formatting ----------
-//   String storageDate(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
+//   String storageDate(DateTime d) => _dateFmt.format(d);
 //
 //   String storageFromTime() => _timeToHmsOrDefault(fromTime.value, '00:00:01');
 //
@@ -303,7 +303,7 @@
 //             .toList();
 //
 //         data.assignAll(parsed);
-//         print("Fetched ${data.length} outer items");
+//         debugPrint("Fetched ${data.length} outer items");
 //       } else {
 //         data.clear();
 //       }
@@ -349,7 +349,8 @@ class HistoryPageController extends GetxController {
   }
 
   // ---------- UI formatting ----------
-  String formatDateForUI(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
+  static final _dateFmt = DateFormat('yyyy-MM-dd'); // R2 #14: cached
+  String formatDateForUI(DateTime d) => _dateFmt.format(d);
 
   String formatTimeForUI(BuildContext context, TimeOfDay? t) {
     if (t == null) return '—';
@@ -358,7 +359,7 @@ class HistoryPageController extends GetxController {
   }
 
   // ---------- Storage formatting ----------
-  String storageDate(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
+  String storageDate(DateTime d) => _dateFmt.format(d);
 
   String storageFromTime() => _timeToHmsOrDefault(fromTime.value, '00:00:01');
 
@@ -441,12 +442,12 @@ class HistoryPageController extends GetxController {
       if (response != null) {
         final parsed = HistoryModel.fromJson(response);
         data.assign(parsed);
-        print("Fetched ${data.length} outer items");
+        debugPrint("Fetched ${data.length} outer items");
       } else {
         data.clear();
       }
     } catch (e) {
-      print("error ::: $e");
+      debugPrint("error ::: $e");
       SnackBarHelper.showSnackbar(title: "Error", message: "Failed to fetch history");
       data.clear();
     } finally {

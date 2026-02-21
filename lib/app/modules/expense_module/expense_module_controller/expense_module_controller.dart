@@ -149,7 +149,7 @@ class ExpenseModuleController extends GetxController {
       filtered.add(item[0]);
     }
     filteredExpenses.value = filtered;
-    print(">>>>>>>>>>>>>${filteredExpenses.value}");
+    debugPrint(">>>>>>>>>>>>>${filteredExpenses.value}");
     update();
   }
 
