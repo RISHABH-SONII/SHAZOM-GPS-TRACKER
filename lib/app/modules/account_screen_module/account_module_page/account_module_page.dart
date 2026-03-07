@@ -38,15 +38,17 @@ class AccountModulePage extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             SizedBox(width: 90),
-                            Text("Account", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                            Text("Account",
+                                style:
+                                    TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                           ],
                         ),
                         const SizedBox(height: 30),
                         Obx(() => title("Name: ", controller.name.value)),
-                        const SizedBox(height: 22),
-                        Obx(() => title("User ID: ", controller.userId.value)),
-                        const SizedBox(height: 22),
-                        Obx(() => title("Mobile Number: ", controller.mobile.value)),
+                        // const SizedBox(height: 22),
+                        // Obx(() => title("User ID: ", controller.userId.value)),
+                        // const SizedBox(height: 22),
+                        // Obx(() => title("Mobile Number: ", controller.mobile.value)),
                       ],
                     ),
                     const Positioned(
@@ -54,7 +56,8 @@ class AccountModulePage extends StatelessWidget {
                       left: 10,
                       child: CircleAvatar(
                         radius: 35,
-                        backgroundImage: AssetImage("assets/images/colorful_icon/profile.png"),
+                        backgroundImage:
+                            AssetImage("assets/images/colorful_icon/profile.png"),
                       ),
                     ),
                   ],
@@ -74,19 +77,21 @@ class AccountModulePage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Image.asset('assets/images/colorful_icon/setting_icon.png', width: 43, height: 43),
-                        const SizedBox(width: 8),
-                        const Text("Settings", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    _settingsItem(
-                      'assets/images/colorful_icon/app_settings.png',
-                      "App Settings",
-                      onTap: controller.goToAppSettings,
-                    ),
+                    // Row(
+                    //   children: [
+                    //     Image.asset('assets/images/colorful_icon/setting_icon.png',
+                    //         width: 43, height: 43),
+                    //     const SizedBox(width: 8),
+                    //     const Text("Settings",
+                    //         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    //   ],
+                    // ),
+                    // const SizedBox(height: 16),
+                    // _settingsItem(
+                    //   'assets/images/colorful_icon/app_settings.png',
+                    //   "App Settings",
+                    //   onTap: controller.goToAppSettings,
+                    // ),
                     _settingsItem(
                       'assets/images/colorful_icon/logout.png',
                       "Sign Out",
@@ -103,7 +108,10 @@ class AccountModulePage extends StatelessWidget {
             Center(
               child: Obx(() => Text(
                     "version ${controller.version.value}",
-                    style: TextStyle(color: Colors.grey[600], fontWeight: FontWeight.w500, fontSize: 12),
+                    style: TextStyle(
+                        color: Colors.grey[600],
+                        fontWeight: FontWeight.w500,
+                        fontSize: 12),
                   )),
             ),
           ],
@@ -116,8 +124,13 @@ class AccountModulePage extends StatelessWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Image.asset(icon, width: 27, height: 27),
-      title: Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Colors.black54.withOpacity(0.7))),
-      trailing: Icon(Icons.arrow_right, size: 30, color: ApplicationColors.lightRed),
+      title: Text(title,
+          style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              color: Colors.black54.withOpacity(0.7))),
+      trailing:
+          const Icon(Icons.arrow_right, size: 30, color: ApplicationColors.lightRed),
       onTap: onTap,
     );
   }
@@ -126,8 +139,14 @@ class AccountModulePage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: TextStyle(fontWeight: FontWeight.w400, fontSize: 13, color: Colors.grey.shade500)),
-        Text(name, style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14, color: Colors.black54.withOpacity(0.6))),
+        Text(title,
+            style: TextStyle(
+                fontWeight: FontWeight.w400, fontSize: 13, color: Colors.grey.shade500)),
+        Text(name,
+            style: TextStyle(
+                fontWeight: FontWeight.w500,
+                fontSize: 14,
+                color: Colors.black54.withOpacity(0.6))),
       ],
     );
   }

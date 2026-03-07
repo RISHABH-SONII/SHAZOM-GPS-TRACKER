@@ -11,60 +11,63 @@ class HistoryRouteRecordScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: ApplicationColors.lightRed,
-        leading: InkWell(
-          onTap: () {
-            Get.back();
-          },
-          child: const Icon(Icons.arrow_back, size: 24, color: Colors.white),
+    return SafeArea(
+      maintainBottomViewPadding: true,
+      child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: ApplicationColors.lightRed,
+          leading: InkWell(
+            onTap: () {
+              Get.back();
+            },
+            child: const Icon(Icons.arrow_back, size: 24, color: Colors.white),
+          ),
+          title: Text(
+            controller.deviceName ?? '',
+            style: const TextStyle(
+                fontWeight: FontWeight.w600, fontSize: 16, color: Colors.white),
+          ),
         ),
-        title: Text(
-          controller.deviceName ?? '',
-          style: const TextStyle(
-              fontWeight: FontWeight.w600, fontSize: 16, color: Colors.white),
-        ),
-      ),
-      body: Stack(
-        children: [
-          // Google Map
-          Obx(() {
-            if (controller.cameraPosition.value == null) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            return GoogleMap(
-              buildingsEnabled: true,
-              indoorViewEnabled: true,
-              trafficEnabled: false,
-              compassEnabled: true,
-              mapToolbarEnabled: true,
-              mapType: controller.mapType.value,
-              initialCameraPosition: controller.cameraPosition.value!,
-              myLocationEnabled: true,
-              myLocationButtonEnabled: false,
-              zoomControlsEnabled: false,
-              onMapCreated: controller.onMapCreated,
-              markers: controller.markers.toSet(),
-              polylines: controller.polylines.toSet(),
-            );
-          }),
+        body: Stack(
+          children: [
+            // Google Map
+            Obx(() {
+              if (controller.cameraPosition.value == null) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              return GoogleMap(
+                buildingsEnabled: true,
+                indoorViewEnabled: true,
+                trafficEnabled: false,
+                compassEnabled: true,
+                mapToolbarEnabled: true,
+                mapType: controller.mapType.value,
+                initialCameraPosition: controller.cameraPosition.value!,
+                myLocationEnabled: true,
+                myLocationButtonEnabled: false,
+                zoomControlsEnabled: false,
+                onMapCreated: controller.onMapCreated,
+                markers: controller.markers.toSet(),
+                polylines: controller.polylines.toSet(),
+              );
+            }),
 
-          // Bottom Sheet
-          Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: controller.status == 1
-                  ? _buildDriveBottomSheet(context)
-                  : controller.status == 2
-                      ? _buildParkingBottomSheet(context)
-                      : controller.status == 3
-                          ? _buildStartBottomSheet(context)
-                          : controller.status == 4
-                              ? _buildEndBottomSheet(context)
-                              : _buildEndBottomSheet(context)),
-        ],
+            // Bottom Sheet
+            Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: controller.status == 1
+                    ? _buildDriveBottomSheet(context)
+                    : controller.status == 2
+                        ? _buildParkingBottomSheet(context)
+                        : controller.status == 3
+                            ? _buildStartBottomSheet(context)
+                            : controller.status == 4
+                                ? _buildEndBottomSheet(context)
+                                : _buildEndBottomSheet(context)),
+          ],
+        ),
       ),
     );
   }

@@ -5,12 +5,29 @@ import 'package:shazomgps/app/modules/app_settings_module/app_settings_module_pa
 import '../../../routes/app_pages.dart';
 import '../../../services/notification_permission_service.dart';
 import '../../../utils/SharedPrefHelper.dart';
+
 class AccountController extends GetxController {
   // Observables
   var name = "mtdemo1".obs;
-  var userId = "mtdemo1".obs;
-  var mobile = "1234567890".obs;
-  var version = "99.38.164".obs;
+  // var userId = "mtdemo1".obs;
+  // var mobile = "1234567890".obs;
+  var version = "1.0.1".obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    loadUserData();
+  }
+
+  Future<void> loadUserData() async {
+    try {
+      name.value = SharedPrefHelper.getUsername() ?? '';
+      // final packageInfo = await PackageInfo.fromPlatform();
+      // version.value = packageInfo.version;
+    } catch (e) {
+      debugPrint('AccountController: Error loading user data: $e');
+    }
+  }
 
   // Actions
   void goToAppSettings() {

@@ -86,11 +86,11 @@ class _LogoSection extends StatelessWidget {
                   ),
                   child: Image.asset(
                     "assets/images/logo_loginpage.png",
-                    height: 60, // Fixed size instead of percentage
-                    width: 150,  // Fixed size
+                    height: 100, // Fixed size instead of percentage
+                    width: 100, // Fixed size
                     cacheHeight: 120,
                     cacheWidth: 300,
-                    fit: BoxFit.contain,
+                    fit: BoxFit.fill,
                   ),
                 ),
                 const SizedBox(height: 16),
