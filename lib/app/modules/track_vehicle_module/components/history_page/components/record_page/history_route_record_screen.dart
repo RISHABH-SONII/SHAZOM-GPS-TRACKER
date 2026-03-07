@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:retrofit/http.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/components/history_page/components/record_page/history_route_record_controller.dart';
 import 'package:shazomgps/app/theme/app_colors.dart';
 
 class HistoryRouteRecordScreen extends StatelessWidget {
   HistoryRouteRecordScreen({super.key});
 
-  final HistoryRouteRecordController controller =
-      Get.put(HistoryRouteRecordController());
+  final HistoryRouteRecordController controller = Get.put(HistoryRouteRecordController());
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +15,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: ApplicationColors.lightRed,
         leading: InkWell(
-          onTap: (){
+          onTap: () {
             Get.back();
           },
           child: const Icon(Icons.arrow_back, size: 24, color: Colors.white),
@@ -38,7 +36,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
             return GoogleMap(
               buildingsEnabled: true,
               indoorViewEnabled: true,
-              trafficEnabled:false,
+              trafficEnabled: false,
               compassEnabled: true,
               mapToolbarEnabled: true,
               mapType: controller.mapType.value,
@@ -49,7 +47,6 @@ class HistoryRouteRecordScreen extends StatelessWidget {
               onMapCreated: controller.onMapCreated,
               markers: controller.markers.toSet(),
               polylines: controller.polylines.toSet(),
-
             );
           }),
 
@@ -89,15 +86,12 @@ class HistoryRouteRecordScreen extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: const EdgeInsets.only(
-                left: 16, right: 16, top: 12.0, bottom: 4.0),
+            padding: const EdgeInsets.fromLTRB(16, 6.0, 16, 16.0),
             child: Obx(
               () => Text(
                 controller.startAddress.value,
                 style: const TextStyle(
-                    color: Colors.black,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600),
+                    color: Colors.black, fontSize: 12, fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -138,9 +132,8 @@ class HistoryRouteRecordScreen extends StatelessWidget {
               children: [
                 _buildSecondRowItems(
                     label: "Driver",
-                    value: controller.driver == null
-                        ? '-'
-                        : controller.driver.toString()),
+                    value:
+                        controller.driver == null ? '-' : controller.driver.toString()),
                 SizedBox(
                   width: Get.width * 0.08,
                 ),
@@ -190,15 +183,12 @@ class HistoryRouteRecordScreen extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: const EdgeInsets.only(
-                left: 16, right: 16, top: 12.0, bottom: 4.0),
+            padding: const EdgeInsets.fromLTRB(16, 6.0, 16, 16.0),
             child: Obx(
               () => Text(
                 controller.startAddress.value,
                 style: const TextStyle(
-                    color: Colors.black,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600),
+                    color: Colors.black, fontSize: 12, fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -213,9 +203,8 @@ class HistoryRouteRecordScreen extends StatelessWidget {
               children: [
                 _buildSecondRowItems(
                     label: "Driver",
-                    value: controller.driver == null
-                        ? '-'
-                        : controller.driver.toString()),
+                    value:
+                        controller.driver == null ? '-' : controller.driver.toString()),
                 SizedBox(
                   width: Get.width * 0.08,
                 ),
@@ -309,7 +298,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
 
   Widget _buildDriveBottomSheet(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.0),
+      padding: const EdgeInsets.fromLTRB(16, 6.0, 16, 16.0),
       decoration: const BoxDecoration(
         color: Colors.white,
         boxShadow: [
@@ -349,9 +338,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
             children: [
               _buildSecondRowItems(
                   label: "Driver",
-                  value: controller.driver == null
-                      ? '-'
-                      : controller.driver.toString()),
+                  value: controller.driver == null ? '-' : controller.driver.toString()),
               _buildSecondRowItems(
                   label: "Top speed",
                   value: controller.topSpeed == null
@@ -359,15 +346,13 @@ class HistoryRouteRecordScreen extends StatelessWidget {
                       : "${controller.topSpeed.toString()} km"),
               _buildSecondRowItems(
                   label: "Route Length",
-                  value: controller.routeLength == null ||
-                          controller.routeLength == 0
+                  value: controller.routeLength == null || controller.routeLength == 0
                       ? '-'
                       : "${controller.routeLength} km"),
               _buildSecondRowItems(
                   label: "Duration",
-                  value: controller.duration == null
-                      ? '-'
-                      : controller.duration.toString()),
+                  value:
+                      controller.duration == null ? '-' : controller.duration.toString()),
             ],
           ),
           const SizedBox(
@@ -422,15 +407,12 @@ class HistoryRouteRecordScreen extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: const EdgeInsets.only(
-                left: 16, right: 16, top: 12.0, bottom: 4.0),
+            padding: const EdgeInsets.fromLTRB(16, 6.0, 16, 16.0),
             child: Obx(
               () => Text(
                 controller.endAddress.value,
                 style: const TextStyle(
-                    color: Colors.black,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600),
+                    color: Colors.black, fontSize: 12, fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -583,9 +565,7 @@ class HistoryRouteRecordScreen extends StatelessWidget {
   }
 
   Widget _buildEndSectionItems(
-      {required String endLabel,
-      required String endTime,
-      required String endLocation}) {
+      {required String endLabel, required String endTime, required String endLocation}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -630,7 +610,6 @@ class HistoryRouteRecordScreen extends StatelessWidget {
   // ],
   // )
 
-
 // Widget _responsiveItem(String label, String value) {
   //   return SizedBox(
   //     width: Get.width / 2.3, // 👈 2 items per row
@@ -659,8 +638,4 @@ class HistoryRouteRecordScreen extends StatelessWidget {
   //     ),
   //   );
   // }
-
-
 }
-
-
