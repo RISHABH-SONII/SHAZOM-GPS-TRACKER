@@ -6,12 +6,12 @@ import 'package:shazomgps/app/modules/report_category_module/report_category_mod
 import 'package:shazomgps/app/modules/vehicle_info_module/vehicle_info_page.dart';
 
 import '../account_screen_module/account_module_page/account_module_page.dart';
-import '../home_screen_module/home_screen_module_page/home_screen_module_page.dart';
 import '../location_module/location_module_controller/location_module_controller.dart';
 import '../location_module/location_module_page/location_module_page.dart';
 
-/// Total number of bottom-nav tabs.
-const int _kTabCount = 5;
+/// Total number of bottom-nav tabs (Home tab removed).
+/// 0 = Vehicle List, 1 = Location, 2 = Reports, 3 = Account
+const int _kTabCount = 4;
 
 class DashBoardPage extends StatefulWidget {
   const DashBoardPage({super.key});
@@ -41,19 +41,16 @@ class _DashBoardPageState extends State<DashBoardPage> {
   }
 
   // ── Lazy tab builder ────────────────────────────────────────────────────
-  // Returns the real screen widget for visited tabs; a zero-size placeholder
-  // for tabs the user hasn't opened yet.  Once visited, the widget is kept
-  // alive by IndexedStack — no re-init or extra API calls on tab switches.
+  // Tab order: 0=VehicleList, 1=Location, 2=Reports, 3=Account
 
   Widget _buildTab(int index) {
     if (!_visited[index]) return const SizedBox.shrink();
 
     switch (index) {
-      case 0: return const HomeScreenModulePage();
+      case 0: return const VehicleInfoPage();
       case 1: return LocationModulePage();
-      case 2: return const VehicleInfoPage();
-      case 3: return ReportCategoryModuleScreen();
-      case 4: return const AccountModulePage();
+      case 2: return ReportCategoryModuleScreen();
+      case 3: return const AccountModulePage();
       default: return const SizedBox.shrink();
     }
   }
@@ -108,11 +105,10 @@ class _DashBoardPageState extends State<DashBoardPage> {
               buttonBackgroundColor: Colors.black,
               animationDuration: const Duration(milliseconds: 300),
               items: const [
-                Icon(Icons.dashboard,              size: 28, color: Colors.red),
-                Icon(Icons.location_on,            size: 28, color: Colors.red),
-                Icon(Icons.directions_car,         size: 28, color: Colors.red),
+                Icon(Icons.directions_car,           size: 28, color: Colors.red),
+                Icon(Icons.location_on,              size: 28, color: Colors.red),
                 Icon(Icons.my_library_books_rounded, size: 28, color: Colors.red),
-                Icon(Icons.settings,               size: 28, color: Colors.red),
+                Icon(Icons.settings,                 size: 28, color: Colors.red),
               ],
               onTap: _onTabTapped,
             ),

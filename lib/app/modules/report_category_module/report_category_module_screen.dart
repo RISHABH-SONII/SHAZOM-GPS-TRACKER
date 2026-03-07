@@ -15,6 +15,15 @@ class ReportCategoryModuleScreen extends StatelessWidget {
       backgroundColor: Colors.grey.shade200,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
+        // Only show back button when this screen is pushed as a standalone
+        // route (not embedded as a tab inside DashBoard's IndexedStack).
+        leading: Navigator.canPop(context)
+            ? InkWell(
+                onTap: Get.back,
+                child: const Icon(Icons.arrow_back_ios, size: 22, color: Colors.black),
+              )
+            : null,
+        automaticallyImplyLeading: false,
         title: const Text(
           "Reports",
           style: TextStyle(

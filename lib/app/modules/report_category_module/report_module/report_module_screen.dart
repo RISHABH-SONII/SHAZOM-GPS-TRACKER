@@ -13,6 +13,10 @@ class ReportModuleScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.grey.shade100,
       appBar: AppBar(
+        leading: InkWell(
+          onTap: Get.back,
+          child: const Icon(Icons.arrow_back_ios, size: 22, color: Colors.white),
+        ),
         title: Obx(() => Text(
           controller.reportTitle.value,
           style: const TextStyle(
@@ -23,18 +27,6 @@ class ReportModuleScreen extends StatelessWidget {
         )),
         backgroundColor: ApplicationColors.lightRed,
         iconTheme: const IconThemeData(color: Colors.white),
-        actions: [
-          IconButton(
-            onPressed: () {
-              // handle add action
-            },
-            icon: const Icon(
-              Icons.add,
-              color: ApplicationColors.white, // or ApplicationColors.lightRed
-              size: 24, // standard size
-            ),
-          ),
-        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -42,6 +34,8 @@ class ReportModuleScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _deviceSelector(context),
+            const SizedBox(height: 20),
+            _typeDropdown(),
             const SizedBox(height: 20),
             _dateSection(context),
             const SizedBox(height: 20),
@@ -55,6 +49,33 @@ class ReportModuleScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _typeDropdown() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: _cardDecoration(),
+      child: Obx(() {
+        return DropdownButtonFormField<String>(
+          value: controller.selectedTypeName.value,
+          decoration: InputDecoration(
+            labelText: "Report Type",
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          ),
+          items: ReportModuleController.reportTypes.keys.map((name) {
+            return DropdownMenuItem<String>(
+              value: name,
+              child: Text(name, style: const TextStyle(fontSize: 13)),
+            );
+          }).toList(),
+          onChanged: (val) {
+            if (val != null) controller.selectedTypeName.value = val;
+          },
+        );
+      }),
     );
   }
 
@@ -218,14 +239,16 @@ class ReportModuleScreen extends StatelessWidget {
                 color: Colors.white,
               ),
               child: Obx(() {
-                final devices = controller.selectedDevices.isEmpty
-                    ? "Select Device"
+                final label = controller.selectedDevices.isEmpty
+                    ? "Select Devices"
                     : controller.selectedDevices
                         .map((d) => d.name ?? 'Unknown')
-                        .join(", ");
-                return Text(devices,
-                    style:
-                        const TextStyle(fontSize: 14, color: Colors.black87));
+                        .join(', ');
+                return Text(
+                  label,
+                  style: const TextStyle(fontSize: 14, color: Colors.black87),
+                  overflow: TextOverflow.ellipsis,
+                );
               }),
             ),
           ),
@@ -235,24 +258,40 @@ class ReportModuleScreen extends StatelessWidget {
   }
 
   Widget _generateButton() {
-    return SizedBox(
-      width: double.infinity,
-      height: 48,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: ApplicationColors.lightRed,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    return Obx(() {
+      final loading = controller.isLoading.value;
+      return SizedBox(
+        width: double.infinity,
+        height: 48,
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: loading
+                ? ApplicationColors.lightRed.withOpacity(0.7)
+                : ApplicationColors.lightRed,
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          onPressed: loading ? null : controller.generateReport,
+          child: loading
+              ? const SizedBox(
+                  height: 22,
+                  width: 22,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2.5,
+                  ),
+                )
+              : const Text(
+                  "GENERATE REPORT",
+                  style: TextStyle(
+                      fontFamily: "Poppins-Bold",
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700),
+                ),
         ),
-        onPressed: controller.generateReport,
-        child: const Text("GENERATE REPORT",
-            style: TextStyle(
-                fontFamily: "Poppins-Bold",
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.w700)),
-      ),
-    );
+      );
+    });
   }
 
   Widget _scheduleSection(BuildContext context) {

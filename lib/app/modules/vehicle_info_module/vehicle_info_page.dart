@@ -285,6 +285,14 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
 
   Widget _buildCategoryStrip() {
     return Obx(() {
+      // Read BOTH observables here, at the top of the Obx builder, so GetX
+      // registers them as dependencies during the build phase.
+      // Reading selectedGroupIndex.value inside itemBuilder doesn't work
+      // because itemBuilder is called during Flutter's layout phase —
+      // after the Obx build phase has ended — so GetX never tracks it.
+      final selectedIdx = controller.selectedGroupIndex.value;
+      final groups = controller.groupedVehicles;
+
       return Container(
         color: Colors.white,
         padding: const EdgeInsets.only(top: 10, bottom: 12),
@@ -292,13 +300,11 @@ class _VehicleInfoPageState extends State<VehicleInfoPage>
           height: 100,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
-            // Left padding so the first item is not flush with the screen edge
             padding: const EdgeInsets.symmetric(horizontal: 10),
-            itemCount: controller.groupedVehicles.length,
+            itemCount: groups.length,
             itemBuilder: (context, index) {
-              final group = controller.groupedVehicles[index];
-              final isSelected =
-                  controller.selectedGroupIndex.value == index;
+              final group = groups[index];
+              final isSelected = selectedIdx == index;
               return SizedBox(
                 width: MediaQuery.of(context).size.width / 5,
                 child: CommonWidget().vehicleCategory(

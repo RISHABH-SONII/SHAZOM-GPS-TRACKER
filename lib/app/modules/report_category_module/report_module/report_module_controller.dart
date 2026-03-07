@@ -1,6 +1,11 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:shazomgps/app/modules/vehicle_info_module/vehicle_info_controller.dart';
 import 'package:shazomgps/app/networking/api_client.dart';
 import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
@@ -22,10 +27,27 @@ class ReportModuleController extends GetxController {
   var reportId = 0.obs;
 
   /// Dropdown lists
-  var formats = ['HTML', 'XLS', 'PDF'].obs;
+  var formats = ['PDF', 'HTML', 'XLS', 'CSV'].obs;
 
   /// Selected values
   var selectedFormat = 'PDF'.obs;
+
+  /// Report type map  (display name → API integer)
+  static const Map<String, int> reportTypes = {
+    'General information'  : 1,
+    'Travel sheet'         : 4,
+    'Travel sheet custom'  : 39,
+    'Events'               : 8,
+    'Fuel level'           : 10,
+    'Fuel fillings'        : 11,
+    'Fuel thefts'          : 12,
+    'Temperature'          : 13,
+    'Engine hours daily'   : 29,
+    'Work hours daily'     : 48,
+    'Ignition ON/OFF'      : 30,
+  };
+  var selectedTypeName = 'General information'.obs;
+  int get selectedTypeId => reportTypes[selectedTypeName.value] ?? 1;
 
   /// Date range
   var fromDate = ''.obs;
@@ -34,8 +56,7 @@ class ReportModuleController extends GetxController {
   var fromTime = '00:00:00'.obs;
   var toTime = '23:59:59'.obs;
 
-
-  /// Device selection
+  /// Device selection — multi-select (devices[] array sent to API)
   var selectedDevices = <vehicle.Items>[].obs;
 
   /// Scheduling
@@ -60,6 +81,7 @@ class ReportModuleController extends GetxController {
     }
 
     _setInitialDates();
+    _requestStoragePermission();
 
     // ✅ Sync vehicle data from VehicleInfoController
     ever(vehicleController.groupedVehicles, (_) => _updateVehicleList());
@@ -137,7 +159,7 @@ class ReportModuleController extends GetxController {
   void showDeviceSelectionDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (_) {
+      builder: (dialogContext) {
         return Dialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           backgroundColor: Colors.transparent,
@@ -159,24 +181,20 @@ class ReportModuleController extends GetxController {
               children: [
                 const Text(
                   'Select Devices',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.maxFinite,
-                  height: 300, // adjust height as needed
+                  height: 300,
                   child: Obx(() => ListView.builder(
                     itemCount: vehicleList.length,
-                    itemBuilder: (context, index) {
+                    itemBuilder: (_, index) {
                       final device = vehicleList[index];
                       return Obx(() {
                         final isSelected = selectedDevices.contains(device);
                         return Container(
                           margin: const EdgeInsets.symmetric(vertical: 4),
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? ApplicationColors.lightRed.withOpacity(0.1)
@@ -200,7 +218,7 @@ class ReportModuleController extends GetxController {
                               }
                             },
                             controlAffinity: ListTileControlAffinity.trailing,
-                            contentPadding: EdgeInsets.zero,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                           ),
                         );
                       });
@@ -216,13 +234,10 @@ class ReportModuleController extends GetxController {
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12)),
                     ),
-                    onPressed: () =>Get.back()
-,                    child: const Text(
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                    child: const Text(
                       'Done',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),
@@ -304,12 +319,22 @@ class ReportModuleController extends GetxController {
     }
   }
 
-  // Generate Report
+  // Build PHP-style indexed devices query map: devices[0]=name, devices[1]=name …
+  Map<String, dynamic> _buildDevicesMap() {
+    final map = <String, dynamic>{};
+    for (int i = 0; i < selectedDevices.length; i++) {
+      map['devices[$i]'] = selectedDevices[i].name ?? '';
+    }
+    return map;
+  }
+
+  // Generate Report — two-step: get URL, then download & save file
   void generateReport() async {
-    if (selectedDevices.isEmpty || fromDate.isEmpty || toDate.isEmpty) {
+    if (selectedDevices.isEmpty || fromDate.value.isEmpty || toDate.value.isEmpty) {
       SnackBarHelper.showSnackbar(
         title: 'Missing Info',
-        message: 'Please fill all required fields before generating.',
+        message: 'Please select at least one device and a date range.',
+        position: SnackPosition.TOP,
       );
       return;
     }
@@ -317,56 +342,124 @@ class ReportModuleController extends GetxController {
     try {
       isLoading.value = true;
 
-      // Prepare device IDs
-      final deviceIds = selectedDevices.map((d) => d.id).toList();
+      final token = await _getValidToken();
+      final deviceId = selectedDevices.first.id ?? 0;
 
-      // Prepare request body
-      final requestBody = {
-        "title": reportTitle.value,
-        "type": 1, // or map based on selectedFormat
-        "format": selectedFormat.value.toLowerCase(), // html, xls, pdf
-        "speed_limit": 0,
-        "devices": deviceIds,
-        "geofences": [0], // adjust if needed
-        "daily": 0,
-        "weekly": 0,
-        "send_to_email": [emailController.text],
-        "date_from": fromDate.value,
-        "date_to": toDate.value,
-        "from_time": fromTime.value, // you can add time picker if needed
-        "to_time": toTime.value,
-        "show_addresses": true,
-        "zones_instead": true,
-        "stops": 0
-      };
+      debugPrint('📄 generateReport: deviceId=$deviceId from=${fromDate.value} to=${toDate.value} format=${selectedFormat.value} type=$selectedTypeId');
 
-      var token = await _getValidToken();
-      // Call API
+      // Step 1: call API to get the download URL
       final response = await ApiClient().generateReport(
         "en",
-        token, // replace with actual user token
-        requestBody,
+        token,
+        deviceId,
+        fromDate.value,
+        toDate.value,
+        selectedFormat.value.toLowerCase(),
+        selectedTypeId,
+        _buildDevicesMap(),
       );
 
-      if (response.response.statusCode == 200) {
-        SnackBarHelper.showSnackbar(
-          title: 'Success',
-          message: 'Report generated successfully. Check your email.',
-        );
-      } else {
-        SnackBarHelper.showSnackbar(
-          title: 'Error',
-          message: response.response.data.toString(),
-        );
+      debugPrint('📄 API status: ${response.response.statusCode}');
+      debugPrint('📄 API data: ${response.data}');
+
+      if (response.response.statusCode != 200) {
+        _showTopError('Server returned ${response.response.statusCode}. Please try again.');
+        return;
       }
-    } catch (e) {
-      SnackBarHelper.showSnackbar(
-        title: 'Error',
-        message: e.toString(),
+
+      final responseData = response.data;
+      final downloadUrl = (responseData is Map) ? responseData['url'] as String? : null;
+
+      debugPrint('📄 Download URL: $downloadUrl');
+
+      if (downloadUrl == null || downloadUrl.isEmpty) {
+        _showTopError('No download URL received from server. Response: $responseData');
+        return;
+      }
+
+      // Step 2: download the file bytes from the URL
+      debugPrint('📄 Downloading file from: $downloadUrl');
+      final dio = Dio();
+      final fileResponse = await dio.get<List<int>>(
+        downloadUrl,
+        options: Options(
+          responseType: ResponseType.bytes,
+          followRedirects: true,
+          validateStatus: (status) => status != null && status < 500,
+        ),
       );
+
+      debugPrint('📄 File response status: ${fileResponse.statusCode}, bytes: ${fileResponse.data?.length ?? 0}');
+
+      if (fileResponse.statusCode != 200 || fileResponse.data == null || fileResponse.data!.isEmpty) {
+        _showTopError('Failed to download the report file (status: ${fileResponse.statusCode}).');
+        return;
+      }
+
+      // Step 3: save file to local storage
+      final ext = selectedFormat.value.toLowerCase();
+      final timestamp = DateFormat('yyyy-MM-dd_HH-mm-ss').format(DateTime.now());
+      final filePath = await _getSavePath('report_$timestamp.$ext');
+
+      debugPrint('📄 Saving to: $filePath');
+      await File(filePath).writeAsBytes(fileResponse.data!);
+      debugPrint('📄 File saved successfully!');
+
+      // Show success dialog (more reliable than snackbar from async context)
+      _showSuccessDialog(filePath);
+
+    } catch (e, stack) {
+      debugPrint('📄 generateReport ERROR: $e\n$stack');
+      _showTopError(e.toString());
     } finally {
       isLoading.value = false;
     }
+  }
+
+  void _showTopError(String message) {
+    SnackBarHelper.showSnackbar(
+      title: 'Error',
+      message: message,
+      backgroundColor: Colors.redAccent,
+      position: SnackPosition.TOP,
+      icon: Icons.error_outline,
+    );
+  }
+
+  void _showSuccessDialog(String filePath) {
+    final context = Get.context;
+    if (context == null) return;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: const [
+            Icon(Icons.check_circle, color: Colors.green, size: 28),
+            SizedBox(width: 8),
+            Text('Report Saved', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Your report has been downloaded successfully.'),
+            const SizedBox(height: 8),
+            Text(
+              'Location:\n$filePath',
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('OK', style: TextStyle(fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
   }
 
   // Helper methods
@@ -376,6 +469,29 @@ class ReportModuleController extends GetxController {
       throw 'Session expired. Please login again.';
     }
     return token;
+  }
+
+  Future<void> _requestStoragePermission() async {
+    if (!Platform.isAndroid) return;
+    // On Android 9 (API 28) and below, this shows a system dialog for
+    // WRITE_EXTERNAL_STORAGE. On Android 10–12 it requests READ.
+    // On Android 13+, Permission.storage is auto-granted (no dialog needed
+    // because the Downloads directory is always writable without permission).
+    final status = await Permission.storage.request();
+    debugPrint('📄 Storage permission: $status');
+  }
+
+  Future<String> _getSavePath(String fileName) async {
+    if (Platform.isAndroid) {
+      const downloadPath = '/storage/emulated/0/Download';
+      if (await Directory(downloadPath).exists()) {
+        return '$downloadPath/$fileName';
+      }
+      final extDir = await getExternalStorageDirectory();
+      return '${extDir?.path ?? (await getApplicationDocumentsDirectory()).path}/$fileName';
+    }
+    final docDir = await getApplicationDocumentsDirectory();
+    return '${docDir.path}/$fileName';
   }
 
   // Schedule Report
@@ -392,35 +508,18 @@ class ReportModuleController extends GetxController {
     try {
       isLoading.value = true;
 
-      // Prepare device IDs
-      final deviceIds = selectedDevices.map((d) => d.id).toList();
+      final token = await _getValidToken();
+      final deviceId = selectedDevices.isNotEmpty ? (selectedDevices.first.id ?? 0) : 0;
 
-      // Prepare request body
-      final requestBody = {
-        "title": reportTitle.value,
-        "type": 1, // or map based on selectedFormat
-        "format": selectedFormat.value.toLowerCase(), // html, xls, pdf
-        "speed_limit": 0,
-        "devices": deviceIds,
-        "geofences": [0], // adjust if needed
-        "daily": 0,
-        "weekly": 0,
-        "send_to_email": [emailController.text],
-        "date_from": fromDate.value,
-        "date_to": toDate.value,
-        "from_time": fromTime.value, // you can add time picker if needed
-        "to_time": toTime.value,
-        "show_addresses": true,
-        "zones_instead": true,
-        "stops": 0
-      };
-
-      var token = await _getValidToken();
-      // Call API
       final response = await ApiClient().generateReport(
         "en",
-        token, // replace with actual user token
-        requestBody,
+        token,
+        deviceId,
+        fromDate.value,
+        toDate.value,
+        selectedFormat.value.toLowerCase(),
+        selectedTypeId,
+        _buildDevicesMap(),
       );
 
       if (response.response.statusCode == 200) {

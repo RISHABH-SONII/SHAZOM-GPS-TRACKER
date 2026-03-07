@@ -88,11 +88,6 @@ class AccountModulePage extends StatelessWidget {
                       onTap: controller.goToAppSettings,
                     ),
                     _settingsItem(
-                      'assets/images/colorful_icon/live-chat.png',
-                      "Live Support",
-                      onTap: controller.openLiveSupport,
-                    ),
-                    _settingsItem(
                       'assets/images/colorful_icon/logout.png',
                       "Sign Out",
                       onTap: controller.signOut,

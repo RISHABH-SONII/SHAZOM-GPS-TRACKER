@@ -3,8 +3,6 @@ import 'package:shazomgps/app/modules/Geofences_module/Geofences_module_binding/
 import 'package:shazomgps/app/modules/add_alerts_module/add_alerts_module_binding.dart';
 import 'package:shazomgps/app/modules/add_alerts_module/add_alerts_module_page.dart';
 import 'package:shazomgps/app/modules/alerts_module/alerts_binding.dart';
-import 'package:shazomgps/app/modules/dash_board_screen_module/dash_board_binding.dart';
-import 'package:shazomgps/app/modules/dash_board_screen_module/dash_board_page.dart';
 import 'package:shazomgps/app/modules/edit_alerts_module/edit_alerts_module_binding.dart';
 import 'package:shazomgps/app/modules/edit_alerts_module/edit_alerts_module_page.dart';
 import 'package:shazomgps/app/modules/report_category_module/report_category_module_binding.dart';
@@ -26,6 +24,8 @@ import 'package:shazomgps/app/modules/track_vehicle_module/components/summary_pa
 import 'package:shazomgps/app/modules/track_vehicle_module/components/summary_page/summary_page_screen.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/track_vehicle_binding.dart';
 import 'package:shazomgps/app/modules/track_vehicle_module/track_vehicle_page.dart';
+import 'package:shazomgps/app/modules/dash_board_screen_module/dash_board_binding.dart';
+import 'package:shazomgps/app/modules/dash_board_screen_module/dash_board_page.dart';
 import 'package:shazomgps/app/modules/vehicle_info_module/vehicle_info_bindings.dart';
 import 'package:shazomgps/app/modules/vehicle_info_module/vehicle_info_page.dart';
 

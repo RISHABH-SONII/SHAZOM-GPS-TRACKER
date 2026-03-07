@@ -4,8 +4,8 @@ import 'package:get/get.dart';
 import '../../services/notification_permission_service.dart';
 
 class DashBoardController extends GetxController {
-  // The currently visible tab index.  Default = 2 (Vehicle List).
-  final currentIndex = 2.obs;
+  // The currently visible tab index.  Default = 0 (Vehicle List).
+  final currentIndex = 0.obs;
 
   // ── Lifecycle ────────────────────────────────────────────────────────────
 

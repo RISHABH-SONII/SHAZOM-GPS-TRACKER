@@ -131,10 +131,15 @@ abstract class ApiClient {
     @Query("user_api_hash") String token,
   );
 
-  @POST("/generate_report")
+  @GET("/generate_report")
   Future<HttpResponse<dynamic>> generateReport(
       @Query("lang") String lang,
       @Query("user_api_hash") String token,
-      @Body() Map<String, dynamic> requestBody,
+      @Query("id") int id,
+      @Query("date_from") String dateFrom,
+      @Query("date_to") String dateTo,
+      @Query("format") String format,
+      @Query("type") int type,
+      Map<String, dynamic> devicesMap,
       );
 }

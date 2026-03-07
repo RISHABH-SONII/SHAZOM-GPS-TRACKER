@@ -51,11 +51,11 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
       debugPrint("PlaybackPageScreen - Vehicle name set from widget: ${widget.vehicleName}");
     }
 
-    // Show calendar bottom sheet after the widget is built
+    // Auto-load today's playback data — no calendar pop-up on first open.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_hasShownInitialCalendar) {
         _hasShownInitialCalendar = true;
-        _showCalendarBottomSheet(context);
+        controller.getPlayBackHistory(deviceId: controller.deviceId);
       }
     });
   }
@@ -291,12 +291,11 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
 
     showModalBottomSheet(
-
       context: context,
       isScrollControlled: true,
       isDismissible: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => Padding(
+      builder: (sheetContext) => Padding(
 
         padding: EdgeInsets.only(bottom: bottomPadding),
         child: Container(
@@ -350,14 +349,9 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () {
-                      // Navigator.pop(context);
-
-                            // Clear all snackbars
-                            // Get.closeAllSnackbars();
-                      // debugPrint(Get.key.currentState?.canPop());
-                      //
-                      Get.back();
-
+                      // Use the sheet's own context so the bottom sheet
+                      // is popped correctly without affecting the page below.
+                      Navigator.of(sheetContext).pop();
                       controller.getPlayBackHistory(
                           deviceId: controller.deviceId);
                     },
@@ -497,7 +491,7 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
             children: [
               _playControlSection(),
               _circlePlayButton(),
-              _speedControlSection(),
+              Flexible(child: _speedControlSection()),
             ],
           ),
           // Date list widget
@@ -522,28 +516,32 @@ class _PlaybackPageScreenState extends State<PlaybackPageScreen> {
             color: Colors.blue.withValues(alpha: 0.3),
           ),
           const SizedBox(width: 12),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.directions_car, color: Colors.blue, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                controller.vehicleName.value,
-                style: TextStyle(
-                  color: Colors.black87,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  shadows: [
-                    Shadow(
-                      color: Colors.blue.withValues(alpha: 0.5),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
+          Flexible(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.directions_car, color: Colors.blue, size: 20),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    controller.vehicleName.value,
+                    style: TextStyle(
+                      color: Colors.black87,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      shadows: [
+                        Shadow(
+                          color: Colors.blue.withValues(alpha: 0.5),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
                     ),
-                  ],
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(width: 10),
         ],

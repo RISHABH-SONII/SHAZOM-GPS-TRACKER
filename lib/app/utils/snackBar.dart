@@ -10,33 +10,26 @@ class SnackBarHelper {
     IconData? icon,
     Duration duration = const Duration(seconds: 3),
   }) {
-    // ✅ Close any existing snackbar safely
-    if (Get.isSnackbarOpen) {
-      Get.closeAllSnackbars();
-    }
-
-    // ✅ Small delay avoids race condition
+    // Never call closeAllSnackbars — it throws LateInitializationError on
+    // _controller when no snackbar has ever been shown (GetX internal bug).
+    // Just schedule a new one; GetX queues them automatically.
     Future.delayed(const Duration(milliseconds: 50), () {
-      // Route may already be disposed
-      if (!Get.isRegistered<NavigatorState>()) return;
-
-      Get.snackbar(
-        title,
-        message,
-        snackPosition: position,
-        backgroundColor: backgroundColor,
-        colorText: Colors.white,
-        borderRadius: 10,
-        margin: const EdgeInsets.all(10),
-        duration: duration,
-
-        // ✅ Disable animation to avoid controller crash
-        animationDuration: Duration.zero,
-
-        icon: icon != null
-            ? Icon(icon, color: Colors.white)
-            : null,
-      );
+      try {
+        Get.snackbar(
+          title,
+          message,
+          snackPosition: position,
+          backgroundColor: backgroundColor,
+          colorText: Colors.white,
+          borderRadius: 10,
+          margin: const EdgeInsets.all(10),
+          duration: duration,
+          animationDuration: const Duration(milliseconds: 200),
+          icon: icon != null ? Icon(icon, color: Colors.white) : null,
+        );
+      } catch (e) {
+        debugPrint('SnackBarHelper error: $e');
+      }
     });
   }
 

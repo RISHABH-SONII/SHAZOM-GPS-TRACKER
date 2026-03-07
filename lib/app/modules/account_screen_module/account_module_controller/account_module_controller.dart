@@ -5,8 +5,6 @@ import 'package:shazomgps/app/modules/app_settings_module/app_settings_module_pa
 import '../../../routes/app_pages.dart';
 import '../../../services/notification_permission_service.dart';
 import '../../../utils/SharedPrefHelper.dart';
-import '../../support_tickets_module/support_tickets_module_page/support_tickets_module_page.dart';
-
 class AccountController extends GetxController {
   // Observables
   var name = "mtdemo1".obs;
@@ -19,20 +17,13 @@ class AccountController extends GetxController {
     Get.to(const AppSettingsModulePage());
   }
 
-  void openLiveSupport() {
-    Get.to(SupportTicketsModulePage());
-  }
-
   void signOut() async {
-    Get.snackbar("Logout", "Signing out...");
-
     try {
       // Stop notification service before logout
       if (Get.isRegistered<NotificationPermissionService>()) {
         final notificationService = NotificationPermissionService.to;
         notificationService.stopService();
-        debugPrint(
-            'AccountController: Notification service stopped for logout');
+        debugPrint('AccountController: Notification service stopped for logout');
       }
 
       // Clear user session data
@@ -41,11 +32,8 @@ class AccountController extends GetxController {
 
       // Navigate to login screen and clear navigation stack
       Get.offAllNamed(Routes.loginScreen);
-
-      Get.snackbar("Success", "Logged out successfully");
     } catch (e) {
       debugPrint('AccountController: Error during logout: $e');
-      Get.snackbar("Error", "Failed to logout properly");
     }
   }
 }

@@ -589,18 +589,28 @@ class _ApiClient implements ApiClient {
   Future<HttpResponse<dynamic>> generateReport(
     String lang,
     String token,
-    Map<String, dynamic> requestBody,
+    int id,
+    String dateFrom,
+    String dateTo,
+    String format,
+    int type,
+    Map<String, dynamic> devicesMap,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'lang': lang,
       r'user_api_hash': token,
+      r'id': id,
+      r'date_from': dateFrom,
+      r'date_to': dateTo,
+      r'format': format,
+      r'type': type,
     };
+    queryParameters.addAll(devicesMap);
     final _headers = <String, dynamic>{};
-    final _data = <String, dynamic>{};
-    _data.addAll(requestBody);
+    const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<HttpResponse<dynamic>>(Options(
-      method: 'POST',
+      method: 'GET',
       headers: _headers,
       extra: _extra,
     )
