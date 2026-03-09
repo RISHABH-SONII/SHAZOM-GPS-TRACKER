@@ -91,12 +91,11 @@
 // }
 
 import 'dart:async';
-import 'dart:convert';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
 import 'package:shazomgps/app/data_models/login/login_response_model.dart';
 import 'package:shazomgps/app/networking/api_client.dart';
 import 'package:shazomgps/app/networking/dio_interceptor.dart';
@@ -105,8 +104,8 @@ import 'package:shazomgps/app/utils/SharedPrefHelper.dart';
 import 'package:shazomgps/app/utils/snackBar.dart';
 
 class LoginScreenController extends GetxController {
-  final usernameController = TextEditingController();
-  final passwordController = TextEditingController();
+  late var usernameController = TextEditingController();
+  late var passwordController = TextEditingController();
 
   final isPasswordVisible = false.obs;
   final isLoading = false.obs;
@@ -117,8 +116,12 @@ class LoginScreenController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    usernameController.text = SharedPrefHelper.getUsername() ?? '';
-    passwordController.text = SharedPrefHelper.getPassword() ?? '';
+    usernameController = TextEditingController(
+      text: SharedPrefHelper.getUsername() ?? '',
+    );
+    passwordController = TextEditingController(
+      text: SharedPrefHelper.getPassword() ?? '',
+    );
 
     // // Optional: Remove in production
     // usernameController.text = 'kamlesh@inurum.com';
@@ -136,11 +139,13 @@ class LoginScreenController extends GetxController {
 
   /// Forgot password handler
   void onForgotPassword() {
-    SnackBarHelper.showSnackbar(
-      title: "Forgot Password",
-      message: "Please contact your administrator",
-    );
+    Get.toNamed(Routes.enterEmailScreen);
   }
+
+  // SnackBarHelper.showSnackbar(
+  //   title: "Forgot Password",
+  //   message: "Please contact your administrator",
+  // );
 
   /// Login API Call
   Future<void> onLogin() async {
@@ -162,13 +167,11 @@ class LoginScreenController extends GetxController {
 
       Get.offAllNamed(Routes.dashBoardScreen);
       SnackBarHelper.showSnackbar(title: 'Success', message: 'Login successful');
-
     } on DioException catch (e) {
       DioInterceptor.handleApiError(e);
     } on TimeoutException {
       SnackBarHelper.showSnackbar(
-          title: 'Timeout',
-          message: 'Request timed out. Please try again');
+          title: 'Timeout', message: 'Request timed out. Please try again');
     } catch (e) {
       SnackBarHelper.showSnackbar(title: 'Error', message: e.toString());
     } finally {
@@ -184,7 +187,8 @@ class LoginScreenController extends GetxController {
     }
 
     if (passwordController.text.trim().length < 6) {
-      SnackBarHelper.showSnackbar(title: 'Error', message: 'Password must be 6+ characters');
+      SnackBarHelper.showSnackbar(
+          title: 'Error', message: 'Password must be 6+ characters');
       return false;
     }
     return true;
@@ -213,7 +217,6 @@ class LoginScreenController extends GetxController {
     await SharedPrefHelper.saveLoginStatus(true);
     await SharedPrefHelper.saveUsername(usernameController.text.trim());
     await SharedPrefHelper.savePassword(passwordController.text.trim());
-
   }
 
   // Future<void> _processLoginResponse(Map<String, dynamic> response) async {
@@ -231,4 +234,3 @@ class LoginScreenController extends GetxController {
   //   await SharedPrefHelper.saveLoginStatus(true);
   // }
 }
-

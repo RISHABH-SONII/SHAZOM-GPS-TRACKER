@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart'; // debugPrint
 import 'package:custom_info_window/custom_info_window.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart'; // debugPrint
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';

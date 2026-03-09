@@ -2,6 +2,8 @@ part of './app_pages.dart';
 
 abstract class Routes {
   static const loginScreen = '/login_screen'; // login_screen page
+  static const enterEmailScreen = '/enter_email_screen'; // enter_email page
+  static const resetPasswordScreen = '/reset_password_screen'; // reset_password_screen
   static const dashBoardScreen = '/dash_board_screen'; // login_screen page
   static const vehicleInfoScreen = '/vehicle_info_screen'; // vehicle_info_module page
   static const dashBoardReportCategoryScreen =
@@ -20,10 +22,4 @@ abstract class Routes {
   static const alertListScreen = '/list_alert_screen';
   static const geofenceScreen = '/geofence_screen';
   static const servicesScreen = '/services_screen';
-
-
-
-
-
-
 }
