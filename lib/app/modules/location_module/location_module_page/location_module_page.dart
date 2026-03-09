@@ -23,10 +23,14 @@ class _LocationModulePageState extends State<LocationModulePage> {
               children: [
                 controller.vehicles.isNotEmpty
                     ? GoogleMap(
+                        padding: const EdgeInsets.only(left: 180.0),
                         myLocationButtonEnabled: true,
                         initialCameraPosition: CameraPosition(
-                          target: LatLng(controller.vehicles.first.lat, controller.vehicles.first.lng), // 20.5937, 78.9629 India center//controller.vehicles.first.lat, controller.vehicles.first.lng
-                          zoom: 8,
+                          target: LatLng(
+                            controller.vehicles.first.lat,
+                            controller.vehicles.first.lng,
+                          ),
+                          zoom: 14,
                         ),
                         markers: controller.vehicles.map((v) {
                           return Marker(
@@ -37,7 +41,7 @@ class _LocationModulePageState extends State<LocationModulePage> {
                                 _buildCustomInfoCard(v),
                                 LatLng(v.lat, v.lng),
                               );
-                              controller.focusMarker(controller.vehicles.indexOf(v), controller.mapZoom.value = 16);
+                              controller.focusMarker(controller.vehicles.indexOf(v), 16);
                             },
                             infoWindow: InfoWindow.noText, // hide default info window
                           );
@@ -46,8 +50,10 @@ class _LocationModulePageState extends State<LocationModulePage> {
                         trafficEnabled: controller.trafficEnabled.value,
                         zoomGesturesEnabled: true,
                         onMapCreated: controller.onMapCreated,
-                        onTap: (_) => controller.customInfoWindowController.hideInfoWindow!(),
-                        onCameraMove: (_) => controller.customInfoWindowController.onCameraMove!(),
+                        onTap: (_) =>
+                            controller.customInfoWindowController.hideInfoWindow!(),
+                        onCameraMove: (_) =>
+                            controller.customInfoWindowController.onCameraMove!(),
                       )
                     : const CupertinoActivityIndicator(
                         color: ApplicationColors.lightRed,
@@ -90,7 +96,9 @@ class _LocationModulePageState extends State<LocationModulePage> {
                     },
                     child: Container(
                       padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: ApplicationColors.whiteColor),
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: ApplicationColors.whiteColor),
                       child: const Icon(
                         Icons.map,
                         size: 28,
@@ -106,7 +114,9 @@ class _LocationModulePageState extends State<LocationModulePage> {
                         onTap: () {},
                         child: Container(
                           padding: const EdgeInsets.all(5),
-                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: ApplicationColors.whiteColor),
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              color: ApplicationColors.whiteColor),
                           child: const Icon(
                             Icons.filter_alt_outlined,
                             size: 30,
@@ -118,7 +128,9 @@ class _LocationModulePageState extends State<LocationModulePage> {
                         onTap: () {},
                         child: Container(
                           padding: const EdgeInsets.all(5),
-                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: ApplicationColors.whiteColor),
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              color: ApplicationColors.whiteColor),
                           child: Image.asset(
                             'assets/images/colorful_icon/camera.png',
                             height: 30,
@@ -131,9 +143,13 @@ class _LocationModulePageState extends State<LocationModulePage> {
                         child: Obx(
                           () => Container(
                               padding: const EdgeInsets.all(5),
-                              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: ApplicationColors.whiteColor),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  color: ApplicationColors.whiteColor),
                               child: Image.asset(
-                                controller.trafficEnabled.value ? 'assets/images/colorful_icon/traffic-light (2).png' : 'assets/images/colorful_icon/traffic-light (1).png',
+                                controller.trafficEnabled.value
+                                    ? 'assets/images/colorful_icon/traffic-light (2).png'
+                                    : 'assets/images/colorful_icon/traffic-light (1).png',
                                 height: 30,
                               )),
                         ),
@@ -146,7 +162,9 @@ class _LocationModulePageState extends State<LocationModulePage> {
                         onTap: controller.toggleTraffic,
                         child: Container(
                           padding: const EdgeInsets.all(5),
-                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: ApplicationColors.whiteColor),
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              color: ApplicationColors.whiteColor),
                           child: const Icon(
                             Icons.refresh,
                             size: 30,
@@ -187,7 +205,8 @@ class _LocationModulePageState extends State<LocationModulePage> {
                   top: MediaQuery.of(context).size.height / 2 - 30,
                   child: FloatingActionButton(
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
+                    shape:
+                        RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
                     heroTag: "prev",
                     mini: true,
                     backgroundColor: Colors.black26,
@@ -201,7 +220,8 @@ class _LocationModulePageState extends State<LocationModulePage> {
                   top: MediaQuery.of(context).size.height / 2 - 30,
                   child: FloatingActionButton(
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
+                    shape:
+                        RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
                     heroTag: "next",
                     mini: true,
                     backgroundColor: Colors.black26,

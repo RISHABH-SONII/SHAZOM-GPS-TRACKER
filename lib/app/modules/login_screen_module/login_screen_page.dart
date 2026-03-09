@@ -27,13 +27,13 @@ class LoginScreenPage extends StatelessWidget {
             ],
           ),
         ),
-        child: SafeArea(
+        child: const SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              padding: EdgeInsets.symmetric(horizontal: 24.0),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
+                children: [
                   SizedBox(height: 20),
                   _LogoSection(),
                   SizedBox(height: 32),
@@ -74,7 +74,7 @@ class _LogoSection extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: const Color(0xff216C98),
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
@@ -84,13 +84,16 @@ class _LogoSection extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: Image.asset(
-                    "assets/images/logo_loginpage.png",
-                    height: 100, // Fixed size instead of percentage
-                    width: 100, // Fixed size
-                    cacheHeight: 120,
-                    cacheWidth: 300,
-                    fit: BoxFit.fill,
+                  child: ClipOval(
+                    clipBehavior: Clip.antiAlias,
+                    child: Image.asset(
+                      "assets/images/app_logo.png",
+                      height: 100, // Fixed size instead of percentage
+                      width: 100, // Fixed size
+                      cacheHeight: 120,
+                      cacheWidth: 300,
+                      fit: BoxFit.fill,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -179,7 +182,7 @@ class _LoginCard extends StatelessWidget {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 6),
-                      Text(
+                      const Text(
                         'Sign in to continue',
                         style: TextStyle(
                           fontSize: 13,
@@ -223,8 +226,8 @@ class _UsernameField extends GetView<LoginScreenController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 6),
+        const Padding(
+          padding: EdgeInsets.only(left: 4, bottom: 6),
           child: Text(
             'Email or Username',
             style: TextStyle(
@@ -246,7 +249,7 @@ class _UsernameField extends GetView<LoginScreenController> {
             controller: controller.usernameController,
             keyboardType: TextInputType.emailAddress,
             style: const TextStyle(fontSize: 14),
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               hintText: 'Enter your email',
               hintStyle: TextStyle(
                 color: ApplicationColors.greyHinttextColor,
@@ -258,7 +261,7 @@ class _UsernameField extends GetView<LoginScreenController> {
                 size: 20,
               ),
               border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
+              contentPadding: EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 14,
               ),
@@ -277,8 +280,8 @@ class _PasswordField extends GetView<LoginScreenController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 6),
+        const Padding(
+          padding: EdgeInsets.only(left: 4, bottom: 6),
           child: Text(
             'Password',
             style: TextStyle(
@@ -303,11 +306,11 @@ class _PasswordField extends GetView<LoginScreenController> {
               style: const TextStyle(fontSize: 14),
               decoration: InputDecoration(
                 hintText: 'Enter your password',
-                hintStyle: TextStyle(
+                hintStyle: const TextStyle(
                   color: ApplicationColors.greyHinttextColor,
                   fontSize: 13,
                 ),
-                prefixIcon: Icon(
+                prefixIcon: const Icon(
                   Icons.lock_outline_rounded,
                   color: ApplicationColors.lightBlue2,
                   size: 20,
@@ -347,7 +350,7 @@ class _ForgotPasswordButton extends GetView<LoginScreenController> {
         minimumSize: const Size(0, 0),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
-      child: Text(
+      child: const Text(
         'Forgot Password?',
         style: TextStyle(
           color: ApplicationColors.lightBlue2,

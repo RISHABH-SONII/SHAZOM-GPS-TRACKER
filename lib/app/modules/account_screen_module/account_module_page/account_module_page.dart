@@ -77,21 +77,31 @@ class AccountModulePage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Row(
-                    //   children: [
-                    //     Image.asset('assets/images/colorful_icon/setting_icon.png',
-                    //         width: 43, height: 43),
-                    //     const SizedBox(width: 8),
-                    //     const Text("Settings",
-                    //         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                    //   ],
-                    // ),
-                    // const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Image.asset('assets/images/colorful_icon/setting_icon.png',
+                            width: 43, height: 43),
+                        const SizedBox(width: 8),
+                        const Text("Settings",
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
                     // _settingsItem(
                     //   'assets/images/colorful_icon/app_settings.png',
                     //   "App Settings",
                     //   onTap: controller.goToAppSettings,
                     // ),
+                    _settingsItem(
+                      'assets/images/team.png',
+                      "Support Email",
+                      onTap: controller.goToSupportEmail,
+                    ),
+                    _settingsItem(
+                      'assets/images/telephone-call.png',
+                      "Support Number",
+                      onTap: controller.goToSupportNumber,
+                    ),
                     _settingsItem(
                       'assets/images/colorful_icon/logout.png',
                       "Sign Out",
