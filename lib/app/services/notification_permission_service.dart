@@ -47,6 +47,7 @@ class NotificationPermissionService extends GetxController {
   final _currentPermissionStatus = PermissionStatus.denied.obs;
   final _denialCount = 0.obs;
   final _isSnackbarShowing = false.obs;
+  // NOTE: _fcmTokenSubmitted is now backed by SharedPrefs — loaded in startService()
   final _fcmTokenSubmitted = false.obs;
 
   Timer? _permissionCheckTimer;
@@ -74,12 +75,20 @@ class NotificationPermissionService extends GetxController {
   /// Safely close all snackbars with error handling
   void _safeCloseAllSnackbars() {
     try {
-      // Only close snackbars if GetX navigation is initialized
-      if (Get.isRegistered<GetMaterialController>()) {
-        Get.closeAllSnackbars();
-      }
+      // Get.isRegistered<GetMaterialController>() always returns false because
+      // GetMaterialController is an internal GetX class, not a DI-registered
+      // service. Just call closeAllSnackbars() directly inside try/catch.
+      Get.closeAllSnackbars();
     } catch (e) {
       debugPrint('NotificationPermissionService: Error closing snackbars - $e');
+    }
+  }
+
+  /// Sync _isSnackbarShowing with GetX's actual open-snackbar state.
+  /// This prevents the flag getting stuck at true after an auto-dismiss.
+  void _syncSnackbarFlag() {
+    if (_isSnackbarShowing.value && !Get.isSnackbarOpen) {
+      _isSnackbarShowing.value = false;
     }
   }
 
@@ -93,6 +102,12 @@ class NotificationPermissionService extends GetxController {
 
     debugPrint('NotificationPermissionService: Starting service...');
     _isServiceActive.value = true;
+
+    // Restore FCM submission flag from SharedPrefs so we don't re-submit
+    // the token on every cold restart.
+    _fcmTokenSubmitted.value = SharedPrefHelper.getFcmTokenSubmitted();
+    debugPrint(
+        'NotificationPermissionService: FCM token previously submitted = ${_fcmTokenSubmitted.value}');
 
     // Initial permission check
     await _checkAndUpdatePermissionStatus();
@@ -205,6 +220,10 @@ class NotificationPermissionService extends GetxController {
   /// Check permission status and update UI accordingly
   Future<void> _checkAndUpdatePermissionStatus() async {
     if (!_isServiceActive.value) return;
+
+    // Sync the flag with GetX's real state — prevents it getting stuck at true
+    // when a snackbar auto-dismisses after its timeout without a callback.
+    _syncSnackbarFlag();
 
     final status = await checkPermission();
     final previousStatus = _currentPermissionStatus.value;
@@ -473,8 +492,9 @@ class NotificationPermissionService extends GetxController {
         if (responseData is Map<String, dynamic>) {
           final apiStatus = responseData['status'];
           if (apiStatus == 1) {
-            // Success
+            // Success — persist so we don't re-submit on next cold start
             _fcmTokenSubmitted.value = true;
+            await SharedPrefHelper.setFcmTokenSubmitted(true);
             debugPrint('NotificationPermissionService: FCM token submitted successfully');
             //
             // // Show success message
@@ -488,8 +508,9 @@ class NotificationPermissionService extends GetxController {
                 'Failed to enable notifications: $errorMessage');
           }
         } else {
-          // Unexpected response but HTTP OK
+          // Unexpected response but HTTP OK — treat as success
           _fcmTokenSubmitted.value = true;
+          await SharedPrefHelper.setFcmTokenSubmitted(true);
           debugPrint(
               'NotificationPermissionService: FCM token submitted (unexpected response format)');
           SnackBarHelper.showSuccessSnackbar('Notifications enabled successfully!');

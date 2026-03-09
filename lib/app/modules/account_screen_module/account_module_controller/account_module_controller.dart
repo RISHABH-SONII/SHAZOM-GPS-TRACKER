@@ -74,6 +74,8 @@ class AccountController extends GetxController {
       // Clear user session data
       await SharedPrefHelper.saveLoginStatus(false);
       await SharedPrefHelper.saveToken('');
+      // Clear FCM submission flag so the token re-registers on next login
+      await SharedPrefHelper.clearFcmTokenSubmitted();
 
       // Navigate to login screen and clear navigation stack
       Get.offAllNamed(Routes.loginScreen);

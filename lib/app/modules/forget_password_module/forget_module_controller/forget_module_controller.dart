@@ -214,18 +214,17 @@ class ForgetModuleController extends GetxController {
     try {
       isLoading.value = true;
 
-      final request = http.Request('GET', Uri.parse(_baseUrl))
-        ..headers['Content-Type'] = 'application/json'
-        ..body = jsonEncode({'email': email});
-
-      final streamedResponse = await request.send().timeout(const Duration(seconds: 30));
-      final res = await http.Response.fromStream(streamedResponse);
+      // GET — email sent as query parameter to trigger OTP
+      final uri = Uri.parse(_baseUrl).replace(queryParameters: {'email': email});
+      final res = await http
+          .get(uri, headers: {'Content-Type': 'application/json'})
+          .timeout(const Duration(seconds: 30));
 
       debugPrint('Send OTP Response: ${res.statusCode} ${res.body}');
 
       final data = jsonDecode(res.body);
-      final isSuccess =
-          data['success'] == 1 || data['success'] == true || data['status'] == true;
+      // API returns "status": 1 (int) for success
+      final isSuccess = data['status'] == 1 || data['success'] == 1 || data['success'] == true;
 
       if (res.statusCode == 200 && isSuccess) {
         _showSnackbar('OTP Sent', 'A verification code has been sent to $email.');
@@ -286,33 +285,33 @@ class ForgetModuleController extends GetxController {
     try {
       isLoading.value = true;
 
-      final request = http.Request('GET', Uri.parse(_baseUrl))
-        ..headers['Content-Type'] = 'application/json'
-        ..body = jsonEncode({
-          'email': email,
-          'code': int.tryParse(code) ?? code,
-          'password': password,
-        });
-
-      final streamedResponse = await request.send().timeout(const Duration(seconds: 30));
-      final res = await http.Response.fromStream(streamedResponse);
+      // POST — API requires POST with JSON body (code must be sent as integer)
+      final res = await http
+          .post(
+            Uri.parse(_baseUrl),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'email': email,
+              'code': int.tryParse(code) ?? code, // send as int, matching API expectation
+              'password': password,
+            }),
+          )
+          .timeout(const Duration(seconds: 30));
 
       debugPrint('Reset Password Response: ${res.statusCode} ${res.body}');
 
       final data = jsonDecode(res.body);
-      final isSuccess =
-          data['success'] == 1 || data['success'] == true || data['status'] == true;
+      // API returns "status": 1 (int) for success, 0 for failure
+      final isSuccess = data['status'] == 1 || data['success'] == 1 || data['success'] == true;
 
       if (res.statusCode == 200 && isSuccess) {
         _showSnackbar('Success', 'Password reset successfully!');
         await Future.delayed(const Duration(milliseconds: 1500));
         Get.offAllNamed('/login_screen');
       } else {
-        _showSnackbar(
-          'Error',
-          data['message']?.toString() ?? 'Invalid code or request.',
-          isError: true,
-        );
+        // Covers 422 (invalid code), 400, and any other non-200 with an error message
+        final errorMsg = data['message']?.toString() ?? 'Invalid code or request.';
+        _showSnackbar('Error', errorMsg, isError: true);
       }
     } catch (e) {
       debugPrint('resetPassword error: $e');

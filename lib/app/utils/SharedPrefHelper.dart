@@ -332,6 +332,22 @@ class SharedPrefHelper {
     );
   }
 
+  // ── FCM token submission flag ──────────────────────────────────────────────
+  // Persisted so we don't re-submit the FCM token on every cold restart.
+
+  static Future<void> setFcmTokenSubmitted(bool value) async {
+    await _prefs?.setBool('fcm_token_submitted', value);
+  }
+
+  static bool getFcmTokenSubmitted() {
+    return _prefs?.getBool('fcm_token_submitted') ?? false;
+  }
+
+  // Call this on logout so the token gets re-registered on next login
+  static Future<void> clearFcmTokenSubmitted() async {
+    await _prefs?.remove('fcm_token_submitted');
+  }
+
   /// Cache vehicle data from vehicle info page for trackVehicleScreen
   static Future<void> cacheVehicleDataForTracking(vehicle.Items vehicleItem) async {
     if (vehicleItem.id != null) {
