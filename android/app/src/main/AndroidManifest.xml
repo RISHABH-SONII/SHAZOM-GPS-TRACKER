@@ -15,7 +15,7 @@
         android:maxSdkVersion="32" />
 
     <application
-        android:label="shazomgps"
+        android:label="Shazcom Fiji"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:enableOnBackInvokedCallback="true">

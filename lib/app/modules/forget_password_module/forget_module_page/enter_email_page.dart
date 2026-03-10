@@ -58,24 +58,27 @@ class EnterEmailPage extends StatelessWidget {
 
                 // Logo
                 Container(
-                  width: 90,
-                  height: 90,
+                  padding: const EdgeInsets.all(8.0),
                   decoration: BoxDecoration(
+                    color: const Color(0xff216C98),
                     shape: BoxShape.circle,
-                    color: const Color(0xFF1A7BB9),
-                    border: Border.all(color: Colors.white.withOpacity(0.4), width: 3),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.15),
-                        blurRadius: 16,
-                        offset: const Offset(0, 6),
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 20,
+                        spreadRadius: 5,
                       ),
                     ],
                   ),
                   child: ClipOval(
+                    clipBehavior: Clip.antiAlias,
                     child: Image.asset(
-                      'assets/images/logo.png',
-                      fit: BoxFit.cover,
+                      "assets/images/app_logo.png",
+                      height: 100, // Fixed size instead of percentage
+                      width: 100, // Fixed size
+                      cacheHeight: 120,
+                      cacheWidth: 300,
+                      fit: BoxFit.fill,
                       errorBuilder: (_, __, ___) => const Icon(
                         Icons.gps_fixed,
                         color: Colors.white,

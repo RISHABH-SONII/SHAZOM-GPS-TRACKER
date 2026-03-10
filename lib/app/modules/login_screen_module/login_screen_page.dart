@@ -72,7 +72,7 @@ class _LogoSection extends StatelessWidget {
             child: Column(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(8.0),
                   decoration: BoxDecoration(
                     color: const Color(0xff216C98),
                     shape: BoxShape.circle,

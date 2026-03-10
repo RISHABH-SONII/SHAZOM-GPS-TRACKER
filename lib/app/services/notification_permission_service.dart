@@ -135,14 +135,21 @@ class NotificationPermissionService extends GetxController {
   Future<PermissionStatus> checkPermission() async {
     PermissionStatus status;
 
-    if (Platform.isAndroid) {
+    // if (Platform.isAndroid) {
+    //   final allowed = await AwesomeNotificationService.isNotificationAllowed();
+    //   status = allowed ? PermissionStatus.granted : PermissionStatus.denied;
+    //   // status = await Permission.notification.status;
+    // } else if (Platform.isIOS) {
+    //   status = await Permission.notification.status;
+    // } else {
+    //   // For other platforms, assume granted
+    //   status = PermissionStatus.granted;
+    // }
+
+    if (Platform.isAndroid || Platform.isIOS) {
       final allowed = await AwesomeNotificationService.isNotificationAllowed();
       status = allowed ? PermissionStatus.granted : PermissionStatus.denied;
-      // status = await Permission.notification.status;
-    } else if (Platform.isIOS) {
-      status = await Permission.notification.status;
     } else {
-      // For other platforms, assume granted
       status = PermissionStatus.granted;
     }
 
@@ -156,15 +163,22 @@ class NotificationPermissionService extends GetxController {
 
     PermissionStatus status;
 
-    if (Platform.isAndroid) {
-      final granted =
-      await AwesomeNotificationService.requestNotificationPermissions();
+    // if (Platform.isAndroid) {
+    //   final granted =
+    //   await AwesomeNotificationService.requestNotificationPermissions();
+    //   status = granted ? PermissionStatus.granted : PermissionStatus.denied;
+    //   // status = await Permission.notification.request();
+    // } else if (Platform.isIOS) {
+    //   status = await Permission.notification.request();
+    // } else {
+    //   // For other platforms, assume granted
+    //   status = PermissionStatus.granted;
+    // }
+
+    if (Platform.isAndroid || Platform.isIOS) {
+      final granted = await AwesomeNotificationService.requestNotificationPermissions();
       status = granted ? PermissionStatus.granted : PermissionStatus.denied;
-      // status = await Permission.notification.request();
-    } else if (Platform.isIOS) {
-      status = await Permission.notification.request();
     } else {
-      // For other platforms, assume granted
       status = PermissionStatus.granted;
     }
 
@@ -270,7 +284,6 @@ class NotificationPermissionService extends GetxController {
     final bool isPermanentlyDenied = Platform.isAndroid
         ? _denialCount.value >= _maxDenialBeforeSettings
         : status.isPermanentlyDenied;
-
 
     final bool shouldShowSettings =
         isPermanentlyDenied || _denialCount.value >= _maxDenialBeforeSettings;
@@ -414,6 +427,13 @@ class NotificationPermissionService extends GetxController {
     // Close current snackbar
     _safeCloseAllSnackbars();
     _isSnackbarShowing.value = false;
+
+    final statusBefore = await checkPermission();
+
+    if (Platform.isIOS && statusBefore.isDenied && _denialCount.value >= 1) {
+      await openSettings();
+      return;
+    }
 
     // Request permission
     await requestPermission();
