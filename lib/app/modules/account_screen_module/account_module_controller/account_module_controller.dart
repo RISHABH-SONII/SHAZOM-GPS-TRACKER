@@ -83,4 +83,25 @@ class AccountController extends GetxController {
       debugPrint('AccountController: Error during logout: $e');
     }
   }
+
+  void deleteAccount() async {
+    try {
+      if (Get.isRegistered<NotificationPermissionService>()) {
+        final notificationService = NotificationPermissionService.to;
+        notificationService.stopService();
+        debugPrint('AccountController: Notification service stopped for logout');
+      }
+
+      // Clear user session data
+      await SharedPrefHelper.saveLoginStatus(false);
+      await SharedPrefHelper.saveToken('');
+      // Clear FCM submission flag so the token re-registers on next login
+      await SharedPrefHelper.clearFcmTokenSubmitted();
+
+      // Navigate to login screen and clear navigation stack
+      Get.offAllNamed(Routes.loginScreen);
+    } catch (e) {
+      debugPrint("AccountController: Error during account deletion: $e");
+    }
+  }
 }
