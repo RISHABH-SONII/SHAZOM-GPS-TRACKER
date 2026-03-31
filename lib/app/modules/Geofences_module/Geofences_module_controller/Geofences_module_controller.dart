@@ -331,51 +331,22 @@ class GeofencesModuleController extends GetxController {
     }
   }
 
-  Future<void> addGeofence(String name, List<gmaps.LatLng> coordinates) async {
-    if (polygonPoints.isEmpty) {
-      showToast('No polygon points selected', isError: true);
-      return;
-    }
+  Future<void> removeGeofence(String id) async {
+    final int? geofenceId = int.tryParse(id);
+    if (geofenceId == null) return;
 
-    if (nameController.text.isEmpty) {
-      showToast('Name is required', isError: true);
-      return;
-    }
+    // Optimistic removal for instant UI feedback
+    geofenceList.removeWhere((g) => g.id == geofenceId);
 
-    var latlng = coordinates
-        .map((e) => {"lat": e.latitude, "lng": e.longitude})
-        .toList();
-
-    Map<String, dynamic> requestBody = {
-      "name": nameController.text.trim(),
-      "active": true,
-      "device_id": selectedDevice.value?.id.toString(),
-      "group_id": 0,
-      "type": type,
-      "polygon": latlng,
-      "radius": 0,
-      "center": {"lat": 0, "lng": 0},
-      "polygon_color": colorToHex(selectedPolygonColor.value),
-      "speed_limit": 0
-    };
-
-    final token = await _getValidToken();
-    final response = await _apiClient.addGeofence("en", token, requestBody);
-
-    if (response["status"] == 1) {
-      polygonPoints.clear();
-      nameController.clear();
-      Navigator.of(Get.context!).pop();
-
-      showToast('Geofence added successfully');
+    try {
+      final token = await _getValidToken();
+      await _apiClient.destroyGeofence("en", token, geofenceId);
+      showToast('Geofence deleted');
+    } catch (e) {
+      // Restore list on failure
+      showToast('Failed to delete geofence', isError: true);
       await getGeofenceList();
-    } else {
-      showToast('Failed to add geofence', isError: true);
     }
-  }
-
-  void removeGeofence(String id) {
-    geofenceList.removeWhere((geofence) => geofence.id.toString() == id);
   }
 
   void clearAllGeofences() => geofenceList.clear();

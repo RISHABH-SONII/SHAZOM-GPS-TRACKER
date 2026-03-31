@@ -34,7 +34,9 @@ import 'package:shazomgps/app/modules/vehicle_info_module/vehicle_info_page.dart
 
 import '../../app/modules/login_screen_module/login_screen_bindings.dart';
 import '../../app/modules/login_screen_module/login_screen_page.dart';
+import '../modules/Geofences_module/Geofences_module_binding/add_edit_geofence_binding.dart';
 import '../modules/Geofences_module/Geofences_module_page/Geofences_module_page.dart';
+import '../modules/Geofences_module/Geofences_module_page/add_edit_geofence_page.dart';
 import '../modules/alerts_module/alerts_module_page.dart';
 
 part './app_routes.dart';
@@ -134,6 +136,10 @@ abstract class AppPages {
         name: Routes.geofenceScreen,
         page: () => GeofencesModulePage(),
         binding: GeofencesModuleBinding()),
+    GetPage(
+        name: Routes.addEditGeofenceScreen,
+        page: () => AddEditGeofencePage(),
+        binding: AddEditGeofenceBinding()),
     GetPage(
       name: Routes.servicesScreen,
       page: () => ServicesModulePage(),

@@ -21,5 +21,6 @@ abstract class Routes {
   static const editAlertScreen = '/edit_alert_screen';
   static const alertListScreen = '/list_alert_screen';
   static const geofenceScreen = '/geofence_screen';
+  static const addEditGeofenceScreen = '/add_edit_geofence_screen';
   static const servicesScreen = '/services_screen';
 }

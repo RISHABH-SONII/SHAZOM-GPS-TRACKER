@@ -91,6 +91,20 @@ abstract class ApiClient {
     @Query("user_api_hash") String token,
   );
 
+  @POST("/edit_geofence")
+  Future editGeofence(
+    @Query("lang") String lang,
+    @Query("user_api_hash") String token,
+    @Body() Map<String, dynamic> requestBody,
+  );
+
+  @GET("/destroy_geofence")
+  Future destroyGeofence(
+    @Query("lang") String lang,
+    @Query("user_api_hash") String token,
+    @Query("geofence_id") int geofenceId,
+  );
+
   @GET("/get_alerts")
   Future<AlertListResponse> getAlertsList(
     @Query("lang") String lang,
