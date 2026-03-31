@@ -164,7 +164,8 @@ class LoginScreenController extends GetxController {
 
       // Process login response
       await _processLoginResponse(response);
-
+      usernameController.clear();
+      passwordController.clear();
       Get.offAllNamed(Routes.dashBoardScreen);
       SnackBarHelper.showSnackbar(title: 'Success', message: 'Login successful');
     } on DioException catch (e) {

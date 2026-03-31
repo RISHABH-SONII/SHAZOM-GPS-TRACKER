@@ -52,7 +52,7 @@ Future<void> _initializeFirebaseInBackground() async {
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       debugPrint('FCM onMessage -> id=${message.messageId}');
       AwesomeNotificationService.showNotificationFromFCM(
-        title: message.notification?.title ?? 'SHAZCOM GPS',
+        title: message.notification?.title ?? 'SHAZCOM FIJI',
         body: message.notification?.body ?? 'You have a new notification',
         data: Map<String, String>.from(message.data),
       );

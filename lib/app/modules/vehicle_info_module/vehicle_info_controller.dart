@@ -165,11 +165,16 @@ class VehicleInfoController extends GetxController {
   }
 
   void _handleApiResponse(List<dynamic> response) {
-    final ungrouped = response.firstWhere(
-      (g) => g.title == 'Ungrouped',
-      orElse: () => vehicle.VehicleListResponse(items: []),
-    );
-    _groupVehicles(ungrouped);
+    // Collect ALL vehicles from ALL groups (admin accounts have named groups,
+    // not just 'Ungrouped'). Flattening ensures every account type sees its vehicles.
+    final allItems = <vehicle.Items>[];
+    for (final group in response) {
+      if (group is vehicle.VehicleListResponse && group.items != null) {
+        allItems.addAll(group.items!);
+      }
+    }
+    final combined = vehicle.VehicleListResponse(items: allItems);
+    _groupVehicles(combined);
   }
 
   void _groupVehicles(vehicle.VehicleListResponse response) {
